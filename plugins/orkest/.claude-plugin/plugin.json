@@ -1,0 +1,7 @@
+{
+  "name": "orkest",
+  "version": "0.1.0",
+  "description": "Breekt een plan af in taken en laat een team van agents het uitvoeren: Opus stuurt aan, Sonnet voert uit, Opus fixt en reviewt, een beslisser handelt kleine vragen af.",
+  "author": { "name": "Thijmen" },
+  "license": "MIT"
+}

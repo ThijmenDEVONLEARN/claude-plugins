@@ -1,0 +1,22 @@
+{
+  "name": "thijmen-plugins",
+  "owner": {
+    "name": "Thijmen"
+  },
+  "description": "Thijmens Claude Code-plugins en skills.",
+  "plugins": [
+    {
+      "name": "orkest",
+      "source": "./plugins/orkest",
+      "description": "Breekt een plan af in taken en laat een team van agents het uitvoeren: Opus stuurt aan, Sonnet voert uit, Opus fixt en reviewt."
+    },
+    {
+      "name": "agent-map",
+      "source": {
+        "source": "github",
+        "repo": "ThijmenDEVONLEARN/claude-agent-map"
+      },
+      "description": "Live kaart van alle agents in de sessie. Laat het orkest-team zien terwijl het werkt."
+    }
+  ]
+}
