@@ -232,9 +232,6 @@ def draw_car(X0, d0, kind):
     W = 156
     X1 = X0 + W
     d1 = d0 + L
-    # gold rim behind the silhouette (sun at the far end)
-    add("#ffcf70", [P(X0 - 4, d1, G + 132), P(X1 + 4, d1, G + 132), P(X1 - 18, d1 - L * .35, G + 186),
-                    P(X0 + 18, d1 - L * .35, G + 186)])
     # wheels
     for x in (X0 + 6, X1 - 30):
         add("#0a0604", [P(x, d0 + .004, G), P(x + 24, d0 + .004, G), P(x + 24, d0 + .004, G + 38), P(x, d0 + .004, G + 38)])
@@ -254,6 +251,7 @@ def draw_car(X0, d0, kind):
     add("#d2301c", [P(X0 + 4, d0, G + 80), P(X0 + 30, d0, G + 80), P(X0 + 30, d0, G + 100), P(X0 + 4, d0, G + 100)])
     add("#d2301c", [P(X1 - 30, d0, G + 80), P(X1 - 4, d0, G + 80), P(X1 - 4, d0, G + 100), P(X1 - 30, d0, G + 100)])
     add("#140c08", [P(X0, d0 - .002, G + 26), P(X1, d0 - .002, G + 26), P(X1, d0 - .002, G + 46), P(X0, d0 - .002, G + 46)])
+    line("#ffcf70", 1.5, [P(X0 + 14, c1, G + 180), P(X1 - 14, c1, G + 180)])   # sun rim on the roof
     if kind is CAB:   # roof light box, no text
         box(X0 + 58, X1 - 58, d0 + L * .45, d0 + L * .55, G + 180, G + 200, "#fff2c0", "#f0d68a", "#c9a860")
 
