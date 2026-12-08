@@ -1,22 +1,35 @@
 # Compose sketches/looksmaxxing.svg from the traced bust views.
-# usage: python3 compose.py <workdir with front/profile/tq/before .part + .json> <out.svg>
-# Renders: VIEW=<v> LMOUT=<workdir> render.py bust.py --out <workdir>/r --samples 16   (v = front, profile, tq, before)
-# Traces:  trace.py r/<v>.png --layers 4 --height 494.5 --id <v> --ramp "#0b0c0e,#1c1e23,#4a505b,#dfe8ff"
-#          --thresholds 72,120,215 --scale 0.9 (front) / 0.6 (profile) / 0.5 (tq); before: --layers 3 --scale 0.4
-#          --ramp "#0c0d0f,#1c1d21,#4a4e57"; each writes <workdir>/<v>.part
+# usage: python3 compose.py <workdir with r/<v>.png, <v>.part, <v>.json> <out.svg>
+# Renders: VIEW=<v> LMOUT=<workdir> render.py bust.py --out <workdir>/r --samples 16   (v = front, profile, tq, before, eyes)
+# Traces (5 tones, matte plaster): trace.py r/<v>.png --layers 5 --height 600 --scale .8 --id <v> --thresholds 40,88,124,190
+#   --ramp "#0a0b0d,#23252b,#575c66,#9aa1ad,#e4ebfa" (front, profile, tq; eyes without --height);
+#   before: --layers 4 --scale .5 --thresholds 40,95,190 --ramp "#0b0c0e,#1d1f24,#3c4049,#6b707a"
 import json, math, sys
+from PIL import Image
 
 W = sys.argv[1]
-U = 1.15                                   # svg units per render px (height 494.5 / 430 px crop)
-X0 = {"front": 155, "before": 155, "profile": 111, "tq": 133}   # padded alpha bbox, from trace.py
-Y0 = 127
 part = lambda v: open(f"{W}/{v}.part").read()
-LMS = {v: json.load(open(f"{W}/{v}.json")) for v in ("front", "profile", "tq")}
+VS = ("front", "profile", "tq", "eyes", "before")
+LMS = {v: json.load(open(f"{W}/{v}.json")) for v in VS}
+BB, SZ, UU = {}, {}, {}
+for v in VS:
+    im = Image.open(f"{W}/r/{v}.png")
+    b = im.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox()
+    b = (max(b[0] - 2, 0), max(b[1] - 2, 0), min(b[2] + 2, im.width), min(b[3] + 2, im.height))
+    BB[v], SZ[v] = b, im.size
+    UU[v] = 1.0 if v == "eyes" else 600 / (b[3] - b[1])
+for v in VS:                                   # mirror eye corners so both canthal lines match
+    l = LMS[v]
+    for a in ("out", "in"):
+        L_, R_ = l[f"eyeL_{a}"], l[f"eyeR_{a}"]
+        y, dx = (L_[1] + R_[1]) / 2, (L_[0] - R_[0]) / 2
+        l[f"eyeL_{a}"], l[f"eyeR_{a}"] = [0.5 + dx, y], [0.5 - dx, y]
 
 
 def L(v, k, ox=0, oy=0, s=1):
     x, y = LMS[v][k]
-    return (round(ox + s * (x * 540 - X0[v]) * U, 1), round(oy + s * (y * 720 - Y0) * U, 1))
+    w, h = SZ[v]
+    return (round(ox + s * (x * w - BB[v][0]) * UU[v], 1), round(oy + s * (y * h - BB[v][1]) * UU[v], 1))
 
 
 def P(*pts):

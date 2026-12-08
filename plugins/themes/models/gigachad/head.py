@@ -60,12 +60,12 @@ def figure(p, torso=False):
     m[:, 0] = np.abs(p[:, 0])
     x, y, z = m[:, 0], m[:, 1], m[:, 2]
     # skull: narrow, flat-topped; face mass and muzzle
-    d = ell(m, A(0, 0.014, 0.036), A(0.07, 0.097, 0.09))
+    d = ell(m, A(0, 0.014, 0.036), A(0.074, 0.097, 0.09))
     d = smax(d, z - 0.118, 0.025)
-    d = smin(d, ell(m, A(0, -0.038, -0.012), A(0.062, 0.06, 0.07)), 0.02)
+    d = smin(d, ell(m, A(0, -0.036, -0.008), A(0.068, 0.062, 0.074)), 0.02)
     d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
     # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, ell(m, A(0, -0.084, 0.024), A(0.064, 0.022, 0.016)), 0.018)
+    d = smin(d, ell(m, A(0, -0.028, 0.025), A(0.066, 0.075, 0.015)), 0.016)  # brow arc
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
     d = smax(d, -ell(m, A(0.066, -0.056, -0.045), A(0.014, 0.026, 0.018)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
@@ -244,7 +244,7 @@ if torso:
     h.camera((0, -3, -0.46), (0, 0, -0.46), name="t", ortho=0.75)
     RES = (600, 800)
 elif VIEW == "p":
-    h.camera((0.02, -3, -0.11), (0.02, 0, -0.11), name="p", ortho=0.56)
+    h.camera((0.02, -3, -0.075), (0.02, 0, -0.075), name="p", ortho=0.5)
     RES = (560, 720)
 else:
     h.camera((0.0, -3, -0.1), (0.0, 0, -0.1), name="q", ortho=0.5)

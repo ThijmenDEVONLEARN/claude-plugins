@@ -209,8 +209,7 @@ if POSE == "dbl" and os.environ.get("VEINS"):
     out = []
     for s in (1, -1):
         S, El, W, n = arm_joints(s)
-        for a, b, t0, t1, rad, wig in ((S, El, 0.35, 0.95, 0.1, 0.012), (El, W, 0.05, 0.85, 0.075, 0.01),
-                                       (El, W, 0.15, 0.6, 0.07, -0.025)):
+        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.98, 0.1, 0.01), (El, W, 0.0, 0.9, 0.08, 0.012)):
             a, b = V(a), V(b)
             pts = []
             for k in range(5):

@@ -66,7 +66,7 @@ css.append("""
 .bulb{animation:br 5s ease-in-out infinite alternate}@keyframes br{to{opacity:.6}}
 .breath{transform-origin:240px 640px;animation:bt 5s ease-in-out infinite alternate}@keyframes bt{to{transform:scale(1.015)}}
 .redin{animation:ri 36s linear infinite}
-.vein{stroke-dasharray:420;animation:vd 36s ease-out infinite}
+.vein path{stroke-dasharray:420;animation:vd 36s ease-out infinite}
 .peak{transform-origin:1340px 700px;animation:pk 36s ease-in-out infinite}
 .fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translateY(-120px)}to{transform:translateY(120px)}}
 .cloud{animation:cl 36s ease-in-out infinite}
@@ -174,7 +174,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#3a3d44"/></linearGradient>
 <linearGradient id="tray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2c31"/><stop offset=".5" stop-color="#c9ced5"/><stop offset="1" stop-color="#5b6068"/></linearGradient>
 <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="rimg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4a3d" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9e4" stop-opacity=".5"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></linearGradient>
+<linearGradient id="rimg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4a3d" stop-opacity="0"/><stop offset=".5" stop-color="#ff6a55" stop-opacity=".35"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></linearGradient>
 <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050404" stop-opacity="0"/><stop offset="1" stop-color="#050404"/></linearGradient>
 <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset=".3" stop-color="#5b6068"/><stop offset=".45" stop-color="#c9ced5"/><stop offset=".7" stop-color="#2a2627"/><stop offset="1" stop-color="#050404"/></linearGradient>
 <radialGradient id="puff"><stop offset="0" stop-color="#e8e2de" stop-opacity=".4"/><stop offset="1" stop-color="#e8e2de" stop-opacity="0"/></radialGradient>
@@ -206,8 +206,8 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 2: the pump, biceps close-up, side lit -->
 <g class="s2" opacity="0"><g class="c2">
 <rect width="1600" height="900" fill="url(#side)"/>
-<g class="peak"><g transform="matrix(.86 0 0 .86 1052 50)">{P["up"]}
-<path class="vein" d="{P["veins"]}" fill="none" stroke="#ff8a70" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+<g class="peak"><g transform="matrix(.9 0 0 .9 1052 70)">{P["up"]}
+<g class="vein" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{P["veins"]}" stroke="#ff4a3d" stroke-width="9" opacity=".25"/><path d="{P["veins"]}" stroke="#ffb09c" stroke-width="3.4"/></g>
 </g></g>
 <g class="fall" fill="#e8e2de" opacity=".35"><circle cx="1180" cy="200" r="1.5"/><circle cx="1290" cy="120" r="1"/><circle cx="1420" cy="300" r="1.3"/><circle cx="1520" cy="160" r="1"/><circle cx="1240" cy="420" r="1.2"/><circle cx="1470" cy="480" r="1"/></g>
 <rect y="540" width="1600" height="360" fill="url(#fog)"/>
@@ -226,7 +226,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <path d="M150 0h180l260 900H-160z" fill="url(#spot)"/>
 <g class="flex"><g transform="translate(40 40)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
 <g class="haze" opacity=".35"><ellipse cx="260" cy="580" rx="420" ry="120" fill="url(#puff)"/><ellipse cx="430" cy="400" rx="300" ry="90" fill="url(#puff)"/></g>
-<rect y="660" width="1600" height="240" fill="url(#fog)"/>
+<rect y="610" width="1600" height="210" fill="url(#fog)"/><rect y="815" width="1600" height="85" fill="#050404"/>
 </g></g>
 <!-- scene 5: lineup in silhouette against the cyc -->
 <g class="s5" opacity="0"><g class="c5">
