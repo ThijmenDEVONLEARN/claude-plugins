@@ -57,9 +57,9 @@ def tilted(p, c, r, deg):
 
 
 A = lambda *v: np.array(v, float)
-G = (0.066, 0.006, -0.084)        # gonion: sharp jaw corner under the ear
-C = (0.022, -0.090, -0.119)       # chin corner
-RT = (0.062, 0.020, -0.018)       # top of ramus, below the ear
+G = (0.066, 0.008, -0.08)         # gonion: sharp jaw corner under the ear
+C = (0.021, -0.088, -0.112)       # chin corner
+RT = (0.054, 0.026, -0.02)        # top of ramus, below the ear
 
 
 def head(p):
@@ -68,7 +68,8 @@ def head(p):
     d = ell(m, A(0, 0.014, 0.036), A(0.073, 0.097, 0.09))           # cranium
     d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
     d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
-    neck = ell(m * A(1, 1, 0), A(0, 0.026, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
+    q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.15, 0) * np.minimum(m[:, 2:3], 0) * -1   # neck leans forward
+    neck = ell(q / (1 - 0.6 * np.minimum(m[:, 2:3] + 0.1, 0)), A(0, 0, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
     neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
     d = smin(d, neck, 0.025)
     if not SOFT:
@@ -76,12 +77,12 @@ def head(p):
         d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
             plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
-            plane3(m, G, C, (0, -0.088, -0.126), (0, -0.03, -0.05)),  # lower border
-            plane3(m, C, (0, -0.096, -0.12), (0, -0.098, -0.07), (0, -0.03, -0.08)),  # flat chin front
+            plane3(m, G, C, (0, -0.086, -0.118), (0, -0.03, -0.05)),  # lower border
+            plane3(m, C, (0, -0.095, -0.114), (0, -0.097, -0.07), (0, -0.03, -0.08)),  # flat chin front
             (m - A(*G)) @ (A(0, 0.95, -0.3) / np.linalg.norm([0, 0.95, -0.3])),       # ramus back
-            m[:, 2] + 0.01])
-        d = smin(d, jaw - 0.0025, 0.006)
-        d = smin(d, ell(m, A(0, -0.094, -0.108), A(0.023, 0.01, 0.013)), 0.004)    # mental point
+            m[:, 2] + 0.03])
+        d = smin(d, jaw - 0.003, 0.008)
+        d = smin(d, ell(m, A(0, -0.093, -0.102), A(0.022, 0.01, 0.012)), 0.004)    # mental point
         brow = [cap(m, (0, -0.093, 0.019), (0.05, -0.079, 0.023), 0.0105)]
     else:
         d = smin(d, ell(m, A(0, -0.035, -0.075), A(0.057, 0.058, 0.05)), 0.03)    # round jaw
@@ -122,7 +123,7 @@ def project(dirs):
 def hairline(p):
     """True where the short crop sits: above a line that dips from forehead to nape."""
     y, z = p[:, 1], p[:, 2]
-    e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.066, 0.064, 0.048, 0.02, -0.01, -0.035])
+    e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.062, 0.06, 0.044, 0.012, -0.01, -0.035])
     return np.clip(e / 0.002 + 0.5, 0, 1) * (np.abs(p[:, 0]) < 0.078)
 
 
@@ -145,7 +146,7 @@ plaster = h.mat("plaster", (0.42, 0.415, 0.41), rough=0.85, spec=0.25)
 nt = plaster.node_tree                             # crop colour from a smooth per-vertex weight (no jagged faces)
 at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "crop"
 mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
-mx.inputs["A"].default_value = (0.42, 0.415, 0.41, 1); mx.inputs["B"].default_value = (0.05, 0.05, 0.055, 1)
+mx.inputs["A"].default_value = (0.42, 0.415, 0.41, 1); mx.inputs["B"].default_value = (0.11, 0.11, 0.115, 1)
 nt.links.new(at.outputs["Fac"], mx.inputs["Factor"])
 nt.links.new(mx.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 me.materials.append(plaster)
@@ -166,7 +167,7 @@ LM = {
     "eyeL_out": eo, "eyeL_in": ei, "eyeR_out": (-eo[0], eo[1], eo[2]), "eyeR_in": (-ei[0], ei[1], ei[2]),
     "brow": (0, -0.1, 0.02), "nasion": (0, -0.1, 0.009), "subnasale": (0, -0.11, -0.046),
     "nose_tip": (0, -0.13, -0.034), "stomion": (0, -0.11, -0.064),
-    "chin": (0, -0.11, -0.108) if not SOFT else (0, -0.1, -0.1), "menton": (0, -0.09, -0.13),
+    "chin": (0, -0.11, -0.102) if not SOFT else (0, -0.1, -0.1), "menton": (0, -0.09, -0.122),
     "gonionL": G if not SOFT else (0.06, 0.0, -0.08), "gonionR": (-G[0], G[1], G[2]) if not SOFT else (-0.06, 0.0, -0.08),
     "zygL": (0.075, -0.05, 0.0), "zygR": (-0.075, -0.05, 0.0), "ear": (0.08, 0.02, -0.01),
     "hairline": (0, -0.09, 0.075), "top": (0, 0.01, 0.13),
@@ -179,7 +180,7 @@ for l in list(bpy.data.objects):
     if l.type == "LIGHT":
         bpy.data.objects.remove(l)
 h.light("AREA", (-1.3, 1.4, 0.45), (0, 0, -0.02), 1100, (0.87, 0.91, 1.0), 0.25, "rimL")
-h.light("AREA", (1.3, 1.3, -0.35), (0, 0, -0.08), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
+h.light("AREA", (0.9, 1.7, -0.45), (0, 0, -0.08), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
 h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 70, (1.0, 0.97, 0.92), 0.35, "key")
 cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56 if VIEW != "eyes" else 0.17)
 if VIEW == "eyes":

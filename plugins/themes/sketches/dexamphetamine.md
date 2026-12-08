@@ -3,9 +3,9 @@ Concept: 3:07 AM, locked in. A 36 s "lock in" edit, quiet: one person at a desk 
 Alt text: "A person at a desk at night, headphones on, lit by a monitor; the camera pushes in to the eyes, a timer, and back."
 
 Backdrop: dexamphetamine.svg (36 s seamless loop, one clock; all figures from Blender, models in ../models/dexamphetamine/, traced to tone layers)
-- S1 0-7 s: wide from behind, push 1.00 to 1.10 at the monitor, figure drifts 12 px (background 0.6x), glow breathes 9 s, stepped scan in the screen; push-through to 1.35.
+- S1 0-7 s: wide from behind, push 1.00 to 1.10 at the monitor, figure drifts 12 px (background 0.6x), glow breathes 9 s, stepped scan in the screen; headphone band rim and ear-cup outline drawn as cyan strokes over the trace; push-through to 1.35.
 - S2 6-13 s: over the shoulder, ear cup at right, screen with code-ish bars, tunnel vignette closes (r 900 to 520), one 3 px cyan/amber chromatic split, ignored "tabs/notifications" drift out at the left edge; 1 px line wipes open.
-- S3 12-19 s: eye strip (y 110-330), dolly-zoom feel (eyes 1.06 / glow 0.94), screen glints slide in the pupils, one blink at 15.5 s; strip collapses to a line.
+- S3 12-19 s: eye strip (y 110-330): skin traced from Blender (brow, shallow sockets, nose bridge, 5 tone bands), eyes drawn as vector on top: almond opening, crease, hooded upper lid over the iris top, dim whites, iris #0c2a2c, small pupil, two cyan glints on the iris sliding left. Dolly-zoom feel (eyes 1.06 / glow 0.94); one blink at 15.5 s (an upper-lid shape with a lash line slides down inside the opening and covers iris, pupil and glints); strip collapses to a line.
 - S4 18.5-25.5 s: hourglass with draining/rising amber sand, 12 tick marks, amber ring at 3/4 closing; push 1.12 with -1.5 deg roll; ring flies to 3x.
 - S5 25-31.5 s: six cyan 16:10 frames born at the focus point and growing to 2.2x (6 s cycle, 1 s stagger), faint work lines inside.
 - S6 31-36 s: S1 art pulls back from 1.12 to 1.00, one soft diagonal light sweep.

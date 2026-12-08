@@ -53,7 +53,7 @@ def arm_joints(s):
             E_, W, n = V((0.53 * s, 0.06, 1.55)), V((0.45 * s, 0.02, 1.82)), V((0, -0.2, 1))
     elif POSE == "crab":  # elbows forward and low, fists meet in front of the navel
         S = V((0.25 * s, -0.04, 1.45))
-        E_, W, n = V((0.40 * s, -0.24, 1.17)), V((0.07 * s, -0.36, 1.08)), V((-0.3 * s, -0.3, 1))
+        E_, W, n = V((0.45 * s, -0.2, 1.2)), V((0.09 * s, -0.33, 0.98)), V((-0.3 * s, -0.3, 1))
     elif POSE in ("latspread", "rearlat"):  # fists on the waist, elbows flared
         E_, W, n = V((0.56 * s, 0.04, 1.20)), V((0.21 * s, -0.04, 1.03)), V((0, -1, 0.4))
     elif POSE == "sidechest":  # near (left) arm bent across the chest, right hand grips it
@@ -178,7 +178,7 @@ if POSE == "dbl":
     h.camera((0, -5.4, 1.0), (0, 0, 1.0), lens=80, name="dbl")
     h.camera((0.9, -3.4, 1.55), (0.1, 0, 1.5), lens=62, name="up")         # upper body, elbow height, from his left
 elif POSE == "crab":
-    h.camera((0.3, -4.2, 0.85), (0, 0, 1.3), lens=70, name="crab")           # low hero angle, cut at mid-thigh
+    h.camera((0.3, -4.4, 1.12), (0, 0, 1.22), lens=70, name="crab")           # low hero angle, cut at mid-thigh
 elif POSE == "latspread":
     h.camera((1.4, -4.8, 0.8), (0, 0, 1.0), lens=80, name="latspread")      # three-quarter, low
 elif POSE == "sidechest":
