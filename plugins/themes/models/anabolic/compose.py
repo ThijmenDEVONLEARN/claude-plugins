@@ -1,14 +1,16 @@
 # anabolic: compose the 36 s six-scene edit from the traced figures.
 # usage: python3 compose.py <dir with *.part from trace.py> <out.svg>
-# Parts: mm (crab), ge (golden-era lat spread), arm (biceps close-up), bk (back double
-# biceps, symbol), dbl / sidechest / rearlat (lineup silhouettes, symbols).
+# Parts: mm (crab), ge (golden-era lat spread), up (front double biceps, upper body) plus
+# veins (path data in up units), bk (back double biceps, symbol), dbl / sidechest / rearlat
+# (lineup silhouettes, symbols). Each part = key pass + rim pass stacked and traced
+# (black body, dark-red key planes, thin hot rim): see trace notes in body.py.
 # The props (vials, syringe, tray, barbell) are drawn here by hand after props.py:
 # luminance tracing lost the amber/garnet colours, flat vector reads cleaner.
 import random
 import sys
 
 D = sys.argv[1]
-P = {n: open(f"{D}/{n}.part").read() for n in ("mm", "ge", "arm", "bk", "dbl", "sidechest", "rearlat")}
+P = {n: open(f"{D}/{n}.part").read() for n in ("mm", "ge", "up", "veins", "bk", "dbl", "sidechest", "rearlat")}
 L = 36.0  # loop length, s
 
 
@@ -54,19 +56,18 @@ def cam(n, a, b):
 cam(1, "scale(1)", "scale(1.08)")
 cam(2, "translateY(40px)", "translateY(-20px) rotate(.6deg)")
 cam(3, "translateX(60px)", "translateX(-20px)")
-cam(4, "scale(1.05) translateY(20px)", "scale(1.15)")
 cam(5, "scale(1.12)", "scale(1)")
 cam(6, "scale(1)", "scale(1.05)")
 
 css.append("""
-.c1{transform-origin:240px 360px}.c2{transform-origin:1340px 400px}.c4{transform-origin:240px 500px}
+.c1{transform-origin:240px 360px}.c2{transform-origin:1340px 400px}.c4{transform-origin:250px 330px}
 .c5{transform-origin:800px 420px}.c6{transform-origin:800px 400px}
 .dust{animation:rise 9s linear infinite}@keyframes rise{to{transform:translateY(-160px)}}
 .bulb{animation:br 5s ease-in-out infinite alternate}@keyframes br{to{opacity:.6}}
 .breath{transform-origin:240px 640px;animation:bt 5s ease-in-out infinite alternate}@keyframes bt{to{transform:scale(1.015)}}
 .redin{animation:ri 36s linear infinite}
 .vein{stroke-dasharray:420;animation:vd 36s ease-out infinite}
-.peak{transform-origin:1340px 560px;animation:pk 36s ease-in-out infinite}
+.peak{transform-origin:1340px 700px;animation:pk 36s ease-in-out infinite}
 .fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translateY(-120px)}to{transform:translateY(120px)}}
 .cloud{animation:cl 36s ease-in-out infinite}
 .sweep{animation:sw 36s ease-in-out infinite}
@@ -75,7 +76,7 @@ css.append("""
 .wipe{animation:wp 36s ease-in-out infinite}
 .haze{animation:hz 14s ease-in-out infinite alternate}@keyframes hz{to{transform:translate(60px,-40px)}}
 .rim{animation:rm 8s ease-in-out infinite alternate}@keyframes rm{to{transform:translateX(260px)}}
-.flex{transform-origin:240px 720px;animation:fx 4s ease-in-out infinite alternate}@keyframes fx{to{transform:scale(1.015)}}
+.flex{transform-origin:250px 740px;animation:fx 4s ease-in-out infinite alternate}@keyframes fx{to{transform:scale(1.015)}}
 .cyc{animation:cy 6s ease-in-out infinite alternate}@keyframes cy{to{opacity:.65}}
 .hit{animation:ht 6s ease-in-out infinite}@keyframes ht{0%,45%,100%{transform:scale(1)}20%{transform:scale(1.02)}}
 .h1{transform-origin:150px 640px}.h2{transform-origin:390px 640px;animation-delay:2s}.h3{transform-origin:1290px 640px;animation-delay:4s}
@@ -84,6 +85,10 @@ css.append("""
 .grain{animation:gr 1s steps(1) infinite}@keyframes gr{50%{transform:translate(-37px,23px)}}
 .leak{animation:lk 12s ease-in-out infinite alternate}@keyframes lk{from{transform:translateX(-500px)}to{transform:translateX(1500px)}}
 """)
+# scene 4 hero with one impact zoom on the "drop" (eased over 0.9 s, no cut, no flash)
+css.append(kf("c4", [(17.4, "scale(1) translateY(30px)"), (18.6, "scale(1.02) translateY(24px)"),
+                     (19.5, "scale(1.12) translateY(8px)"), (24.6, "scale(1.17)"), (24.7, "scale(1) translateY(30px)")], "transform"))
+css.append(".c4{animation:c4 36s ease-in-out infinite}")
 css.append(kf("ri", [(4.6, 0), (6.4, 1), (6.6, 0)], "opacity"))
 css.append(kf("vd", [(6.4, 420), (8.6, 0), (12.6, 0), (12.7, 420)], "stroke-dashoffset"))
 css.append(kf("pk", [(8, "scale(1)"), (9.5, "scale(1.03)"), (11, "scale(1)")], "transform"))
@@ -175,7 +180,6 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="puff"><stop offset="0" stop-color="#e8e2de" stop-opacity=".4"/><stop offset="1" stop-color="#e8e2de" stop-opacity="0"/></radialGradient>
 <radialGradient id="exit" cx="1560" cy="60" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff2a22" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a22" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
-<linearGradient id="lfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></linearGradient>
 <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3e3f"/><stop offset=".6" stop-color="#241c1d"/><stop offset="1" stop-color="#3a2e2f"/></linearGradient>
 <radialGradient id="leakg"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".16"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
 <filter id="rf"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="cf"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
@@ -202,8 +206,8 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 2: the pump, biceps close-up, side lit -->
 <g class="s2" opacity="0"><g class="c2">
 <rect width="1600" height="900" fill="url(#side)"/>
-<g class="peak"><g transform="translate(1110 10)">{P["arm"]}<rect x="-10" y="0" width="240" height="800" fill="url(#lfade)"/>
-<g class="vein" fill="none" stroke="#ff7a66" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M352 60C372 150 410 240 420 340"/><path d="M364 150C382 214 396 262 402 330"/><path d="M215 425C262 382 318 362 368 402"/></g>
+<g class="peak"><g transform="matrix(.86 0 0 .86 1052 50)">{P["up"]}
+<path class="vein" d="{P["veins"]}" fill="none" stroke="#ff8a70" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
 </g></g>
 <g class="fall" fill="#e8e2de" opacity=".35"><circle cx="1180" cy="200" r="1.5"/><circle cx="1290" cy="120" r="1"/><circle cx="1420" cy="300" r="1.3"/><circle cx="1520" cy="160" r="1"/><circle cx="1240" cy="420" r="1.2"/><circle cx="1470" cy="480" r="1"/></g>
 <rect y="540" width="1600" height="360" fill="url(#fog)"/>
@@ -220,9 +224,9 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 4: mass monster stage, most muscular (the resting frame) -->
 <g class="s4"><g class="c4">
 <path d="M150 0h180l260 900H-160z" fill="url(#spot)"/>
-<g class="flex"><g transform="translate(48 80)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
+<g class="flex"><g transform="translate(40 40)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
 <g class="haze" opacity=".35"><ellipse cx="260" cy="580" rx="420" ry="120" fill="url(#puff)"/><ellipse cx="430" cy="400" rx="300" ry="90" fill="url(#puff)"/></g>
-<rect y="500" width="1600" height="400" fill="url(#fog)"/>
+<rect y="660" width="1600" height="240" fill="url(#fog)"/>
 </g></g>
 <!-- scene 5: lineup in silhouette against the cyc -->
 <g class="s5" opacity="0"><g class="c5">

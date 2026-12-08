@@ -65,7 +65,7 @@ def figure(p, torso=False):
     d = smin(d, ell(m, A(0, -0.038, -0.012), A(0.062, 0.06, 0.07)), 0.02)
     d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
     # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, ell(m, A(0, -0.088, 0.024), A(0.066, 0.02, 0.012)), 0.014)
+    d = smin(d, ell(m, A(0, -0.084, 0.024), A(0.064, 0.022, 0.016)), 0.018)
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
     d = smax(d, -ell(m, A(0.066, -0.056, -0.05), A(0.016, 0.028, 0.022)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
@@ -74,8 +74,8 @@ def figure(p, torso=False):
         plane3(m, G, C, (0, -0.104, -0.15), (0, -0.03, -0.05)),
         plane3(m, C, (0, -0.108, -0.148), (0, -0.108, -0.09), (0, -0.03, -0.08)),
         (m - A(*G)) @ A(0, 0.97, -0.24),
-        z + 0.012])
-    d = smin(d, jaw - 0.003, 0.006)
+        plane3(m, (0.07, -0.03, -0.02), (0.03, -0.1, -0.075), (0.0, -0.1, -0.075), (0, -0.03, -0.12))])
+    d = smin(d, jaw - 0.003, 0.012)
     d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
     # deep-set eyes: socket, ball, upper lid
     d = smax(d, -ell(m, A(0.032, -0.095, 0.004), A(0.019, 0.022, 0.0105)), 0.004)
@@ -91,11 +91,11 @@ def figure(p, torso=False):
     d = smin(d, ell(m, A(0, -0.098, -0.073), A(0.02, 0.009, 0.006)), 0.004)
     d = smax(d, -ell(m, A(0, -0.108, -0.0675), A(0.025, 0.014, 0.0013)), 0.001)
     # ears with a hollow
-    ear = ell(m, A(0.083, 0.04, -0.012), A(0.012, 0.019, 0.031))
-    ear = smax(ear, -ell(m, A(0.093, 0.036, -0.012), A(0.006, 0.012, 0.02)), 0.003)
+    ear = ell(m, A(0.08, 0.042, -0.01), A(0.011, 0.016, 0.03))
+    ear = smax(ear, -ell(m, A(0.09, 0.04, -0.014), A(0.005, 0.009, 0.016)), 0.004)
     d = smin(d, ear, 0.004)
     # thick neck (a touch narrower than the jaw so the gonial angle stays separate)
-    neck = np.maximum(ell(m * A(1, 1, 0), A(0, 0.028, 0), A(0.072, 0.07, 1)), z + 0.06)
+    neck = smax(ell(m * A(1, 1, 0), A(0, 0.02, 0), A(0.072, 0.062, 1)), z + 0.03, 0.03)
     neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.016, -0.048, -0.22), 0.018), 0.012)  # sternomastoid
     d = smin(d, neck, 0.008)
     # traps like a roof, delts, arms broken off like an antique torso
@@ -104,21 +104,19 @@ def figure(p, torso=False):
     body = smin(body, ell(m, A(0, 0.005, -0.6), A(0.138, 0.088, 0.2)), 0.03)          # abdomen
     body = smin(body, ell(m, A(0.13, 0.045, -0.41), A(0.07, 0.065, 0.13)), 0.02)      # lats
     delt = ell(m, A(0.235, 0.0, -0.29), A(0.072, 0.082, 0.085))
-    arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.47 - 0.15 * (x - 0.25)))
+    arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.43 - 0.2 * (x - 0.25)))
     body = smin(body, smin(delt, arm, 0.01), 0.02)
     # pec plates with a flat lower edge meeting on a sternum line
-    pec = ell(m, A(0.078, -0.055, -0.325), A(0.095, 0.045, 0.075))
+    pec = ell(m, A(0.08, -0.046, -0.33), A(0.11, 0.042, 0.1))
     pec = smax(pec, -(z + 0.395 - 0.3 * x), 0.004)
-    body = smin(body, pec, 0.02)
+    body = smin(body, pec, 0.012)
     body = smax(body, -cap(m, (0, -0.15, -0.27), (0, -0.15, -0.40), 0.007), 0.004)
-    body = smin(body, cap(m, (0.016, -0.072, -0.232), (0.165, -0.035, -0.252), 0.007), 0.012)  # clavicle
+    body = smin(body, cap(m, (0.016, -0.058, -0.235), (0.165, -0.025, -0.255), 0.008), 0.012)  # clavicle
     # 2x4 abs as rounded blocks, obliques, serratus
     for zz, yy, w in ((-0.448, -0.086, 0.03), (-0.513, -0.083, 0.029), (-0.578, -0.08, 0.028), (-0.643, -0.075, 0.027)):
         body = smin(body, box(m, (0.035, yy, zz), (w, 0.014, 0.027), 0.009), 0.003)
     body = smax(body, -box(m, (0, -0.1, -0.55), (0.0035, 0.03, 0.13), 0.002), 0.002)  # linea alba
-    body = smin(body, ell(m, A(0.112, -0.03, -0.6), A(0.038, 0.055, 0.1)), 0.008)
-    for i in range(3):
-        body = smin(body, ell(m, A(0.15 - 0.01 * i, -0.04, -0.43 - 0.045 * i), A(0.022, 0.03, 0.014)), 0.005)
+    body = smin(body, ell(m, A(0.105, -0.025, -0.6), A(0.036, 0.05, 0.1)), 0.02)
     d = smin(d, body, 0.03)
     if torso:  # cut flat at the waist, set on a plinth
         d = np.maximum(d, -(z + 0.715))
@@ -238,9 +236,9 @@ if VIEW == "p":
 else:
     sun((-1.0, -0.75, 1.05), 3.6, "key")
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
-    sun((0.8, -1.0, -0.1), 0.18, "fill")       # keeps the shadow side one tone above black
+    sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black
 if torso:
-    h.camera((0, -3, -0.42), (0, 0, -0.42), name="t", ortho=0.82)
+    h.camera((0, -3, -0.46), (0, 0, -0.46), name="t", ortho=0.75)
     RES = (600, 800)
 elif VIEW == "p":
     h.camera((0.02, -3, -0.11), (0.02, 0, -0.11), name="p", ortho=0.56)

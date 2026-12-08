@@ -65,7 +65,7 @@ RT = (0.05, 0.026, -0.02)         # top of ramus, below the ear
 def head(p):
     m = p.copy()
     m[:, 0] = np.abs(p[:, 0])                     # mirror: model the figure's left half
-    d = ell(m, A(0, 0.014, 0.036), A(0.073, 0.097, 0.09))           # cranium
+    d = ell(m, A(0, 0.014, 0.034), A(0.077, 0.096, 0.088))           # cranium
     d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
     d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
     q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.08, 0) * np.minimum(m[:, 2:3], 0)   # neck leans forward
@@ -83,7 +83,7 @@ def head(p):
             m[:, 2] + 0.03])
         d = smin(d, jaw - 0.003, 0.008)
         d = smin(d, ell(m, A(0, -0.093, -0.095), A(0.022, 0.01, 0.011)), 0.004)    # mental point
-        brow = [cap(m, (0, -0.093, 0.019), (0.05, -0.079, 0.023), 0.0105)]
+        brow = [cap(m, (0, -0.093, 0.019), (0.042, -0.08, 0.021), 0.0105)]
     else:
         d = smin(d, ell(m, A(0, -0.035, -0.075), A(0.057, 0.058, 0.05)), 0.03)    # round jaw
         d = smin(d, ell(m, A(0, -0.07, -0.098), A(0.022, 0.016, 0.016)), 0.02)    # weak chin
@@ -154,6 +154,13 @@ nt.links.new(mx.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Colo
 me.materials.append(plaster)
 wa = me.attributes.new("crop", "FLOAT", "POINT")
 wa.data.foreach_set("value", hw.astype(np.float32))
+mm = pts.copy(); mm[:, 0] = np.abs(mm[:, 0])
+ew = np.clip(1 - ell(mm, A(0.031, -0.0745, 0.0), A(0.0125, 0.0125, 0.0125)) / 0.0008, 0, 1)  # exposed eyeball
+me.attributes.new("eye", "FLOAT", "POINT").data.foreach_set("value", ew.astype(np.float32))
+ae = nt.nodes.new("ShaderNodeAttribute"); ae.attribute_name = "eye"
+m2 = nt.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; m2.inputs["B"].default_value = (0.035, 0.035, 0.04, 1)
+nt.links.new(mx.outputs["Result"], m2.inputs["A"]); nt.links.new(ae.outputs["Fac"], m2.inputs["Factor"])
+nt.links.new(m2.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 ob.rotation_euler = Euler((0, 0, math.radians(TURN)))
 
 def snap(p):
