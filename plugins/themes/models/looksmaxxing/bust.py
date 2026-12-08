@@ -12,7 +12,7 @@ from bpy_extras.object_utils import world_to_camera_view
 VIEW = os.environ.get("VIEW", "front")
 SOFT = VIEW == "before"            # "before" = round soft jaw, weak chin, rounder face
 TURN = {"front": 0, "before": 0, "eyes": 0, "profile": -90, "tq": -35}[VIEW]
-TILT = -4 if SOFT else 7           # canthal tilt, deg (outer corner up when positive)
+TILT = -4 if SOFT else 9           # canthal tilt, deg (outer corner up when positive)
 
 
 def ell(p, c, r):
@@ -73,7 +73,7 @@ def head(p):
     neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
     d = smin(d, neck, 0.025)
     if not SOFT:
-        d = smin(d, ell(m, A(0.057, -0.05, 0.002), A(0.019, 0.032, 0.012)), 0.01)   # high cheekbone
+        d = smin(d, ell(m, A(0.06, -0.045, -0.01), A(0.016, 0.034, 0.011)), 0.012)   # high cheekbone
         d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
             plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
@@ -92,7 +92,7 @@ def head(p):
         brow = [cap(m, (0, -0.088, 0.024), (0.045, -0.076, 0.027), 0.007)]
     d = smin(d, brow[0], 0.012)
     # eyes: tilted almond socket, ball, upper lid
-    d = smax(d, -tilted(m, A(0.031, -0.097, 0.004), (0.021, 0.019, 0.012), TILT), 0.006)   # shallow socket
+    d = smax(d, -tilted(m, A(0.031, -0.097, 0.004), (0.018, 0.019, 0.011), TILT), 0.008)   # shallow socket
     d = np.minimum(d, ell(m, A(0.031, -0.0745, 0.0), A(0.0125, 0.0125, 0.0125)))            # ball
     d = smin(d, tilted(m, A(0.031, -0.0835, 0.0088), (0.0168, 0.0065, 0.0042), TILT), 0.0015)  # upper lid
     d = smin(d, tilted(m, A(0.031, -0.0825, -0.0082), (0.0155, 0.0055, 0.003), TILT), 0.0015)  # lower lid

@@ -15,7 +15,7 @@ GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
 TRAP = 1.4 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
 LAT = 1.7 if POSE in ("latspread", "rearlat") else (1.5 if POSE == "backdbl" else 1.25)
-HZ = -0.04 if POSE == "crab" else -0.03  # head sunk between the traps
+HZ = 0.0 if POSE == "crab" else -0.03  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
@@ -97,7 +97,7 @@ head = [E((0, -0.02, 1.73 + HZ), 0.09, (0.86, 0.96, 1.1)),           # small rou
         E((0, -0.055, 1.665 + HZ), 0.064, (1.1, 0.9, 0.85))]          # jaw, in shadow
 add("head", head)
 
-N = V((0, 0.03, 1.7 if POSE == "crab" else 1.65))                  # trap attaches high on the neck
+N = V((0, 0.03, 1.66 if POSE == "crab" else 1.65))                  # trap attaches high on the neck
 for s in (1, -1):
     ac = V((0.23 * s, 0.03, 1.51))
     # trap: a thick sloping wedge neck->shoulder (was a flat collar), plus the upper back slab
@@ -124,12 +124,15 @@ for s in (1, -1):
                    on(S, El, 0.63, 0.064, (1, 1), 1.1, n * 0.08)])          # peak
     add(f"tri{s}", [on(S, El, 0.45, 0.08, (1, 1), 1.8, -n * 0.05),
                     on(S, El, 0.38, 0.062, (1, 1), 1.6, -n * 0.07 + out * 0.03)])
+    fd = (W - El).normalized()
+    if POSE in ("dbl", "backdbl"):  # fists curl in toward the head
+        fd = (fd + V((-0.9 * s, 0, 0))).normalized()
     add(f"fore{s}", [E(El, 0.055),
                      on(El, W, 0.24, 0.085, (1.1, 0.95), 1.55, n * 0.022),   # brachioradialis
                      on(El, W, 0.3, 0.07, (1, 1), 1.6, -n * 0.025),          # flexors
                      on(El, W, 0.65, 0.058, (1, 1), 1.8),
                      E(W, 0.048),
-                     E(W + (W - El).normalized() * 0.078, 0.066, (1.0, 0.95, 1.15), rot_to(W - El))])  # fist
+                     E(W + fd * 0.072, 0.066, (1.0, 0.95, 1.15), rot_to(fd))])  # fist
 
 # ---------- legs ----------
 for s in (1, -1):
@@ -171,8 +174,12 @@ elif POSE == "dbl":  # hard side key from camera right for the striations
     h.light("SPOT", (0, -1.2, 4.2), (0, 0, 1.2), energy=1200, color=(1, 0.97, 0.94), size=0.1)
 else:       # hard top spot, slightly forward
     h.light("SPOT", (0, 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
-for x, z, e in ((2.4, 2.0, 2600), (-2.4, 2.0, 2200), (2.2, 0.5, 1500), (-2.2, 0.5, 1300)) if RIM else ():
-    h.light("AREA", (x, -2.6 * fy, z), (0, 0, z * 0.6), energy=e, color=(1, 1, 1), size=0.3)  # rims, low pair for legs
+CAMXY = {"dbl": (0, -5.4), "crab": (0.3, -4.4), "latspread": (0.6, -5), "sidechest": (5, -2.6),
+         "rearlat": (0, 5.4), "backdbl": (-0.6, 5.3)}[POSE]
+back = math.atan2(-CAMXY[1], -CAMXY[0])  # rims sit behind the figure, 45 deg either side of the camera axis
+for da, z, e in ((0.8, 2.0, 2600), (-0.8, 2.0, 2200), (0.85, 0.5, 1500), (-0.85, 0.5, 1300)) if RIM else ():
+    h.light("AREA", (3.5 * math.cos(back + da), 3.5 * math.sin(back + da), z), (0, 0, z * 0.6), energy=e,
+            color=(1, 1, 1), size=0.3)  # rims, low pair for the legs
 
 # ---------- cameras ----------
 if POSE == "dbl":
@@ -202,17 +209,17 @@ if POSE == "dbl" and os.environ.get("VEINS"):
     out = []
     for s in (1, -1):
         S, El, W, n = arm_joints(s)
-        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.95, 0.1, 0.02), (El, W, 0.05, 0.8, 0.075, 0.015),
-                                       (El, W, 0.1, 0.6, 0.07, -0.02)):
+        for a, b, t0, t1, rad, wig in ((S, El, 0.35, 0.95, 0.1, 0.012), (El, W, 0.05, 0.85, 0.075, 0.01),
+                                       (El, W, 0.15, 0.6, 0.07, -0.025)):
             a, b = V(a), V(b)
             pts = []
-            for k in range(7):
-                t = t0 + (t1 - t0) * k / 6
+            for k in range(5):
+                t = t0 + (t1 - t0) * k / 4
                 p = a + (b - a) * t
                 d = (cam.location - p)
                 d = (d - (b - a).normalized() * d.dot((b - a).normalized())).normalized()
                 side = d.cross((b - a).normalized())
-                q = p + d * rad + side * wig * math.sin(k * 1.3)
+                q = p + d * rad + side * wig * math.sin(k * 1.1)
                 v = world_to_camera_view(sc, cam, q)
                 pts.append((round(v.x * RES[0], 1), round((1 - v.y) * RES[1], 1)))
             out.append(pts)
