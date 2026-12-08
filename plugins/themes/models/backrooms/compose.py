@@ -79,8 +79,9 @@ css += ("#s2,#s3,#s4,#s5{opacity:0}.cv{fill:none;stroke:none;marker-start:url(#v
                      ) for k in range(6))
         + "#dk{opacity:0}@media (prefers-color-scheme:dark){#dk{opacity:.55}}"
         # pin the HUD corners into the visible part of the sliced box
-        + "".join(f"@media (max-aspect-ratio:{a}){{#hl{{transform:translate({o}px,0)}}#hr{{transform:translate(-{o}px,0)}}}}"
-                  for a, o in (("16/9", 60), ("8/5", 200), ("4/3", 350), ("1/1", 462), ("3/4", 575), ("1/2", 600))))
+        + "#hl{transform-origin:70px 62px}#hr{transform-origin:1530px 62px}"
+        + "".join(f"@media (max-aspect-ratio:{a}){{#hl{{transform:translate({o}px,0) scale({k})}}#hr{{transform:translate(-{o}px,0) scale({k})}}}}"
+                  for a, o, k in (("16/9", 60, 1), ("8/5", 200, .9), ("4/3", 350, .8), ("1/1", 462, .65), ("3/4", 560, .55))))
 
 SHADOW = "#1a1604"
 INK = "#f2efd8"

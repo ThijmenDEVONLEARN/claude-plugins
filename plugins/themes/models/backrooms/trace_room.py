@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 import potrace
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tools"))
 from trace import path_d  # noqa: E402
@@ -18,7 +18,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 png, out, ident = args[:3]
 share = float(args[3]) if len(args) > 3 else 0.002
 turd = int(args[4]) if len(args) > 4 else 6
-img = Image.open(png).convert("RGB")
+img = Image.open(png).convert("RGB").filter(ImageFilter.ModeFilter(3))  # kill AA specks
 a = np.asarray(img).astype(int)
 k = 900 / img.height
 hx = lambda c: "#%02x%02x%02x" % tuple(int(v) for v in c)
@@ -38,7 +38,7 @@ pal = pal[np.argsort(lum(pal.astype(float)))]
 # merge near-identical tones
 keep = [pal[0]]
 for c in pal[1:]:
-    if np.abs(c - keep[-1]).sum() > 9:
+    if np.abs(c - keep[-1]).sum() > 22:
         keep.append(c)
 pal = np.array(keep)
 dist = ((a[:, :, None, :] - pal[None, None]) ** 2).sum(-1)
