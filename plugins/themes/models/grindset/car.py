@@ -54,7 +54,8 @@ w = bpy.context.scene.world or bpy.data.worlds.new("w")
 bpy.context.scene.world = w
 w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.005, 0.007, 1)
-h.light("AREA", (3.5, 3.0, 2.2), (0, 0, 0.5), 2500, (0.55, 0.7, 1.0), 2.0, "street")   # cool rim behind
+h.light("AREA", (3.5, 3.0, 2.2), (0, 0, 0.5), 6000, (0.55, 0.7, 1.0), 2.0, "street")   # cool rim behind
+h.light("AREA", (-2.0, 3.5, 1.8), (-1, 0, 0.5), 3000, (0.6, 0.72, 1.0), 2.0, "street2")
 h.light("AREA", (-1.0, -3.5, 3.0), (0, 0, 0.6), 500, (1.0, 0.8, 0.5), 4.0, "key")     # warm top line
 h.light("AREA", (0, 0, 4), (0, 0, 0), 250, (0.7, 0.8, 1.0), 6, "sky")
 h.camera((-5.6, -4.4, 0.75), (-0.2, 0, 0.42), lens=42, name="car")

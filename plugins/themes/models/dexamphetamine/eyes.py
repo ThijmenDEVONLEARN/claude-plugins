@@ -8,9 +8,9 @@ CYAN = (0.37, 0.89, 0.9)
 CLOSED = os.environ.get("LIDS") == "closed"
 
 skin = h.mat("skin", (0.2, 0.13, 0.1), rough=0.45, spec=0.5)
-sclera = h.mat("sclera", (0.55, 0.6, 0.6), rough=0.15, spec=0.8, coat=1.0)
-iris = h.mat("iris", (0.01, 0.06, 0.065), rough=0.1, spec=0.8, coat=1.0)
-pupil = h.mat("pupil", (0.0, 0.0, 0.0), rough=0.05, coat=1.0)
+sclera = h.mat("sclera", (0.32, 0.36, 0.36), rough=0.5, spec=0.3)
+iris = h.mat("iris", (0.006, 0.03, 0.032), rough=0.7, spec=0.2)
+pupil = h.mat("pupil", (0.0, 0.0, 0.0), rough=0.8, spec=0.1)
 
 face = h.metaballs([
     ((0, 0.07, 0.015), 0.085, (1.0, 1.05, 1.15)),             # skull/forehead mass
@@ -26,8 +26,8 @@ h.assign(face, skin)
 for s in (1, -1):
     x = s * 0.031
     h.assign(h.prim("sphere", (x, -0.011, 0), (0.0125,) * 3, name=f"eye{s}"), sclera)
-    # iris and pupil: front caps of slightly bigger spheres, tilted a touch down (at the screen)
-    for nm, r, keep, m in (("iris", 0.01262, 0.0275, iris), ("pupil", 0.01268, 0.0283, pupil)):
+    # iris and pupil (matte: the corneal glints are SVG rects): front caps of slightly bigger spheres, tilted a touch down (at the screen)
+    for nm, r, keep, m in (("iris", 0.01262, 0.0267, iris), ("pupil", 0.01268, 0.0279, pupil)):
         cap = h.prim("sphere", (x, -0.011, 0), (r,) * 3, name=f"{nm}{s}")
         cut = h.prim("cube", (x, -0.011 + 0.05 - keep + 0.016, -0.004), (0.05, 0.05, 0.05), (-8, 0, 0), name="c")
         h.boolean(cap, cut)

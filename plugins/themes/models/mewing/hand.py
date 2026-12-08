@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import profile as P
 
 POSE = os.environ.get("POSE", "A")
-RES = (640, 640)
+RES = (960, 960)  # 20 px/cm like head.py, wider frame: u -20..28, v -32..16
 SAMPLES = 16
 skin = h.mat("skin", (0.03, 0.035, 0.04), rough=0.28, spec=0.7, coat=0.6)
 
@@ -34,10 +34,10 @@ else:
     F = [(0.6, -7.4, 6.2), (3.2, -8.9, 6.0), (5.8, -10.3, 5.6), (8.4, -11.8, 5.0)]
     fist_c, ang = (10.6, -15.0), 30
 
-finger("index", F, [0.78, 0.85, 0.92, 1.0])
+finger("index", F, [1.5, 1.65, 1.8, 1.95])
 # palm + curled middle/ring/little fingers + thumb, as one fused metaball fist
 cx, cy = fist_c
-blobs = [((cx, cy, 1.5), 2.9, (1.0, 1.25, 0.85)),                      # palm
+blobs = [((cx, cy, 1.5), 3.4, (1.0, 1.25, 0.85)),                      # palm
          ((cx + 2.6, cy + 1.2, 1.8), 1.15, (1.1, 0.9, 1.0)),             # curled middle
          ((cx + 2.9, cy - 0.8, 1.6), 1.1, (1.1, 0.9, 1.0)),              # ring
          ((cx + 2.7, cy - 2.6, 1.3), 1.0, (1.1, 0.9, 1.0)),              # little
@@ -58,4 +58,4 @@ ice = (0.85, 0.95, 1.0)
 h.light("SUN", (30, 10, -16), (0, 0, 0), energy=7, color=ice, name="rim")
 h.light("SUN", (12, -30, -12), (4, -8, 0), energy=6, color=ice, name="jawrim")
 h.light("SUN", (-30, 8, 20), (0, 0, 0), energy=0.12, color=(0.7, 0.85, 1), name="fill")
-h.camera((0, -2, 100), (0, -2, 0), name="hand" + POSE, ortho=32)
+h.camera((4, -8, 100), (4, -8, 0), name="hand" + POSE, ortho=48)
