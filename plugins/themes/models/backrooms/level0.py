@@ -216,7 +216,7 @@ for xx, y0, y1 in [(X0 - 2.6, 1.2, 5.0), (X0 + 3.6, 2.6, 6.5), (X0 + 6.5, 7.5, 1
                    (X0 + 12.5, 19.0, 24.5), (X0 + 4.4, 20.0, 24.5), (X0 - 1.2, 25.5, 30.5)]:
     wall((xx, y0), (xx, y1))
 build()
-for sx, sy, rx, ry in [(0.5, 3.2, 0.7, 0.42), (1.05, 3.45, 0.45, 0.3), (0.05, 2.95, 0.35, 0.22), (0.8, 2.85, 0.3, 0.2)]:
+for sx, sy, rx, ry in [(0.5, 3.2, 0.75, 0.42), (1.0, 3.35, 0.5, 0.28), (0.1, 3.05, 0.42, 0.25), (0.75, 2.95, 0.4, 0.18)]:
     st = h.prim("cylinder", (X0 + sx, sy, 0.003), (rx, ry, 0.003), name="stain")  # damp patch: fused blots
     h.assign(st, STAIN)
     room.append(st)
@@ -227,8 +227,8 @@ ent = []
 ent.append(h.prim("sphere", (ex, ey, 1.95), (0.2, 0.12, 0.6), name="torso"))
 ent.append(h.prim("sphere", (ex, ey, 2.72), (0.085, 0.085, 0.14), name="head"))
 for sx in (-1, 1):
-    ent.append(h.prim("cylinder", (ex + sx * 0.3, ey, 1.6), (0.05, 0.05, 0.85), rot=(0, sx * 9, 0), name="arm"))
-    ent.append(h.prim("cylinder", (ex + sx * 0.09, ey, 0.6), (0.06, 0.06, 0.62), rot=(0, sx * 3, 0), name="leg"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.3, ey, 1.55), (0.045, 0.045, 0.85), rot=(0, -sx * 7, 0), name="arm"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.09, ey, 0.6), (0.06, 0.06, 0.62), rot=(0, -sx * 3, 0), name="leg"))
 for o in ent:
     h.assign(o, ENT)
     o.hide_render = not ENTITY

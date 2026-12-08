@@ -31,7 +31,7 @@ for side in (-1, 1):
     y = -20.0
     while y < 420:
         wy = random.uniform(14, 26)
-        ht = random.uniform(60, 150)
+        ht = random.uniform(45, 135) + max(0, 60 - y) * 0.6
         dp = random.uniform(14, 22)
         x0 = side * (ST + dp / 2)
         box((x0, y + wy / 2, ht / 2), (dp, wy - 1.5, ht), wall)
@@ -49,7 +49,7 @@ for side in (-1, 1):
                 if random.random() < 0.22:
                     a = random.uniform(0, wy * 0.5)
                     l = random.uniform(2, wy * 0.6)
-                    box((fx + side * 0.1, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
+                    box((fx - side * 0.15, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
         # vertical fins
         for k in range(1, 3):
             box((fx - side * 0.6, y + k * wy / 3, ht / 2), (1.2, 0.5, ht), wall)
@@ -68,7 +68,7 @@ for yb, zb in ((60, 34), (130, 52), (210, 26), (300, 70)):
 box((0, 200, -0.5), (2 * ST, 500, 1), road)
 
 flat_render()
-cam = h.camera((0, -18, 72), (0, 100, 72 - 100 * math.tan(math.radians(10))), lens=24, name="canyon")
+cam = h.camera((0, -18, 92), (0, 100, 92 - 100 * math.tan(math.radians(13))), lens=24, name="canyon")
 RES = (1280, 720)
 SAMPLES = 4
 bpy.context.view_layer.update()
