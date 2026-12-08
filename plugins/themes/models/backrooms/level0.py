@@ -230,6 +230,7 @@ if os.environ.get("PROJ"):
         "s4": [("y", 1.2 - T / 2, o - 4, o + 4, [(o - 0.4, o + 1.0)])],
         "s5": [("y", 1.2 - T / 2, o - 4, o + 4, [(o - 0.4, o + 1.0)])],
     }
+    bpy.context.view_layer.update()
     res = {}
     for n, faces in NEAR.items():
         cam = bpy.data.objects.get(n)
@@ -238,8 +239,7 @@ if os.environ.get("PROJ"):
         def P(x, y, z):
             u = w2c(S, cam, Vector((x, y, z)))
             return u.x * 1600, (1 - u.y) * 900, u.z
-        fwd = cam.matrix_world.to_3x3() @ Vector((0, 0, -1))
-        fx, fy, _ = P(*(cam.location + Vector((fwd.x, fwd.y, 0)) * 500))
+        fx, fy, _ = P(cam.location.x, cam.location.y + 500, cam.location.z)  # +Y vanishing point
         lines, cols = [], {}
         for axis, val, s0, s1, gaps in faces:
             k = 0
@@ -257,13 +257,13 @@ if os.environ.get("PROJ"):
                 if ingap:
                     b = P(*xy, H); a = P(*xy, 2.1)
                 lines.append(f"M{a[0]:.0f} {a[1]:.0f}L{b[0]:.0f} {b[1]:.0f}")
-                if gap >= 12 and not ingap and s + 0.04 <= s1:
+                if gap >= 12 and k % 2 and not ingap and s + 0.04 <= s1:  # every other column: char budget
                     cx = (val, s + 0.04) if axis == "x" else (s + 0.04, val)
                     p0, p1 = P(*cx, 0.06), P(*cx, ztop - 0.06)
                     nstep = int((ztop - 0.12) / 0.12)
                     dy = (p1[1] - p0[1]) / nstep
                     dx = (p1[0] - p0[0]) / nstep
                     sw = max(1, min(4, round(gap / 12)))
-                    cols.setdefault(sw, []).append(f"M{p0[0]:.0f} {p0[1]:.0f}" + f"l{dx:.1f} {dy:.1f}" * nstep)
+                    cols.setdefault(sw, []).append(f"M{p0[0]:.0f} {p0[1]:.0f}" + "l" + " ".join([f"{dx:.1f} {dy:.1f}".replace(".0 ", " ").replace("-0.", "-.").replace(" 0.", " .")] * nstep))
         res[n] = {"vp": [round(fx), round(fy)], "wp": "".join(lines), "cv": {k: "".join(v) for k, v in cols.items()}}
     json.dump(res, open(os.environ["PROJ"], "w"))

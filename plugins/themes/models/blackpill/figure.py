@@ -14,7 +14,7 @@ def limb(a, b, r0, r1, n=9):
             for t in range(n)]
 
 
-cloth = h.mat("hoodie", (0.035, 0.038, 0.045), rough=0.42, spec=0.6, coat=0.25)
+cloth = h.mat("hoodie", (0.035, 0.038, 0.045), rough=0.6, spec=0.4)  # matte: rims, no glossy spots
 jeans = h.mat("jeans", (0.02, 0.025, 0.035), rough=0.5)
 
 # torso: a hunched hoodie, back rounded, head bowed ~25 deg
