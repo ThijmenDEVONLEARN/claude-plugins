@@ -4,8 +4,8 @@
 @keyframes bt{0%,100%{opacity:.35}12%{opacity:.75}24%{opacity:.4}36%{opacity:.6}60%{opacity:.35}}
 .vein{animation:vn 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes vn{0%,100%{stroke-width:var(--w)}12%{stroke-width:calc(var(--w)*1.7)}24%{stroke-width:calc(var(--w)*1.1)}36%{stroke-width:calc(var(--w)*1.5)}}
-.ecg{stroke-dasharray:420 1580;animation:ec 6.4s linear infinite}
-@keyframes ec{from{stroke-dashoffset:420}to{stroke-dashoffset:-1580}}
+.ecg{stroke-dasharray:700 1300;animation:ec 6.4s linear infinite}
+@keyframes ec{from{stroke-dashoffset:700}to{stroke-dashoffset:-1300}}
 .plate{animation:pl 60s linear infinite}
 @keyframes pl{to{transform:rotate(360deg)}}
 .spark{animation:sp 9s ease-in-out infinite alternate}

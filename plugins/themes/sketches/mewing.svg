@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="1600" height="900">
+<style>
+.draw{stroke-dasharray:1000;stroke-dashoffset:0;animation:dr 16s ease-in-out infinite}
+@keyframes dr{0%{stroke-dashoffset:1000;opacity:1}55%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.25}}
+.jaw{stroke-dasharray:1000;stroke-dashoffset:0;animation:jw 16s ease-in-out infinite}
+@keyframes jw{0%{stroke-dashoffset:1000}20%{stroke-dashoffset:1000}70%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+.glow{animation:gl 6s ease-in-out infinite alternate}
+@keyframes gl{from{opacity:.35}to{opacity:.9}}
+.arc{stroke-dasharray:300;stroke-dashoffset:0;animation:ar 9s ease-in-out infinite alternate}
+@keyframes ar{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+.ruler{stroke-dasharray:4 10;animation:ru 18s linear infinite}
+@keyframes ru{to{stroke-dashoffset:-140}}
+.flow{stroke-dasharray:3 22;animation:fl 5s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-100}}
+.tongue{transform-box:fill-box;transform-origin:50% 100%;animation:tg 7s ease-in-out infinite alternate}
+@keyframes tg{from{transform:scale(1,.94)}to{transform:scale(1.02,1.03)}}
+.scan{animation:sc 22s linear infinite}
+@keyframes sc{from{transform:translateX(-420px)}to{transform:translateX(560px)}}
+.spin{transform-box:fill-box;transform-origin:50% 50%;animation:sp 70s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lbl{animation:lb 8s ease-in-out infinite alternate}
+@keyframes lb{from{opacity:.45}to{opacity:1}}
+.lbl2{animation:lb 11s ease-in-out infinite alternate-reverse}
+.drift{animation:dd 40s linear infinite}
+@keyframes dd{from{transform:translateY(0)}to{transform:translateY(60px)}}
+.suck{animation:sk 4s ease-in-out infinite}
+@keyframes sk{0%,100%{opacity:.2;transform:translateY(8px)}50%{opacity:.9;transform:translateY(-6px)}}
+text{font-family:sans-serif;font-size:15px;letter-spacing:2px;fill:#9fc4e6}
+</style>
+<defs>
+<radialGradient id="bg" cx="76%" cy="38%" r="80%"><stop offset="0" stop-color="#26303c"/><stop offset=".5" stop-color="#171b21"/><stop offset="1" stop-color="#0f1115"/></radialGradient>
+<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#cfe8ff" stop-opacity="0"/><stop offset=".5" stop-color="#cfe8ff" stop-opacity=".16"/><stop offset="1" stop-color="#cfe8ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="m"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g opacity=".5" stroke="#6f8fb0" stroke-width="1"><g class="drift"><path d="M0 -60H1600M0 0H1600M0 60H1600M0 120H1600M0 180H1600M0 240H1600M0 300H1600M0 360H1600M0 420H1600M0 480H1600M0 540H1600M0 600H1600M0 660H1600M0 720H1600M0 780H1600M0 840H1600" opacity=".12"/></g><path d="M100 0V900M260 0V900M420 0V900M580 0V900M740 0V900M900 0V900M1060 0V900M1220 0V900M1380 0V900M1540 0V900" opacity=".1"/></g>
+<g mask="url(#m)">
+<g class="scan"><rect x="900" y="80" width="140" height="760" fill="url(#sw)"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="spin" opacity=".35"><circle cx="1085" cy="660" r="150" stroke="#8ec5ff" stroke-width="1.2" stroke-dasharray="2 8"/><path d="M1085 500V520M1085 800V820M925 660H945M1225 660H1245" stroke="#8ec5ff" stroke-width="2"/></g>
+<g class="glow"><path class="draw" pathLength="1000" d="M1130 170C1200 175 1262 215 1280 285C1290 325 1286 350 1290 380L1284 410C1300 440 1330 480 1350 505C1352 515 1335 525 1300 528C1303 545 1305 555 1308 566C1302 578 1308 588 1298 596C1308 606 1300 618 1286 632C1296 650 1308 672 1302 695C1298 712 1280 726 1262 732L1088 668C1074 648 1066 600 1060 560C1050 500 1030 470 1030 420C1030 340 1055 260 1090 215C1100 190 1112 175 1130 170" stroke="#9fd0ff" stroke-width="10" filter="url(#b)" opacity=".5"/></g>
+<path class="draw" pathLength="1000" d="M1130 170C1200 175 1262 215 1280 285C1290 325 1286 350 1290 380L1284 410C1300 440 1330 480 1350 505C1352 515 1335 525 1300 528C1303 545 1305 555 1308 566C1302 578 1308 588 1298 596C1308 606 1300 618 1286 632C1296 650 1308 672 1302 695C1298 712 1280 726 1262 732L1088 668C1074 648 1066 600 1060 560C1050 500 1030 470 1030 420C1030 340 1055 260 1090 215C1100 190 1112 175 1130 170" stroke="#e8f4ff" stroke-width="2.4"/>
+<path class="draw" pathLength="1000" d="M1262 732C1240 760 1228 820 1226 900M1070 668C1090 720 1100 800 1104 900" stroke="#9fc4e6" stroke-width="1.6" opacity=".7"/>
+<path class="jaw" pathLength="1000" d="M1262 732L1088 668C1074 650 1068 640 1062 590" stroke="#ffffff" stroke-width="4"/>
+<g class="glow"><path class="jaw" pathLength="1000" d="M1262 732L1088 668C1074 650 1068 640 1062 590" stroke="#bfe3ff" stroke-width="14" filter="url(#b)"/></g>
+<path d="M1150 395C1170 385 1195 388 1205 405C1196 420 1170 422 1150 410C1144 403 1146 399 1150 395Z" stroke="#9fc4e6" stroke-width="1.4" opacity=".6"/>
+<path d="M1060 440C1040 450 1040 500 1060 520C1075 512 1078 470 1060 440Z" stroke="#9fc4e6" stroke-width="1.4" opacity=".5"/>
+<path class="ruler" d="M1262 732L720 540M1088 668L1650 668" stroke="#7fb3e6" stroke-width="1.4" opacity=".6"/>
+<path class="ruler" d="M1088 668L1088 130M900 400L1380 400" stroke="#7fb3e6" stroke-width="1" opacity=".3"/>
+<path class="arc" d="M1190 668A102 102 0 0 0 1161 640" stroke="#e8f4ff" stroke-width="2.4"/>
+<path class="arc" d="M1088 568A100 100 0 0 1 1167 668" stroke="#7fb3e6" stroke-width="1.6" opacity=".8"/>
+<path d="M1088 668L1188 668" stroke="#e8f4ff" stroke-width="1.2" opacity=".5"/>
+<path class="flow" d="M1344 512C1280 520 1190 530 1150 600C1130 650 1128 760 1130 900" stroke="#d6eeff" stroke-width="3.5"/>
+<path d="M1344 512C1280 520 1190 530 1150 600C1130 650 1128 760 1130 900" stroke="#7fb3e6" stroke-width="1" opacity=".35" stroke-dasharray="3 6"/>
+<path d="M1292 590C1240 566 1190 566 1155 592" stroke="#e8f4ff" stroke-width="2" opacity=".8"/>
+<path class="tongue" d="M1288 603C1235 578 1185 580 1160 596C1160 622 1190 640 1230 640C1262 640 1282 620 1288 603Z" fill="#7fb3e6" fill-opacity=".25" stroke="#9fd0ff" stroke-width="1.8"/>
+<g class="suck" stroke="#e8f4ff" stroke-width="2" opacity=".6"><path d="M1215 624V600M1207 608L1215 598L1223 608M1250 618V596M1242 604L1250 594L1258 604"/></g>
+</g>
+<g class="lbl"><circle cx="1088" cy="668" r="5" fill="#e8f4ff"/><circle cx="1262" cy="732" r="4" fill="none" stroke="#e8f4ff"/><circle cx="1088" cy="668" r="14" fill="none" stroke="#7fb3e6" opacity=".5"/><text x="975" y="704">GONIAL 112°</text></g>
+<g class="lbl2"><text x="1352" y="720">MENTON</text><text x="1368" y="508">AIRWAY</text><text x="1322" y="590">PALATE</text><text x="1190" y="690">TONGUE</text><text x="760" y="520">JAW LINE 24.1° / FRANKFURT</text><text x="1180" y="156">CRANIOFACIAL PROFILE</text></g>
+<path d="M1352 726L1346 722M1380 512L1356 510M1352 590H1312" stroke="#7fb3e6" stroke-width="1" opacity=".5"/>
+</g>
+<g class="lbl2" stroke="#7fb3e6" stroke-width="1.2" opacity=".7"><path d="M60 140H100M60 220H84M60 300H100M60 380H84M60 460H100M60 540H84M60 620H100"/></g>
+<g class="lbl" opacity=".7"><text x="112" y="145">00</text><text x="112" y="305">40</text><text x="112" y="465">80</text><text x="112" y="625">120</text></g>
+</svg>
