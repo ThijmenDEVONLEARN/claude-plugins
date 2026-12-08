@@ -78,20 +78,21 @@ if PASS != "hem":
     head.append(h.assign(hair, hairm))
     # locks: (root, bend, tip). They grow out and then FALL, tips well below the root,
     # uneven lengths with gaps between them; the long one hangs over the near (left) eye.
-    locks = [((.04, -.07, .21), (.075, -.12, .15), (.07, -.115, .05)),      # over the left eye, long
-             ((-.01, -.08, .21), (.0, -.125, .16), (-.01, -.115, .1)),      # fringe
-             ((-.06, -.06, .2), (-.09, -.085, .13), (-.095, -.07, .06)),     # right temple
-             ((.08, -.02, .2), (.11, -.03, .12), (.105, -.02, .04)),          # left side
-             ((.07, .06, .2), (.105, .07, .12), (.1, .08, .05)),              # back left
-             ((-.07, .06, .2), (-.105, .07, .13), (-.1, .08, .06)),
-             ((.03, .0, .24), (.06, .08, .23), (.08, .14, .16)),               # crown, falls back
-             ((-.04, .01, .24), (-.07, .08, .22), (-.09, .12, .15)),          # back right
-             ((0, .09, .19), (.0, .14, .12), (.0, .13, .05))]                  # nape
+    locks = [((.04, -.07, .21), (.085, -.125, .15), (.08, -.12, .03)),      # over the left eye, long
+             ((-.01, -.08, .21), (.0, -.13, .16), (-.01, -.12, .1)),        # fringe
+             ((-.06, -.06, .2), (-.11, -.09, .13), (-.12, -.07, .03)),       # right temple
+             ((.08, -.02, .2), (.14, -.03, .12), (.15, -.02, .0)),           # left side, past the jaw
+             ((.07, .06, .2), (.14, .08, .12), (.15, .1, .02)),              # back left
+             ((-.07, .06, .2), (-.14, .08, .13), (-.15, .1, .04)),           # back right
+             ((.03, .0, .25), (.08, .1, .25), (.12, .17, .17)),              # crown, falls back
+             ((-.04, .01, .25), (-.09, .09, .24), (-.13, .15, .15)),
+             ((0, .09, .19), (.0, .16, .12), (.0, .15, .02))]                 # nape
     for i, (a, b, c) in enumerate(locks):
         head.append(h.assign(h.skin_skeleton([a, b, c], [(0, 1), (1, 2)], [.045, .034, .007], f"lock{i}"), hairm))
     piv = bpy.data.objects.new("neck", None)
     bpy.context.scene.collection.objects.link(piv)
     piv.location = (0, 0, 1.6)
+    piv.scale = (1.12, 1.12, 1.12)
     piv.rotation_euler = (math.radians(10), 0, math.radians(28))
     for o in head:
         o.parent = piv

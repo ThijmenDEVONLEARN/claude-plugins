@@ -59,7 +59,7 @@ def tilted(p, c, r, deg):
 A = lambda *v: np.array(v, float)
 G = (0.066, 0.008, -0.08)         # gonion: sharp jaw corner under the ear
 C = (0.021, -0.088, -0.112)       # chin corner
-RT = (0.054, 0.026, -0.02)        # top of ramus, below the ear
+RT = (0.05, 0.026, -0.02)         # top of ramus, below the ear
 
 
 def head(p):
@@ -68,7 +68,7 @@ def head(p):
     d = ell(m, A(0, 0.014, 0.036), A(0.073, 0.097, 0.09))           # cranium
     d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
     d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
-    q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.15, 0) * np.minimum(m[:, 2:3], 0) * -1   # neck leans forward
+    q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.15, 0) * np.minimum(m[:, 2:3], 0)   # neck leans forward
     neck = ell(q / (1 - 0.6 * np.minimum(m[:, 2:3] + 0.1, 0)), A(0, 0, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
     neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
     d = smin(d, neck, 0.025)
@@ -76,7 +76,7 @@ def head(p):
         d = smin(d, ell(m, A(0.057, -0.05, 0.002), A(0.019, 0.032, 0.012)), 0.01)   # high cheekbone
         d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
-            plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
+            plane3(m, G, C, RT, (0, -0.03, -0.06)) + 5 * np.sum((m - A(0.058, -0.03, -0.06)) ** 2, 1),  # side, bowed (masseter)
             plane3(m, G, C, (0, -0.086, -0.118), (0, -0.03, -0.05)),  # lower border
             plane3(m, C, (0, -0.095, -0.114), (0, -0.097, -0.07), (0, -0.03, -0.08)),  # flat chin front
             (m - A(*G)) @ (A(0, 0.95, -0.3) / np.linalg.norm([0, 0.95, -0.3])),       # ramus back
@@ -180,7 +180,7 @@ for l in list(bpy.data.objects):
     if l.type == "LIGHT":
         bpy.data.objects.remove(l)
 h.light("AREA", (-1.3, 1.4, 0.45), (0, 0, -0.02), 1100, (0.87, 0.91, 1.0), 0.25, "rimL")
-h.light("AREA", (0.9, 1.7, -0.45), (0, 0, -0.08), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
+h.light("AREA", (1.0, 1.7, -0.1), (0, 0, -0.06), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
 h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 70, (1.0, 0.97, 0.92), 0.35, "key")
 cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56 if VIEW != "eyes" else 0.17)
 if VIEW == "eyes":
