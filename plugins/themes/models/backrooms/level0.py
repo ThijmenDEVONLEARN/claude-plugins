@@ -72,7 +72,7 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
         L.new(mr.outputs[0], k.inputs[0]); L.new(lp.outputs["Is Camera Ray"], k.inputs[1])
         em = N.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (*FOG, 1)
-        em.inputs["Strength"].default_value = 1.6
+        em.inputs["Strength"].default_value = 1.05
         ms = N.new("ShaderNodeMixShader")
         L.new(k.outputs[0], ms.inputs[0])
         L.new(b.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
@@ -83,7 +83,7 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
 WALL = M("wall", "#c9b552")
 CARPET = M("carpet", "#8a7b38", rough=1.0)
 STAIN = M("stain", "#5a4e1e", rough=1.0)
-CEIL = M("ceil", "#d8d0a0", grid=(0.6, 1.2))
+CEIL = M("ceil", "#d8d0a0", emit=0.25, grid=(0.6, 1.2))
 PANEL = M("panel", "#fff6c8", emit=7.0, fog=False)
 DEAD = M("dead", "#d9d2a8", emit=0.6, fog=False)
 ENT = M("entity", "#1d1a0c", rough=1.0, fog=False)

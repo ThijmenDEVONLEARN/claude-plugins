@@ -153,7 +153,7 @@ for s in (1, -1):
 skin = h.skin((0.36, 0.15, 0.08))
 for name, blobs in GROUPS:
     h.assign(h.metaballs(blobs, name, resolution=0.009, threshold=0.6), skin)
-tr = h.prim("cylinder", (0, 0.01, 0.875), (0.205 * max(WAIST, 1), 0.155, 0.06), name="trunks")
+tr = h.prim("cylinder", (0, 0.04, 0.875), (0.215 * max(WAIST, 1), 0.2, 0.065), name="trunks")  # covers the glutes
 h.assign(tr, h.mat("trunks", (0.015, 0.015, 0.02), rough=0.2, spec=0.9))
 
 # ---------- light: black world, one hard key, two rims (the oil sheen) ----------

@@ -170,7 +170,8 @@ if VIEW == "p":
     h.light("AREA", (-1.2, 0.6, Z - 0.9), (0, -0.05, Z - 0.12), 160, size=0.2, name="rimjaw")
     h.light("AREA", (1.2, 1.4, Z + 0.3), T, 60, size=0.3, name="rimback")
 else:
-    h.light("AREA", (-2.6, -0.9, Z + 2.0), T, 300, size=0.35, name="key")      # hard key upper left
+    k = h.light("SPOT", (-2.6, -1.1, Z + 2.0), (0, -0.05, Z - 0.02), 2600, size=0.05, name="key")  # hard key upper left
+    k.data.spot_size, k.data.spot_blend = math.radians(9), 0.6    # pool on the face, body falls off
     h.light("AREA", (1.0, 1.9, Z + 0.4), T, 200, size=0.25, name="rim")        # edge on jaw/shoulder
     h.light("AREA", (-1.4, -0.8, Z - 0.9), (0, 0, Z - 0.13), 25, size=0.3, name="jawlift")
 h.camera((0, -2.0, Z - 0.08), (0, 0, Z - 0.13), lens=85, name=VIEW)

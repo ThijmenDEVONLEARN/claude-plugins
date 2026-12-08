@@ -44,13 +44,13 @@ parts.append(("legs", legs, 0.0))
 nb = (0.2, 0, 0.72)
 nt = add(nb, dirv(70 + ANG * 0.3, 0.16))
 neck = tube(nb, nt, 0.11, 0.09, 4)
-ruff = [(add(nb, (0.0, 0, -0.04)), 0.14, (1.0, 1.0, 1.1)), (add(nb, (0.05, 0, -0.12)), 0.12, (0.9, 0.9, 1.1)),
+ruff = [(add(nb, (-0.01, 0, -0.04)), 0.125, (1.0, 1.0, 1.1)), (add(nb, (0.05, 0, -0.12)), 0.11, (0.9, 0.9, 1.1)),
         (add(nt, (-0.03, 0, -0.02)), 0.1, (1.0, 1.05, 1.0))]
 parts.append(("neck", neck + ruff, 0.035))
 skull = add(nt, dirv(ANG + 20, 0.07))
-head = [(skull, 0.085, (1.15, 0.9, 0.9))]
+head = [(skull, 0.095, (1.15, 0.9, 0.95))]
 md = ANG - 5  # muzzle direction
-head += tube(add(skull, dirv(md, 0.06)), add(skull, dirv(md, 0.24)), 0.055, 0.03, 6)
+head += tube(add(skull, dirv(md, 0.06)), add(skull, dirv(md, 0.24)), 0.05, 0.026, 6)
 jaw = md - (12 if POSE == "howl" else 4)
 head += tube(add(add(skull, dirv(md, 0.05)), dirv(md - 90, 0.04)), add(add(skull, dirv(jaw, 0.2)), dirv(md - 90, 0.035)), 0.04, 0.022, 5)
 parts.append(("head", head, 0.0))
@@ -67,14 +67,14 @@ for name, blobs, disp in parts:
         h.displace(ob, strength=disp, size=0.035)
 # pointed upright ears, laid back as the head rises
 for s in (1, -1):
-    base = add(skull, add(dirv(ANG + 110, 0.06), (0, s * 0.045, 0)))
-    tilt = -10 - ANG * 0.5  # degrees back from vertical, relative to the head
-    e = h.prim("cone", base, (0.035, 0.022, 0.075), (0, tilt + 0, 0), name=f"ear{s}")
+    base = add(skull, add(dirv(ANG + 125, 0.065), (0, s * 0.05, 0)))
+    tilt = -12 - ANG * 0.6 + s * 6  # degrees back from vertical, relative to the head
+    e = h.prim("cone", base, (0.045, 0.026, 0.1), (0, tilt + 0, 0), name=f"ear{s}")
     e.location = add(base, (math.sin(math.radians(tilt)) * 0.06, 0, 0.06))
     h.assign(e, fur)
 # moon rim from behind-right and above, a second softer rim behind-left, weak front fill
-h.light("AREA", (1.6, 2.4, 2.0), (0.1, 0, 0.6), 1500, (0.92, 0.96, 1.0), 0.5)
-h.light("AREA", (-1.8, 2.4, 1.6), (0, 0, 0.4), 700, (0.85, 0.9, 1.0), 0.6)
+h.light("AREA", (1.6, 2.4, 2.0), (0.1, 0, 0.6), 2600, (0.92, 0.96, 1.0), 0.5)
+h.light("AREA", (-1.8, 2.4, 1.6), (0, 0, 0.4), 1200, (0.85, 0.9, 1.0), 0.6)
 h.light("AREA", (0.5, 1.5, 3.0), (0, 0, 0.8), 400, (1, 1, 1), 0.6)
 h.light("AREA", (0, -4, 1.0), (0, 0, 0.5), 12, (0.7, 0.8, 1), 4)
 h.camera((0.2, -10, 0.2), (-0.1, 0, 0.55), name=POSE, ortho=1.55)

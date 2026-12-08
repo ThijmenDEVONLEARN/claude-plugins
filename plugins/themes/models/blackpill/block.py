@@ -35,10 +35,10 @@ w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.016, 0.024, 1)
 # suns give flat faces (clean bands when traced): weak warm street wash on the front,
 # cold sky from above-right so roof edge and balcony tops catch a line
-h.light("SUN", (0, -30, 5), (W / 2, 0, H * 0.4), energy=1.2, color=(1, 0.6, 0.3), name="street")
-h.light("SUN", (W + 20, 8, H + 25), (W / 2, D / 2, H), energy=2.5, color=(0.5, 0.6, 0.8), name="sky")
+h.light("SUN", (-25, -30, 2), (W / 2, 0, H * 0.5), energy=3.0, color=(1, 0.6, 0.3), name="street")
+h.light("SUN", (W + 20, 8, H + 25), (W / 2, D / 2, H), energy=6.0, color=(0.5, 0.6, 0.8), name="sky")
 
-cam = h.camera((W * 0.12, -19, 1.7), (W * 0.5, 0, H * 0.58), lens=18, name="tower")
+cam = h.camera((W * 0.1, -27, 1.7), (W * 0.5, 0, H * 0.6), lens=18, name="tower")
 
 # project the window grid (front face) to render pixels
 s = bpy.context.scene
