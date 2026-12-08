@@ -163,6 +163,9 @@ BACK = POSE in ("backdbl", "rearlat")
 fy = 1 if BACK else -1  # the side the camera is on
 if GOLDEN:  # one bare bulb top-left
     h.light("POINT", (-1.6, 2.2 * fy, 3.0), energy=900, color=(1, 0.9, 0.75), size=0.05)
+elif POSE == "dbl":  # hard side key from camera right for the striations
+    h.light("AREA", (2.6, -0.6, 1.8), (0.5, 0, 1.6), energy=1500, color=(1, 0.97, 0.94), size=0.2, name="side")
+    h.light("SPOT", (0, -1.2, 4.2), (0, 0, 1.2), energy=1200, color=(1, 0.97, 0.94), size=0.1)
 else:       # hard top spot, slightly forward
     h.light("SPOT", (0, 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
 h.light("AREA", (2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=1800, color=(1, 0.12, 0.08), size=0.5, name="rimR")
@@ -172,7 +175,7 @@ h.light("AREA", (1.5 * -fy, 1.5 * fy, 1.0), (0, 0, 0.9), energy=150, color=(0.6,
 # ---------- cameras ----------
 if POSE == "dbl":
     h.camera((0, -5.4, 1.0), (0, 0, 1.0), lens=80, name="dbl")
-    h.camera((0.15, -1.7, 1.4), (0.5, 0, 1.6), lens=60, name="arm")         # close-up of the left arm
+    h.camera((0.55, -1.6, 1.58), (0.5, 0, 1.6), lens=50, name="arm")        # close-up of the left arm, square on
 elif POSE == "crab":
     h.camera((0.3, -4.2, 0.85), (0, 0, 1.3), lens=70, name="crab")           # low hero angle, cut at mid-thigh
 elif POSE == "latspread":

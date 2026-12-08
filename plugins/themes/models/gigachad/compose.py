@@ -23,7 +23,7 @@ def sprig(x0, y0, x1, y1, bend, n=9):
         out.append(f'<use href="#lf" transform="translate({x:.0f} {y:.0f}) rotate({a:.0f}) scale({s:.2f})"/>')
     return "".join(out)
 
-LAUREL = sprig(250, 150, 330, 40, 22) + sprig(232, 132, 175, 52, -14, 7)
+LAUREL = sprig(368, 98, 205, 32, 18) + sprig(362, 112, 250, 66, 10, 7)
 
 P = lambda s: f"{s / 36 * 100:.1f}%"  # seconds -> keyframe percent of the 36 s loop
 
@@ -57,7 +57,7 @@ css = f"""
 #bar,#wc{{animation-name:bar;animation-timing-function:ease-in-out}}
 @keyframes bar{{0%,{P(15)}{{transform:none}}{P(16)},100%{{transform:translate(2200px,0)}}}}
 #iris{{opacity:0;transform-origin:1300px 420px;animation-name:iris;animation-timing-function:ease-in}}
-@keyframes iris{{0%,{P(28.5)}{{opacity:0;transform:scale(4)}}{P(28.6)}{{opacity:1;transform:scale(4)}}{P(30)}{{opacity:1;transform:scale(.05)}}{P(30.05)},100%{{opacity:0;transform:scale(.05)}}}}
+@keyframes iris{{0%,{P(28.5)}{{opacity:0;transform:scale(5)}}{P(28.6)}{{opacity:1;transform:scale(5)}}{P(30)}{{opacity:1;transform:scale(.05)}}{P(30.05)},100%{{opacity:0;transform:scale(.05)}}}}
 #lr{{transform-origin:290px 140px;animation-name:lr;animation-timing-function:ease-in-out}}
 @keyframes lr{{0%,{P(15)}{{transform:none}}{P(18)}{{transform:rotate(2deg)}}{P(21)}{{transform:rotate(-2deg)}}{P(24)},100%{{transform:none}}}}
 .m{{animation-name:m;animation-timing-function:linear}}
@@ -89,7 +89,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="bg" cx="0" cy="0" r="1.3"><stop offset="0" stop-color="#1a1816"/><stop offset="1" stop-color="#050505"/></radialGradient>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2825"/><stop offset=".7" stop-color="#0d0c0b"/></linearGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
-<linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505" stop-opacity="0"/><stop offset="1" stop-color="#050505"/></linearGradient>
+<linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505" stop-opacity="0"/><stop offset=".75" stop-color="#050505"/></linearGradient>
 <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="swv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="col" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3733"/><stop offset=".35" stop-color="#1c1a18"/><stop offset="1" stop-color="#060606"/></linearGradient>
@@ -101,29 +101,29 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 <!-- scene 4: the marble torso -->
-<g id="s4" class="a" opacity="0"><g id="c4" class="a"><g transform="translate(1060 140)"><use href="#ht" width="518.5" height="620"/>
+<g id="s4" class="a" opacity="0"><g id="c4" class="a"><g transform="translate(1040 -60) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
 <g clip-path="url(#ct)"><rect id="w4" class="a" x="-50" y="620" width="620" height="240" fill="url(#swv)"/></g></g></g></g>
 <!-- scene 3: marble bust, halo, laurel, columns -->
 <g id="halo" class="a" opacity="0"><circle cx="1292" cy="300" r="260" fill="none" stroke="#c9992e" stroke-width="1.5" opacity=".8"/><circle cx="1292" cy="300" r="246" fill="none" stroke="#c9992e" stroke-width=".6" opacity=".35"/></g>
 <g id="s3" class="a" opacity="0"><g id="c3" class="a">
-<g><rect x="40" y="0" width="120" height="900" fill="url(#col)"/><rect x="40" y="0" width="120" height="900" fill="url(#fl)"/><rect x="28" y="96" width="144" height="18" fill="#2a2825"/><rect x="34" y="114" width="132" height="8" fill="#141311"/>
+<g><rect x="40" y="0" width="120" height="900" fill="url(#col)"/><rect x="40" y="0" width="120" height="900" fill="url(#fl)"/>
 <rect x="215" y="0" width="90" height="900" fill="url(#col)" opacity=".55"/><rect x="215" y="0" width="90" height="900" fill="url(#fl)" opacity=".5"/><rect x="0" y="0" width="340" height="900" fill="url(#foot)" opacity=".6"/></g>
 <rect x="1150" y="718" width="330" height="34" fill="#8d8a83"/><rect x="1150" y="718" width="330" height="5" fill="#d6d0c4"/><rect x="1128" y="752" width="374" height="70" fill="#3a3733"/><rect x="1128" y="752" width="374" height="4" fill="#8d8a83"/>
 <g class="mb" transform="translate(1090 175) scale(.85)"><use href="#hq" width="542.6" height="640"/>
 <g clip-path="url(#ch)" fill="none" stroke="#e9e4d8" stroke-opacity=".15" stroke-width="1.2"><path d="M60 640c40-90 20-150 90-210s40-120 110-160M300 640c-20-60 30-110 10-170s50-90 40-140M420 640c10-50-30-90 0-150"/></g>
 <g id="lr" class="a">{LAUREL}</g></g></g></g>
 <!-- scene 2: the profile, wiped out by a black bar -->
-<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="c2" class="a"><g transform="translate(50 160) scale(1.1)"><use href="#hp" width="407.5" height="520"/>
+<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" width="407.5" height="520"/>
 <use id="r2" class="a r" href="#hp-2" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-2" fill="#20d4ff" style="--d:2px"/></g></g></g>
 <rect id="bar" class="a" x="-600" width="600" height="900" fill="#050505"/>
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
 <g id="s1" class="a"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1040 190) scale(1.14)"><use href="#hq" width="542.6" height="640"/>
 <g clip-path="url(#ch)"><g transform="skewX(-20)"><rect id="w1" class="a" x="-200" y="-40" width="200" height="760" fill="url(#sw)" opacity="0"/></g></g>
-<use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px"/></g></g></g></g>
+<use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g>
 <!-- iris close into scene 5 -->
 <circle id="iris" class="a" cx="1300" cy="420" r="1700" fill="none" stroke="#050505" stroke-width="2800"/>
 <!-- global: foot fade, vignette, dust, grain -->
-<rect y="560" width="1600" height="340" fill="url(#foot)"/>
+<rect y="520" width="1600" height="380" fill="url(#foot)"/>
 <rect width="1600" height="900" fill="url(#vig)"/>
 {dust}
 <rect width="1600" height="900" filter="url(#gr)" opacity=".06"/>
