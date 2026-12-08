@@ -1,163 +1,250 @@
-# CHAD HEAD: original archetype from primitives and convex hulls (no likeness).
-# Run: $PY tools/render.py head.py --out r     (h = blhelp, bpy preloaded)
-# VIEW env: "q" = 3/4 facing left (default), "p" = true profile facing left,
-# The marble bust of scene 3 reuses the "q" trace recoloured in the SVG (no extra render).
-# Faceted hulls (flat shading) give carved planes with hard terminator lines.
+# CHAD: original caricature archetype (no likeness), head + neck + torso as one signed
+# distance field (numpy), meshed with surface nets. SDF planes keep the jaw, brow and abs
+# crisp where metaballs/rings go soft. Units ~ metres, face looks along -Y, head centre
+# at z=0, +X = figure's left. The figure turns; lights and camera stay.
+# Run: VIEW=q|p|t $PY tools/render.py head.py --out r --samples 24   (h = blhelp, bpy preloaded)
+#   q = 3/4 head and shoulders facing left (scenes 1, 3, 5), p = profile facing left (scene 2),
+#   t = marble torso, jaw underside to a cut waist on a plinth (scene 4; torso.py sets VIEW=t).
 import os, math, bmesh
+import numpy as np
 from mathutils import Matrix
 
 VIEW = os.environ.get("VIEW", "q")
-Z = 1.70  # head centre height
+A = lambda *v: np.array(v, np.float32)
 
 
-def hull(pts, name, m, bevel=0.004, smooth=False):
-    """Convex hull of mirrored points (x>=0 given, mirrored to -x): a carved block."""
-    allp = []
-    for x, y, z in pts:
-        allp.append((x, y, z))
-        if x:
-            allp.append((-x, y, z))
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    for p in allp:
-        bm.verts.new(p)
-    bmesh.ops.convex_hull(bm, input=bm.verts)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    if bevel:
-        b = ob.modifiers.new("bev", "BEVEL")
-        b.width, b.segments = bevel, 2
-    for p in me.polygons:
-        p.use_smooth = smooth
-    h.assign(ob, m)
-    return ob
+def ell(p, c, r):
+    q = (p - c) / r
+    k0 = np.linalg.norm(q, axis=1)
+    k1 = np.linalg.norm(q / r, axis=1)
+    return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
 
 
-stone = h.mat("skin", (0.42, 0.42, 0.42), rough=0.38, spec=0.6, coat=0.3)
-hairm = h.mat("hair", (0.02, 0.02, 0.02), rough=0.95, spec=0.05)
-
-parts = []
-
-
-def ring_head(name):
-    """Head lofted from superellipse rings (z, half-width, y front, y back, squareness),
-    plus radial bumps for brow, sockets, cheekbones, mouth. Few rings + flat shading =
-    carved planes. Faces above the hairline get the dark buzz-cut material."""
-    R = [(0.150, 0.040, -0.035, 0.045, 2.2),
-         (0.140, 0.066, -0.060, 0.075, 2.4),
-         (0.120, 0.083, -0.083, 0.098, 2.6),
-         (0.090, 0.090, -0.097, 0.108, 2.6),
-         (0.060, 0.092, -0.103, 0.108, 2.6),
-         (0.038, 0.095, -0.123, 0.104, 2.8),   # brow shelf
-         (0.020, 0.094, -0.106, 0.100, 2.8),
-         (0.000, 0.095, -0.100, 0.096, 3.0),   # eyes
-         (-0.020, 0.098, -0.104, 0.090, 3.2),  # cheekbones
-         (-0.050, 0.104, -0.104, 0.082, 3.6),
-         (-0.080, 0.113, -0.106, 0.072, 4.5),
-         (-0.110, 0.120, -0.110, 0.058, 6.0),  # gonial angle: square
-         (-0.135, 0.104, -0.116, 0.010, 6.0),
-         (-0.155, 0.060, -0.114, -0.050, 5.0),  # chin underside
-         (-0.162, 0.040, -0.108, -0.070, 4.0)]
-    bumps = [  # (theta deg, z, d theta, dz, amount); theta -90 = front
-        (-90 + 30, 0.006, 14, 0.016, -0.03), (-90 - 30, 0.006, 14, 0.016, -0.03),   # eye sockets
-        (-90 + 50, -0.018, 14, 0.02, 0.008), (-90 - 50, -0.018, 14, 0.02, 0.008),     # cheekbones
-        (-90, -0.088, 22, 0.005, -0.009),                                             # mouth line
-        (-90, -0.072, 18, 0.012, 0.006),                                              # upper lip
-        (-90, -0.14, 4, 0.012, -0.006),                                               # cleft
-        (-90 + 52, -0.06, 16, 0.022, -0.011), (-90 - 52, -0.06, 16, 0.022, -0.011),   # hollow under the cheekbone
-        (-90, -0.125, 26, 0.022, 0.008),                                              # chin pushed forward
-        (-90 + 75, -0.105, 18, 0.03, 0.006), (-90 - 75, -0.105, 18, 0.03, 0.006)]     # jaw corner flare
-    N = 28
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    rings = []
-    for z, a, yf, yb, n in R:
-        ring = []
-        for i in range(N):
-            t = 2 * math.pi * i / N - math.pi / 2  # i=0 at the front
-            c, sn = math.cos(t), math.sin(t)
-            x = a * math.copysign(abs(c) ** (2 / n), c)
-            cy = (yf + yb) / 2
-            hy = (yb - yf) / 2
-            y = cy + hy * math.copysign(abs(sn) ** (2 / n), sn)
-            th = math.degrees(math.atan2(y - cy, x)) if (x or y - cy) else 0
-            rx, ry = x, y - cy
-            L = math.hypot(rx, ry) or 1
-            d = 0
-            for bt, bz, dt, dz, amt in bumps:
-                dd = (th - bt + 180) % 360 - 180
-                d += amt * math.exp(-(dd / dt) ** 2 - ((z - bz) / dz) ** 2)
-            ring.append(bm.verts.new((x + rx / L * d, y + ry / L * d, Z + z)))
-        rings.append(ring)
-    for r0, r1 in zip(rings, rings[1:]):
-        for i in range(N):
-            bm.faces.new((r0[i], r0[(i + 1) % N], r1[(i + 1) % N], r1[i]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    ob.data.materials.append(stone)
-    ob.data.materials.append(hairm)
-    for p in me.polygons:
-        p.use_smooth = False
-        c = p.center
-        th = math.atan2(c.y, c.x)            # -pi/2 front, +pi/2 back
-        front = max(0.0, -math.sin(th))      # 1 at the front, 0 at sides and back
-        if c.z - Z > 0.015 + 0.052 * front ** 0.6 and c.z - Z < 0.149:
-            p.material_index = 1
-    return ob
+def cap(p, a, b, r):
+    a, b = A(*a), A(*b)
+    pa, ba = p - a, b - a
+    t = np.clip(pa @ ba / (ba @ ba), 0, 1)
+    return np.linalg.norm(pa - t[:, None] * ba, axis=1) - r
 
 
-parts.append(ring_head("face"))
-# nose: short and straight, a carved wedge
-parts.append(hull([(0.0, -0.118, Z + 0.025), (0.012, -0.108, Z + 0.02),
-                   (0.0, -0.138, Z - 0.035), (0.018, -0.112, Z - 0.04),
-                   (0.0, -0.126, Z - 0.05), (0.024, -0.1, Z - 0.05)], "nose", stone))
-# ears
-for s in (1, -1):
-    ear = h.metaballs([((s * 0.105, 0.035, Z - 0.0), 0.024, (0.45, 0.8, 1.35))], "ear", resolution=0.004)
-    h.assign(ear, stone)
-    parts.append(ear)
-# neck as wide as the jaw, traps sloping like a roof, delts, upper chest: one fused mass
-bod = [((0, 0.03, Z - 0.13), 0.1, (1.0, 0.95, 1.0)), ((0, 0.04, Z - 0.24), 0.11, (1.05, 0.95, 1.0)),
-       ((0, 0.02, Z - 0.43), 0.15, (1.45, 0.72, 0.8)), ((0, -0.02, Z - 0.5), 0.13, (1.3, 0.7, 0.7))]
-for s_ in (1, -1):
-    bod += [((s_ * 0.12, 0.05, Z - 0.25), 0.075, (1.5, 0.8, 0.55), (0, s_ * -24, 0)),   # trap
-            ((s_ * 0.21, 0.04, Z - 0.3), 0.07, (1.3, 0.85, 0.6), (0, s_ * -24, 0)),
-            ((s_ * 0.27, 0.02, Z - 0.38), 0.08, (0.95, 1.0, 1.15)),                     # delt
-            ((s_ * 0.1, -0.07, Z - 0.44), 0.085, (1.3, 0.6, 0.72), (0, s_ * -8, 0))]    # pec
-body = h.metaballs(bod, "traps", resolution=0.008, threshold=0.6)
-dm = body.modifiers.new("dec", "DECIMATE"); dm.ratio = 0.25
-h.apply_mods(body)
-for p in body.data.polygons:
-    p.use_smooth = False
-h.assign(body, stone); parts.append(body)
+def box(p, c, b, r):
+    q = np.abs(p - A(*c)) - (A(*b) - r)
+    return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - r
 
-# turn the figure: 3/4 or profile, facing screen left
-rot = {"q": -35, "p": -90}[VIEW]
-R = Matrix.Translation((0, 0, Z)) @ Matrix.Rotation(math.radians(rot), 4, "Z") @ Matrix.Translation((0, 0, -Z))
-for ob in bpy.context.scene.objects:
-    if ob.type == "MESH":
-        ob.matrix_world = R @ ob.matrix_world
+
+def smin(a, b, k):
+    hh = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b + (a - b) * hh - k * hh * (1 - hh)
+
+
+def smax(a, b, k):
+    return -smin(-a, -b, k)
+
+
+def plane3(p, a, b, c, inside):
+    a, b, c, inside = map(lambda v: np.array(v, np.float32), (a, b, c, inside))
+    n = np.cross(b - a, c - a)
+    n /= np.linalg.norm(n)
+    if n @ (inside - a) > 0:
+        n = -n
+    return (p - a) @ n
+
+
+G = (0.090, 0.010, -0.100)   # gonion: hard square jaw corner, jaw ~1.25x the cheek line
+C = (0.040, -0.100, -0.146)  # chin corner
+RT = (0.074, 0.026, -0.018)  # top of ramus under the ear
+
+
+def figure(p, torso=False):
+    m = p.copy()
+    m[:, 0] = np.abs(p[:, 0])
+    x, y, z = m[:, 0], m[:, 1], m[:, 2]
+    # skull: narrow, flat-topped; face mass and muzzle
+    d = ell(m, A(0, 0.014, 0.036), A(0.07, 0.097, 0.09))
+    d = smax(d, z - 0.118, 0.025)
+    d = smin(d, ell(m, A(0, -0.038, -0.012), A(0.062, 0.06, 0.07)), 0.02)
+    d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
+    # heavy brow shelf and high cheekbones with hollows under them
+    d = smin(d, cap(m, (0, -0.097, 0.024), (0.054, -0.08, 0.025), 0.0135), 0.01)
+    d = smin(d, ell(m, A(0.061, -0.052, -0.004), A(0.017, 0.03, 0.012)), 0.008)
+    d = smax(d, -ell(m, A(0.066, -0.056, -0.05), A(0.016, 0.028, 0.022)), 0.012)
+    # jaw: a convex block of planes, square gonial angle, flat chin front
+    jaw = np.maximum.reduce([
+        plane3(m, G, C, RT, (0, -0.03, -0.06)),
+        plane3(m, G, C, (0, -0.104, -0.15), (0, -0.03, -0.05)),
+        plane3(m, C, (0, -0.108, -0.148), (0, -0.108, -0.09), (0, -0.03, -0.08)),
+        (m - A(*G)) @ A(0, 0.97, -0.24),
+        z + 0.012])
+    d = smin(d, jaw - 0.003, 0.006)
+    d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
+    # deep-set eyes: socket, ball, upper lid
+    d = smax(d, -ell(m, A(0.032, -0.095, 0.004), A(0.019, 0.022, 0.0105)), 0.004)
+    d = np.minimum(d, ell(m, A(0.032, -0.074, 0.003), A(0.0125, 0.0125, 0.0125)))
+    d = smin(d, ell(m, A(0.032, -0.085, 0.009), A(0.015, 0.006, 0.004)), 0.002)
+    # short straight nose with a flat underside
+    nose = cap(m, (0, -0.101, 0.012), (0, -0.126, -0.036), 0.0085)
+    nose = smin(nose, ell(m, A(0, -0.112, -0.04), A(0.018, 0.012, 0.009)), 0.006)
+    nose = np.maximum(nose, -(z + 0.047))
+    d = smin(d, nose, 0.005)
+    # firm mouth: thin lips and a cut mouth line
+    d = smin(d, ell(m, A(0, -0.1, -0.062), A(0.022, 0.009, 0.006)), 0.004)
+    d = smin(d, ell(m, A(0, -0.098, -0.073), A(0.02, 0.009, 0.006)), 0.004)
+    d = smax(d, -ell(m, A(0, -0.108, -0.0675), A(0.025, 0.014, 0.0013)), 0.001)
+    # ears with a hollow
+    ear = ell(m, A(0.083, 0.04, -0.012), A(0.012, 0.019, 0.031))
+    ear = smax(ear, -ell(m, A(0.093, 0.036, -0.012), A(0.006, 0.012, 0.02)), 0.003)
+    d = smin(d, ear, 0.004)
+    # thick neck (a touch narrower than the jaw so the gonial angle stays separate)
+    neck = np.maximum(ell(m * A(1, 1, 0), A(0, 0.028, 0), A(0.072, 0.07, 1)), z + 0.06)
+    neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.016, -0.048, -0.22), 0.018), 0.012)  # sternomastoid
+    d = smin(d, neck, 0.008)
+    # traps like a roof, delts, arms broken off like an antique torso
+    body = cap(m, (0.03, 0.055, -0.12), (0.2, 0.04, -0.24), 0.05)
+    body = smin(body, ell(m, A(0, 0.025, -0.42), A(0.175, 0.115, 0.2)), 0.03)         # ribcage
+    body = smin(body, ell(m, A(0, 0.005, -0.6), A(0.138, 0.088, 0.2)), 0.03)          # abdomen
+    body = smin(body, ell(m, A(0.13, 0.045, -0.41), A(0.07, 0.065, 0.13)), 0.02)      # lats
+    delt = ell(m, A(0.235, 0.0, -0.29), A(0.072, 0.082, 0.085))
+    arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.47 - 0.15 * (x - 0.25)))
+    body = smin(body, smin(delt, arm, 0.01), 0.012)
+    # pec plates with a flat lower edge meeting on a sternum line
+    pec = ell(m, A(0.078, -0.066, -0.33), A(0.092, 0.052, 0.072))
+    pec = smax(pec, -(z + 0.395 - 0.3 * x), 0.004)
+    body = smin(body, pec, 0.005)
+    body = smax(body, -cap(m, (0, -0.15, -0.27), (0, -0.15, -0.40), 0.007), 0.004)
+    body = smin(body, cap(m, (0.016, -0.072, -0.232), (0.165, -0.035, -0.252), 0.0105), 0.006)  # clavicle
+    # 2x4 abs as rounded blocks, obliques, serratus
+    for zz, yy, w in ((-0.448, -0.086, 0.03), (-0.513, -0.083, 0.029), (-0.578, -0.08, 0.028), (-0.643, -0.075, 0.027)):
+        body = smin(body, box(m, (0.035, yy, zz), (w, 0.014, 0.027), 0.009), 0.003)
+    body = smax(body, -box(m, (0, -0.1, -0.55), (0.0035, 0.03, 0.13), 0.002), 0.002)  # linea alba
+    body = smin(body, ell(m, A(0.112, -0.03, -0.6), A(0.038, 0.055, 0.1)), 0.008)
+    for i in range(3):
+        body = smin(body, ell(m, A(0.15 - 0.01 * i, -0.04, -0.43 - 0.045 * i), A(0.022, 0.03, 0.014)), 0.005)
+    d = smin(d, body, 0.01)
+    if torso:  # cut flat at the waist, set on a plinth
+        d = np.maximum(d, -(z + 0.715))
+        d = np.minimum(d, box(p, (0, 0.01, -0.77), (0.19, 0.14, 0.045), 0.004))
+    return d
+
+
+def surface_nets(F, org, st):
+    """Naive surface nets: one vertex per sign-changing cell, one quad per crossed edge."""
+    s = F < 0
+    nx, ny, nz = F.shape
+    O = np.array([(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)], np.float32)
+    c = np.stack([F[i:nx - 1 + i, j:ny - 1 + j, k:nz - 1 + k] for i, j, k in O.astype(int)], -1)
+    ins = c < 0
+    act = ins.any(-1) & ~ins.all(-1)
+    cv = c[act]
+    acc = np.zeros((len(cv), 3), np.float32)
+    cnt = np.zeros(len(cv), np.float32)
+    for a in range(8):
+        for b in range(a + 1, 8):
+            if np.abs(O[a] - O[b]).sum() != 1:
+                continue
+            fa, fb = cv[:, a], cv[:, b]
+            mk = (fa < 0) != (fb < 0)
+            t = np.where(mk, fa / np.where(mk, fa - fb, 1), 0)
+            acc += mk[:, None] * (O[a] + t[:, None] * (O[b] - O[a]))
+            cnt += mk
+    verts = (np.argwhere(act) + acc / cnt[:, None]) * st + org
+    vid = -np.ones(act.shape, np.int64)
+    vid[act] = np.arange(len(cv))
+    faces = []
+    for ax in range(3):
+        sl0 = [slice(None)] * 3
+        sl1 = [slice(None)] * 3
+        sl0[ax], sl1[ax] = slice(0, -1), slice(1, None)
+        e = s[tuple(sl0)] != s[tuple(sl1)]
+        o1, o2 = [a for a in range(3) if a != ax]
+        idx = np.argwhere(e)
+        idx = idx[(idx[:, o1] > 0) & (idx[:, o2] > 0) & (idx[:, o1] < F.shape[o1] - 1) & (idx[:, o2] < F.shape[o2] - 1)]
+        q = []
+        for d1, d2 in ((1, 1), (0, 1), (0, 0), (1, 0)):
+            c_ = idx.copy()
+            c_[:, o1] -= d1
+            c_[:, o2] -= d2
+            q.append(vid[c_[:, 0], c_[:, 1], c_[:, 2]])
+        q = np.stack(q, 1)
+        flip = s[idx[:, 0], idx[:, 1], idx[:, 2]]
+        q[flip] = q[flip][:, ::-1]
+        faces.append(q)
+    return verts, np.concatenate(faces)
+
+
+torso = VIEW == "t"
+lo, hi, st = ((A(-0.34, -0.2, -0.83), A(0.34, 0.2, 0.17), 0.004) if torso else
+              (A(-0.34, -0.17, -0.5), A(0.34, 0.2, 0.17), 0.0028))
+axes = [np.arange(lo[i], hi[i], st, dtype=np.float32) for i in range(3)]
+X, Y, Zg = np.meshgrid(*axes, indexing="ij")
+P = np.stack([X.ravel(), Y.ravel(), Zg.ravel()], 1)
+F = figure(P, torso)
+F = np.maximum(F, (lo[2] + 2 * st) - P[:, 2])   # close the mesh at the bottom of the grid
+F = F.reshape(X.shape)
+V, Fc = surface_nets(F, lo, st)
+
+me = bpy.data.meshes.new("chad")
+me.from_pydata(V.tolist(), [], Fc.tolist())
+bm = bmesh.new()
+bm.from_mesh(me)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+# buzz cut: skull above a hairline with a sharp square corner at the temple; stands 2 mm proud
+def hairy(co):
+    yy, zz = co.y, co.z
+    hl = 0.074 if yy < -0.062 else (0.036 if yy < 0.03 else 0.036 - (yy - 0.03) * 0.95)
+    return zz > hl and zz > -0.05 and abs(co.x) < 0.085
+bm.verts.ensure_lookup_table()
+bm.normal_update()
+hv = {v.index for v in bm.verts if hairy(v.co)}
+for v in bm.verts:
+    if v.index in hv:
+        v.co += v.normal * 0.002
+bm.to_mesh(me)
+bm.free()
+ob = bpy.data.objects.new("chad", me)
+bpy.context.scene.collection.objects.link(ob)
+stone = h.mat("stone", (0.62, 0.6, 0.57) if torso else (0.5, 0.49, 0.47), rough=0.42, spec=0.55)
+hair = h.mat("crop", (0.075, 0.072, 0.07), rough=0.75, spec=0.25)
+me.materials.append(stone)
+me.materials.append(hair)
+for f in me.polygons:
+    f.use_smooth = True
+    f.material_index = 1 if (not torso and sum(v in hv for v in f.vertices) >= 3) else 0
+
+rot = {"q": -35, "p": -90, "t": -28}[VIEW]
+ob.matrix_world = Matrix.Rotation(math.radians(rot), 4, "Z")
 
 w = bpy.context.scene.world or bpy.data.worlds.new("w")
 bpy.context.scene.world = w
 w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
-T = (0, 0, Z - 0.05)
+
+
+def sun(direction, strength, name, angle=1.5):
+    ld = bpy.data.lights.new(name, "SUN")
+    ld.energy, ld.angle = strength, math.radians(angle)
+    o = bpy.data.objects.new(name, ld)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = direction
+    h.aim(o, (0, 0, 0))
+    return o
+
+
+# classic B&W hard key from the upper side in front of the face; jaw edge and cheekbone catch it
 if VIEW == "p":
-    # profile: everything a silhouette, rims draw brow, nose, lips, chin and the jaw line
-    h.light("AREA", (-1.6, 1.2, Z + 0.4), T, 220, size=0.25, name="rimface")
-    h.light("AREA", (-1.2, 0.6, Z - 0.9), (0, -0.05, Z - 0.12), 160, size=0.2, name="rimjaw")
-    h.light("AREA", (1.2, 1.4, Z + 0.3), T, 60, size=0.3, name="rimback")
+    sun((-1.0, -0.35, 0.9), 3.2, "key")        # face side only, the rest falls to black
+    sun((0.3, 1.0, 0.35), 1.6, "rim")
+    sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    k = h.light("SPOT", (-2.6, -1.1, Z + 2.0), (0, -0.05, Z - 0.02), 1100, size=0.05, name="key")  # hard key upper left
-    k.data.spot_size, k.data.spot_blend = math.radians(9), 0.6    # pool on the face, body falls off
-    h.light("AREA", (1.0, 1.9, Z + 0.4), T, 200, size=0.25, name="rim")        # edge on jaw/shoulder
-    h.light("AREA", (-1.4, -0.8, Z - 0.9), (0, 0, Z - 0.13), 25, size=0.3, name="jawlift")
-h.camera((0, -2.0, Z - 0.08), (0, 0, Z - 0.13), lens=85, name=VIEW)
-RES = (640, 800)
+    sun((-1.0, -0.75, 1.05), 3.6, "key")
+    sun((1.0, 0.9, 0.45), 2.2, "rim")          # edge on the back of the jaw, neck and shoulder
+    sun((0.8, -1.0, -0.1), 0.18, "fill")       # keeps the shadow side one tone above black
+if torso:
+    h.camera((0, -3, -0.42), (0, 0, -0.42), name="t", ortho=0.82)
+    RES = (600, 800)
+elif VIEW == "p":
+    h.camera((0.02, -3, -0.11), (0.02, 0, -0.11), name="p", ortho=0.56)
+    RES = (560, 720)
+else:
+    h.camera((0.0, -3, -0.15), (0.0, 0, -0.15), name="q", ortho=0.66)
+    RES = (600, 760)

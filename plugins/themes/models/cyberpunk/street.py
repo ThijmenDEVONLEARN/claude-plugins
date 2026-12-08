@@ -12,7 +12,7 @@ import os
 exec(open(os.path.join(os.path.dirname(__file__), "flat.py")).read())
 wall = flatmat("wall", side=0.16, front=0.07, top=0.25, fog=0.55, near=4, far=70)
 wet = flatmat("wet", side=0.02, front=0.02, top=0.03, fog=0.4, near=6, far=80)
-awn = flatmat("awn", glow=0.45)
+awn = flatmat("awn", glow=0.75)
 lamp = flatmat("lamp", glow=1.0)
 dark = flatmat("dark", side=0.04, front=0.03, top=0.06, fog=0.4, near=6, far=80)
 W = 3.6  # half width wall to wall
