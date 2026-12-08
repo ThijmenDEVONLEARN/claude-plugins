@@ -17,3 +17,8 @@ Elk van de 17 desktop-app-thema's (16 schetsen + dexamphetamine) wordt een prach
 
 ## Openstaand
 - Grootte: getracete figuren moeten samen binnen ~110k tekens per scène-SVG blijven.
+
+## Stand bij pauze
+- Golf 1: alle 17 briefs klaar (plugins/themes/briefs/).
+- T0 (Blender-pijplijn) gestopt op verzoek van de gebruiker, halverwege: render.py + blhelp.py + examples staan er; trace.py, README en de bodybuilder-proef ontbreken nog. Blender-venv: /tmp/claude-0/s/043917509924/scratchpad/bl (verdwijnt met de container; opnieuw: pip install bpy potracer pillow numpy).
+- Volgende: T0 afmaken, dan golf 2 (17 bouwers), golf 3 (reviews).
