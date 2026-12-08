@@ -137,6 +137,8 @@ def metaballs(balls, name="meta", resolution=0.04, threshold=0.6, to_mesh=True, 
 
     balls: (co, radius) for a sphere, or (co, radius, (sx, sy, sz)) for an ellipsoid with
     half-axes radius*s, or (co, radius, (sx,sy,sz), rot_euler_deg) to tilt it.
+    radius is the visible radius of a lone blob; nearby blobs fuse and swell a bit.
+    Lower threshold = softer, fatter fusing; 0.6 keeps creases between muscles.
     A negative radius subtracts (carves a groove, e.g. between abs).
     Returns a mesh object (to_mesh=True) so you can add modifiers/materials.
     """
@@ -144,8 +146,9 @@ def metaballs(balls, name="meta", resolution=0.04, threshold=0.6, to_mesh=True, 
     mb.resolution = resolution
     mb.render_resolution = resolution
     mb.threshold = threshold
+    k = math.sqrt(1 - (threshold / 2.0) ** (1 / 3))  # surface sits at k*radius (stiffness 2)
     for b in balls:
-        co, r = b[0], b[1]
+        co, r = b[0], b[1] / k
         el = mb.elements.new()
         el.co = co
         if r < 0:

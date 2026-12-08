@@ -95,5 +95,5 @@ Warning is orange, so it stays apart from the gold accent in code. Scene in ligh
 - Real people or film stills: no Bateman face or American Psycho frames, no influencer likeness. Use our own faceless silhouette, seen from behind.
 - Strobe, flash cuts, fast shake, quick zoom pulses (edits do them, we can't). Red/blue chromatic offset only as a slow slide.
 - Anything bright in the center column or the bottom 220 px.
-- Green "Matrix" money tint as the base color, cartoon coins, emoji 💰🚀.
+- Green "Matrix" money tint as the base color, cartoon coins, money-bag or rocket emoji.
 - Text-heavy quote cards. Keep to one caption per shot in the top bar, max 3 words.
