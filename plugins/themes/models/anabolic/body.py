@@ -18,9 +18,9 @@ POSE = os.environ.get("POSE", "dbl")
 MONSTER = POSE in ("crab", "rearlat", "sidechest")
 GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
-TRAP = 1.4 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
+TRAP = 1.55 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
 LAT = 1.7 if POSE in ("latspread", "rearlat") else (1.5 if POSE == "backdbl" else 1.25)
-HZ = 0.0 if POSE in ("crab", "backdbl") else -0.03  # head sunk between the traps
+HZ = -0.02 if POSE == "crab" else (0.0 if POSE == "backdbl" else -0.03)  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
@@ -86,7 +86,7 @@ def leg_joints(s):
 core = [E((0, 0.03, 1.30), 0.19, (1.15, 0.80, 1.1)),               # ribcage
         E((0, 0.02, 1.06), 0.12 * WAIST, (1.05, 0.82, 1.2)),        # waist
         E((0, 0.01, 0.90), 0.15, (1.2, 0.85, 0.8)),                  # pelvis
-        E((0, 0.03, 1.58), 0.095, (1.2, 1.0, 1.25)),                 # neck, thick
+        E((0, 0.03, 1.55), 0.1, (1.35, 1.0, 0.85)),                  # neck: short and wide, no cone
         E((0, -0.07, 1.12), 0.06, (1.4, 0.8, 2.2)),                  # ab wall
         E((0, -0.165, 1.10), -0.024, (0.3, 1.0, 4.0)),               # linea alba
         E((0, 0.165, 1.20), -0.03, (0.35, 1.0, 5.5))]                # spine groove
@@ -98,8 +98,8 @@ for s in (1, -1):
              E((0.075 * s, 0.14, 1.36), 0.06, (1.0, 0.55, 1.3), (0, 20 * s, 0))]  # rhomboid
     core += [E((0.035 * s, 0.155, z), 0.03, (1.6, 0.5, 0.55), (0, -35 * s, 0)) for z in (0.98, 1.04, 1.1)]  # christmas tree
 add("core", core)
-head = [E((0, -0.02, 1.73 + HZ), 0.09, (0.86, 0.96, 1.1)),           # small round skull
-        E((0, -0.055, 1.665 + HZ), 0.064, (1.1, 0.9, 0.85))]          # jaw, in shadow
+head = [E((0, -0.025, 1.74 + HZ), 0.094, (0.96, 1.0, 0.98)),         # small ROUND skull
+        E((0, -0.06, 1.67 + HZ), 0.058, (1.2, 0.9, 0.75))]            # jaw, in shadow
 add("head", head)
 
 N = V((0, 0.03, 1.66 if POSE == "crab" else 1.65))                  # trap attaches high on the neck
@@ -112,7 +112,7 @@ for s in (1, -1):
     add(f"lat{s}", [on((0.26 * s, 0.05, 1.37), (0.13 * s, 0.05, 1.0), 0.38, 0.1 * LAT, (1.0, 0.7), 1.9,
                        (0.04 * s * LAT, 0.02, 0)),
                     E((0.2 * s, 0.1, 1.33), 0.075, (1.0, 0.8, 0.9))])          # teres / rear
-    add(f"pec{s}", [E((0.12 * s, -0.085, 1.37), 0.13, (1.2, 0.62, 0.74), (0, -10 * s, 0)),
+    add(f"pec{s}", [E((0.135 * s, -0.085, 1.37), 0.13, (1.2, 0.62, 0.74), (0, -10 * s, 0)),
                     E((0.17 * s, -0.07, 1.31), 0.08, (1.2, 0.7, 0.6), (0, -25 * s, 0))])
     add(f"serr{s}", [E((0.175 * s, -0.06, z), 0.03, (0.8, 0.8, 0.6)) for z in (1.27, 1.22, 1.17)])
 
@@ -125,8 +125,8 @@ for s in (1, -1):
                      E(S + out * 0.02 + V((0, -0.07, -0.02)), 0.08),
                      E(S + out * 0.02 + V((0, 0.07, -0.01)), 0.08),
                      on(S, El, 0.28, 0.075, (1, 1), 1.4)])
-    add(f"bi{s}", [on(S, El, 0.56, 0.096, (1, 1), 1.5, n * 0.05),
-                   on(S, El, 0.62, 0.074, (1, 1), 1.0, n * 0.1)])           # peak
+    add(f"bi{s}", [on(S, El, 0.56, 0.108, (1, 1), 1.5, n * 0.055),
+                   on(S, El, 0.6, 0.092, (1, 1), 0.95, n * 0.12)])          # peak, mountain high
     add(f"tri{s}", [on(S, El, 0.45, 0.08, (1, 1), 1.8, -n * 0.05),
                     on(S, El, 0.38, 0.062, (1, 1), 1.6, -n * 0.07 + out * 0.03)])
     fd = (W - El).normalized()
@@ -173,12 +173,12 @@ KEY, RIM = LIGHT in ("all", "key"), LIGHT in ("all", "rim")
 if not KEY:
     pass
 elif GOLDEN:  # one bare bulb top-left
-    h.light("POINT", (-1.6, 2.2 * fy, 3.0), energy=900, color=(1, 0.9, 0.75), size=0.05)
+    h.light("AREA", (-1.6, 2.2 * fy, 3.0), (0, 0, 1.2), energy=1400, color=(1, 0.9, 0.75), size=0.8, name="bulb")
 elif POSE == "dbl":  # hard side key from camera right for the striations
     h.light("AREA", (2.6, -0.6, 1.8), (0.5, 0, 1.6), energy=1500, color=(1, 0.97, 0.94), size=0.2, name="side")
     h.light("SPOT", (0, -1.2, 4.2), (0, 0, 1.2), energy=1200, color=(1, 0.97, 0.94), size=0.1)
 else:       # hard top spot, slightly forward
-    h.light("SPOT", (0, 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
+    h.light("SPOT", ((1.4 if POSE == "crab" else 0), 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
 CAMXY = {"dbl": (0, -5.4), "crab": (0.3, -4.4), "latspread": (0.6, -5), "sidechest": (5, -2.6),
          "rearlat": (0, 5.4), "backdbl": (-0.6, 5.3)}[POSE]
 back = math.atan2(-CAMXY[1], -CAMXY[0])  # rims sit behind the figure, 45 deg either side of the camera axis
@@ -214,11 +214,11 @@ if POSE == "dbl" and os.environ.get("VEINS"):
     out = []
     for s in (1, -1):
         S, El, W, n = arm_joints(s)
-        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.98, 0.1, 0.02), (El, W, 0.0, 0.9, 0.08, 0.022)):
+        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.98, 0.115, 0.0), (El, W, 0.0, 0.9, 0.08, 0.0)):
             a, b = V(a), V(b)
             pts = []
-            for k in range(5):
-                t = t0 + (t1 - t0) * k / 4
+            for k in range(9):
+                t = t0 + (t1 - t0) * k / 8
                 p = a + (b - a) * t
                 d = (cam.location - p)
                 d = (d - (b - a).normalized() * d.dot((b - a).normalized())).normalized()

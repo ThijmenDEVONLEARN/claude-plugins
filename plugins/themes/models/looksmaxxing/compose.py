@@ -60,9 +60,9 @@ s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="R"><g class="cam" style=
 <g fill="none" stroke="{G}" stroke-width="1.6"><path class="dr" pathLength="1" d="{P(me, go, ramus_top)}"/>
 <path class="lb" d="{arc}" style="animation-delay:calc(var(--d) + .6s)"/></g>
 <g fill="{G}"><circle cx="{me[0]}" cy="{me[1]}" r="3"/><circle cx="{go[0]}" cy="{go[1]}" r="3.5"/><circle cx="{ramus_top[0]:.1f}" cy="{ramus_top[1]:.1f}" r="3"/></g>
-<path d="M{go[0] + 30} {go[1] + 6}l36 54h120" fill="none" stroke="{G}" stroke-opacity=".5" class="lb"/>
+<g class="g1"><path d="M{go[0] + 30} {go[1] + 6}l36 54h120" fill="none" stroke="{G}" stroke-opacity=".5" class="lb ld"/>
 {T(go[0] + 70, go[1] + 54, "GONIAL ANGLE 118&#176;", 13)}
-{T(go[0] + 70, go[1] + 74, "RAMUS / MANDIBLE", 10, extra='opacity=".6"')}
+{T(go[0] + 70, go[1] + 74, "RAMUS / MANDIBLE", 10, extra='opacity=".6"')}</g>
 </g></g></g>'''
 
 # ---------- scene 2: front scan ----------
@@ -123,7 +123,7 @@ s3 = f'''<g id="s3" class="sc sw" opacity="0" style="--d:-24s" clip-path="url(#w
 <g stroke="#d0503f" stroke-width="2.2" fill="none"><path class="dr" pathLength="1" d="{P(*lr)}"/><path class="dr" pathLength="1" d="{P(*ll)}"/></g>
 <g fill="#f0e6c8">{cnr}</g>
 </g>
-<path d="M44 108h262v90H44z" fill="#0a0a0b" fill-opacity=".72" stroke="{G}" stroke-opacity=".35"/>{T(60, 140, "+9&#176; CANTHAL TILT", 15)}{T(60, 164, "HUNTER EYES", 11, extra='opacity=".7"')}{T(60, 184, "IPD 63 MM / ESR .46", 10, extra='opacity=".5"')}
+<path d="M80 108h262v90H80z" fill="#0a0a0b" fill-opacity=".72" stroke="{G}" stroke-opacity=".35"/>{T(96, 140, "+9&#176; CANTHAL TILT", 15)}{T(96, 164, "HUNTER EYES", 11, extra='opacity=".7"')}{T(96, 184, "IPD 63 MM / ESR .46", 10, extra='opacity=".5"')}
 </g></g>'''
 
 # ---------- scene 4: ratios ----------
@@ -199,7 +199,7 @@ css = f'''text{{font-family:monospace;fill:{G}}}
 @keyframes q1{{0%,5.5%{{opacity:0}}5.6%,11%{{opacity:1}}11.1%,100%{{opacity:0}}}}
 @keyframes q2{{0%,11%{{opacity:0}}11.1%,100%{{opacity:1}}}}
 #profile-4,#front-4,#tq-4{{animation:rim 6s ease-in-out infinite}}@keyframes rim{{0%,100%{{opacity:.85}}50%{{opacity:1}}}}
-@media (max-aspect-ratio:3/4){{.R{{transform:translateX(-430px)}}.L3{{transform:translateX(510px)}}.Lc{{transform:translate(560px,10px) scale(.8)}}.B6{{transform:translate(481px,68px) scale(.75)}}.A6{{transform:translate(-72px,68px) scale(.75)}}.dv{{display:none}}}}
+@media (max-aspect-ratio:3/4){{.R{{transform:translateX(-430px)}}.L3{{transform:translateX(510px)}}.Lc{{transform:translate(560px,10px) scale(.8)}}.B6{{transform:translate(481px,68px) scale(.75)}}.A6{{transform:translate(-72px,68px) scale(.75)}}.dv{{display:none}}.g1{{transform:translate(-300px,170px)}}.ld{{display:none}}}}
 #sw{{animation:sw 6s ease-in-out infinite}}@keyframes sw{{0%{{transform:translateX(1300px)}}70%,100%{{transform:translateX(2200px)}}}}'''
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <style>{css}</style>

@@ -67,24 +67,24 @@ def figure(p, torso=False):
     # heavy brow shelf and high cheekbones with hollows under them
     d = smin(d, ell(m, A(0, -0.026, 0.027), A(0.068, 0.087, 0.019)), 0.012)  # brow arc
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
-    d = smax(d, -ell(m, A(0.066, -0.056, -0.045), A(0.014, 0.026, 0.018)), 0.012)
+    d = smax(d, -ell(m, A(0.068, -0.052, -0.04), A(0.012, 0.024, 0.016)), 0.014)
     # jaw: a convex block of planes, square gonial angle, flat chin front
     jaw = np.maximum.reduce([
         plane3(m, G, C, RT, (0, -0.03, -0.06)),
         plane3(m, G, C, (0, -0.104, -0.15), (0, -0.03, -0.05)),
         plane3(m, C, (0, -0.108, -0.148), (0, -0.108, -0.09), (0, -0.03, -0.08)),
         (m - A(*G)) @ A(0, 0.97, -0.24),
-        plane3(m, (0.07, -0.03, -0.02), (0.03, -0.1, -0.075), (0.0, -0.1, -0.075), (0, -0.03, -0.12))])
-    d = smin(d, jaw - 0.003, 0.022)
+        z + 0.02])
+    d = smin(d, jaw - 0.003, 0.03)
     d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
     # deep-set eyes: socket, ball, upper lid
     d = smax(d, -ell(m, A(0.032, -0.094, 0.001), A(0.019, 0.022, 0.0105)), 0.004)
     d = np.minimum(d, ell(m, A(0.032, -0.074, 0.003), A(0.0125, 0.0125, 0.0125)))
     d = smin(d, ell(m, A(0.032, -0.085, 0.009), A(0.015, 0.006, 0.004)), 0.002)
     # short straight nose with a flat underside
-    nose = cap(m, (0, -0.103, 0.01), (0, -0.124, -0.034), 0.0085)
+    nose = cap(m, (0, -0.104, 0.008), (0, -0.121, -0.031), 0.0085)
     nose = smin(nose, ell(m, A(0, -0.112, -0.04), A(0.018, 0.012, 0.009)), 0.006)
-    nose = np.maximum(nose, -(z + 0.047))
+    nose = np.maximum(nose, -(z + 0.043))
     d = smin(d, nose, 0.005)
     # firm mouth: thin lips and a cut mouth line
     d = smin(d, ell(m, A(0, -0.1, -0.062), A(0.022, 0.009, 0.006)), 0.004)
@@ -231,7 +231,7 @@ def sun(direction, strength, name, angle=1.5):
 
 # classic B&W hard key from the upper side in front of the face; jaw edge and cheekbone catch it
 if VIEW == "p":
-    sun((-1.0, 0.2, 0.75), 2.6, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
+    sun((-1.0, 0.55, 0.6), 2.6, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:

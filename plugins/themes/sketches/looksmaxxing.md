@@ -9,12 +9,12 @@ Backdrop: looksmaxxing.svg, 36 s seamless loop, 6 scenes x 6 s (0.8 s crossfades
 5. Rating card (top-left, outline): JAWLINE/EYES/SYMMETRY/MIDFACE/HARMONY bars fill; PSL steps 5.5 -> 6.5 -> 7.5 every 2 s; three-quarter bust.
 6. BEFORE (soft-jaw variant, dim, left third) | AFTER (rim-lit, right third, slow push), `ASCENDED`; crossfades back to the profile.
 Overlays: slow light sweep (once per scene), vignette, static film grain, top HUD title. Nothing alternates faster than 1x/s.
-Models: models/looksmaxxing/bust.py (metaball bust, VIEW=front|profile|tq|before, writes landmark JSON), compose.py (builds the SVG).
+Models: models/looksmaxxing/bust.py (SDF bust: square jaw, sharp gonion, crop, almond eyes +9 deg tilt; VIEW=front|profile|tq|before|eyes, `before` = round soft jaw, `eyes` = close render for the macro; writes landmark JSON), compose.py (builds the SVG).
 
 makeColors roles: accent #b8963e (dark #e8d9a8), danger #b5483a, success #5b8f6a, warning #c99a2e, pro #6f8fb8 (dark #a9c4e6)
 - dark: surface-0 #0a0a0b, surface-1 #111113, surface-2 #18181b, surface-3 #1f1f22, text-primary #eeeae0, text-secondary #c9c4b6, text-muted #9d978a
 - light ("clinic white / lab report"): surface-0 #eeede9, surface-1 #f4f3f0, surface-2 #fbfaf8, surface-3 #fbfaf8, text-primary #141416, text-secondary #3f3e3b, text-muted #5c5a55
-Scene colors: bg #15171b -> #050506 radial; bust ramp #0b0c0e / #1c1e23 / #4a505b / rim #dfe8ff; overlay gold #e8d9a8; scan #a9c4e6; canthal red #c0473a; glitch #c0473a / #4fa3b8.
+Scene colors: bg #15171b -> #050506 radial; matte plaster ramp #0a0a0c / #25262a / #4f5056 / #8a8984 / rim #dfe3ea (before: #0b0b0d / #1d1e21 / #3a3b3f / #66676a); overlay gold #e8d9a8; scan #a9c4e6; canthal red #d0503f; glitch #c0473a / #4fa3b8.
 
 Type (style):
 - Text: sans, regular, fontSize 15, lineHeight 24, letterSpacing 0.2
@@ -23,3 +23,5 @@ Type (style):
 - AssistantMessage: sans, regular, fontSize 15, lineHeight 24; backgroundColor surface-1, radius 2, padding 14, 2px gold left edge, no shadow
 - ToolUse: code family, color #e8d9a8 (dark); bg #0f0f11ee, radius 2, paddingX 8
 Sound: quiet and sparse. Ambience: low cold sine drone ~55 Hz + faint airy pad (~1.6 kHz filtered noise) + soft ruler ticks every 4-8 s. Cues: send = dry tick; tool = two quiet scanner blips; done = glass ping then a second at 1.618x; error = low muted thud; click = tiny tick.
+
+Phone (max-aspect-ratio 3/4): bust groups shift into the visible strip (.R -430, eye macro +510, before/after scaled .75 side by side).
