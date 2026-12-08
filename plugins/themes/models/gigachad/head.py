@@ -67,7 +67,7 @@ def figure(p, torso=False):
     # heavy brow shelf and high cheekbones with hollows under them
     d = smin(d, ell(m, A(0, -0.026, 0.027), A(0.068, 0.087, 0.019)), 0.012)  # brow arc
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
-    d = smax(d, -ell(m, A(0.068, -0.052, -0.04), A(0.012, 0.024, 0.016)), 0.014)
+    d = smax(d, -ell(m, A(0.07, -0.046, -0.052), A(0.01, 0.022, 0.014)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
     jaw = np.maximum.reduce([
         plane3(m, G, C, RT, (0, -0.03, -0.06)),
@@ -203,7 +203,7 @@ bm.free()
 ob = bpy.data.objects.new("chad", me)
 bpy.context.scene.collection.objects.link(ob)
 stone = h.mat("stone", (0.62, 0.6, 0.57) if torso else (0.5, 0.49, 0.47), rough=0.42, spec=0.55)
-hair = h.mat("crop", (0.1, 0.097, 0.094), rough=0.75, spec=0.25)
+hair = h.mat("crop", (0.12, 0.116, 0.11), rough=0.55, spec=0.35)
 me.materials.append(stone)
 me.materials.append(hair)
 for f in me.polygons:
@@ -235,7 +235,7 @@ if VIEW == "p":
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    k = h.light("SPOT", (-0.5, -2.3, 2.5), (0, 0, -0.02), 900, size=0.03, name="key")
+    k = h.light("SPOT", (-1.4, -1.7, 2.5), (0, 0, -0.02), 900, size=0.03, name="key")
     k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black

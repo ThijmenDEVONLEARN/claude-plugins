@@ -65,9 +65,9 @@ css = f"""
 @keyframes lr{{0%,{P(15)}{{transform:none}}{P(18)}{{transform:rotate(2deg)}}{P(21)}{{transform:rotate(-2deg)}}{P(24)},100%{{transform:none}}}}
 .m{{animation-name:m;animation-timing-function:linear}}
 @keyframes m{{0%{{transform:none;opacity:0}}10%,85%{{opacity:1}}100%{{transform:translate(12px,-320px);opacity:0}}}}
-#hq-0{{fill:var(--a,#0b0a09)}}#hq-1{{fill:var(--b,#3a3733)}}#hq-2{{fill:var(--c,#8d8a83)}}#hq-3{{fill:var(--e,#e9e4d8)}}
+#hq-0{{fill:var(--a,#0b0a09)}}#hq-1{{fill:var(--b,#3a3733)}}#hq-2{{fill:var(--c,#8d8a83)}}#hq-3{{fill:var(--e,#c9c3b6)}}#hq-4{{fill:var(--f,#efeadf)}}
 @media (max-aspect-ratio:3/4){{.pr{{transform:translate(-540px,-40px)}}#p2{{transform:translate(560px,0)}}}}
-.mb{{--a:#2a2825;--b:#77736b;--c:#bdb7ab;--e:#f3eee4}}
+.mb{{--a:#2a2825;--b:#77736b;--c:#a9a397;--e:#d3cdc1;--f:#f6f2e9}}
 """
 css = re.sub(r"\n", "", css)
 
@@ -123,7 +123,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
 <g id="s1" class="a"><g class="pr"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1040 110) scale(1.2)"><use href="#hq" {U("hq")}/>
 <g clip-path="url(#ch)"><g transform="skewX(-20)"><rect id="w1" class="a" x="-200" y="-40" width="200" height="760" fill="url(#sw)" opacity="0"/></g></g>
-<use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g></g>
+<use id="r5" class="a r" href="#hq-4" fill="#ff3b30" style="--d:-2px;--f:#ff3b30"/><use id="k5" class="a k" href="#hq-4" fill="#20d4ff" style="--d:2px;--f:#20d4ff"/></g></g></g></g></g>
 <!-- iris close into scene 5 -->
 <circle id="iris" class="a" cx="1300" cy="420" r="1700" fill="none" stroke="#050505" stroke-width="2800"/>
 <!-- global: foot fade, vignette, dust, grain -->

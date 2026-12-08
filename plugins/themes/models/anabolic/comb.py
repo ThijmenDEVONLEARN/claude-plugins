@@ -43,11 +43,28 @@ if name == "up":  # veins: render px -> traced units (trace crops to the alpha b
     hh = min(ys.max() + 3, a.shape[0]) - y0
     u = float(height) / hh
     ps = json.load(open(f"{D}/veins.json"))
+    import math
+    f = lambda v: f"{v[0]:.0f} {v[1]:.0f}"
+    mid = lambda a, b: ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+
+    def smooth(q):  # quadratic through the midpoints
+        return ("M" + f(q[0]) + "L" + f(mid(q[0], q[1]))
+                + "".join("Q" + f(q[i]) + " " + f(mid(q[i], q[i + 1])) for i in range(1, len(q) - 1)) + "L" + f(q[-1]))
+
     d = ""
-    for p in ps:  # smooth: quadratic through the midpoints
+    for n, p in enumerate(ps):  # winding vein along the projected spine, plus two branches
         q = [((x - x0) * u, (y - y0) * u) for x, y in p]
-        f = lambda v: f"{v[0]:.0f} {v[1]:.0f}"
-        mid = lambda a, b: ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        d += "M" + f(q[0]) + "L" + f(mid(q[0], q[1]))
-        d += "".join("Q" + f(q[i]) + " " + f(mid(q[i], q[i + 1])) for i in range(1, len(q) - 1)) + "L" + f(q[-1])
+        w = []
+        for i, (x, y) in enumerate(q):
+            a, b = q[max(i - 1, 0)], q[min(i + 1, len(q) - 1)]
+            tx, ty = b[0] - a[0], b[1] - a[1]
+            L = math.hypot(tx, ty) or 1
+            o = 4.5 * math.sin(i * 1.4 + n)
+            w.append((x - ty / L * o, y + tx / L * o))
+        d += smooth(w)
+        for i, sgn in ((3, 1), (6, -1)):  # short branch peeling off at about 40 deg
+            a, b = w[i], w[i + 1]
+            ang = math.atan2(b[1] - a[1], b[0] - a[0]) + sgn * 0.7
+            br = [a] + [(a[0] + math.cos(ang + sgn * 0.25 * k) * 10 * k, a[1] + math.sin(ang + sgn * 0.25 * k) * 10 * k) for k in (1, 2, 3)]
+            d += smooth(br)
     open(f"{D}/parts/veins.part", "w").write(d)

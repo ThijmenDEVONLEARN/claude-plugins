@@ -20,7 +20,7 @@ GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
 TRAP = 1.55 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
 LAT = 1.7 if POSE in ("latspread", "rearlat") else (1.5 if POSE == "backdbl" else 1.25)
-HZ = -0.02 if POSE == "crab" else (0.0 if POSE == "backdbl" else -0.03)  # head sunk between the traps
+HZ = -0.02 if POSE == "crab" else (0.0 if POSE == "backdbl" else (-0.06 if GOLDEN else -0.03))  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
@@ -158,8 +158,9 @@ for s in (1, -1):
                      E(A + V((0.01 * s, -0.07, -0.025)), 0.05, (1.0, 2.3, 0.65))])   # foot
 
 skin = h.mat("skin", (0.36, 0.15, 0.08), rough=0.6, spec=0.25)  # satin, not glossy
+shade = h.mat("head", (0.12, 0.05, 0.03), rough=0.6, spec=0.25)  # darker: the head reads as a round shadowed ball, not a lit cone
 for name, blobs in GROUPS:
-    h.assign(h.metaballs(blobs, name, resolution=0.009, threshold=0.6), skin)
+    h.assign(h.metaballs(blobs, name, resolution=0.009, threshold=0.6), shade if name == "head" else skin)
 tr = h.prim("cylinder", (0, 0.04, 0.875), (0.215 * max(WAIST, 1), 0.2, 0.065), name="trunks")  # covers the glutes
 h.assign(tr, h.mat("trunks", (0.015, 0.015, 0.02), rough=0.2, spec=0.9))
 
