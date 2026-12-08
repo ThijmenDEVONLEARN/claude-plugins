@@ -50,8 +50,8 @@ def plane3(p, a, b, c, inside):
     return (p - a) @ n
 
 
-G = (0.090, 0.010, -0.100)   # gonion: hard square jaw corner, jaw ~1.25x the cheek line
-C = (0.040, -0.100, -0.146)  # chin corner
+G = (0.094, 0.018, -0.100)   # gonion: hard square jaw corner, jaw ~1.25x the cheek line
+C = (0.035, -0.100, -0.146)  # chin corner
 RT = (0.074, 0.026, -0.018)  # top of ramus under the ear
 
 
@@ -67,7 +67,7 @@ def figure(p, torso=False):
     # heavy brow shelf and high cheekbones with hollows under them
     d = smin(d, ell(m, A(0, -0.084, 0.024), A(0.064, 0.022, 0.016)), 0.018)
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
-    d = smax(d, -ell(m, A(0.066, -0.056, -0.05), A(0.016, 0.028, 0.022)), 0.012)
+    d = smax(d, -ell(m, A(0.066, -0.056, -0.045), A(0.014, 0.026, 0.018)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
     jaw = np.maximum.reduce([
         plane3(m, G, C, RT, (0, -0.03, -0.06)),
@@ -75,7 +75,7 @@ def figure(p, torso=False):
         plane3(m, C, (0, -0.108, -0.148), (0, -0.108, -0.09), (0, -0.03, -0.08)),
         (m - A(*G)) @ A(0, 0.97, -0.24),
         plane3(m, (0.07, -0.03, -0.02), (0.03, -0.1, -0.075), (0.0, -0.1, -0.075), (0, -0.03, -0.12))])
-    d = smin(d, jaw - 0.003, 0.012)
+    d = smin(d, jaw - 0.003, 0.022)
     d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
     # deep-set eyes: socket, ball, upper lid
     d = smax(d, -ell(m, A(0.032, -0.095, 0.004), A(0.019, 0.022, 0.0105)), 0.004)
@@ -96,7 +96,7 @@ def figure(p, torso=False):
     d = smin(d, ear, 0.004)
     # thick neck (a touch narrower than the jaw so the gonial angle stays separate)
     neck = smax(ell(m * A(1, 1, 0), A(0, 0.02, 0), A(0.072, 0.062, 1)), z + 0.03, 0.03)
-    neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.016, -0.048, -0.22), 0.018), 0.012)  # sternomastoid
+    neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.02, -0.04, -0.19), 0.015), 0.012)  # sternomastoid
     d = smin(d, neck, 0.008)
     # traps like a roof, delts, arms broken off like an antique torso
     body = cap(m, (0.0, 0.05, -0.15), (0.19, 0.035, -0.25), 0.035)
@@ -202,7 +202,7 @@ bm.free()
 ob = bpy.data.objects.new("chad", me)
 bpy.context.scene.collection.objects.link(ob)
 stone = h.mat("stone", (0.62, 0.6, 0.57) if torso else (0.5, 0.49, 0.47), rough=0.42, spec=0.55)
-hair = h.mat("crop", (0.075, 0.072, 0.07), rough=0.75, spec=0.25)
+hair = h.mat("crop", (0.1, 0.097, 0.094), rough=0.75, spec=0.25)
 me.materials.append(stone)
 me.materials.append(hair)
 for f in me.polygons:
@@ -234,7 +234,7 @@ if VIEW == "p":
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    sun((-1.0, -0.75, 1.05), 3.6, "key")
+    sun((-0.75, -1.0, 1.0), 3.6, "key")
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black
 if torso:
