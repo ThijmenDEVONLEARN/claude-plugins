@@ -75,7 +75,7 @@
 <rect id="pw" x="250" y="120" width="70" height="80" fill="#d9a55a" filter="url(#bl)"/>
 <g fill="none" stroke="#8b95a3" stroke-width="1.5"><ellipse class="rp" cx="200" cy="170" rx="60" ry="14"/><ellipse class="rp" style="animation-delay:-1.5s" cx="380" cy="220" rx="50" ry="12"/></g></g>
 <use href="#pd" fill="none" stroke="#2b3038" stroke-width="2"/></g>
-<g id="p6"><ellipse cx="1180" cy="190" rx="440" ry="230" fill="url(#haze)"/><g id="wk"><use href="#leg" x="980" y="-25" width="336.7" height="330"/></g></g>
+<g id="p6"><ellipse cx="1320" cy="150" rx="640" ry="240" fill="url(#haze)"/><g id="wk"><use href="#leg" x="980" y="-25" width="336.7" height="330"/></g></g>
 </g></g>
 <!-- rain, grain, vignette -->
 <g stroke="#b9c0c9" stroke-linecap="round"><g class="rf"><use href="#rf" stroke-opacity=".12" stroke-width="1"/><use href="#rf" y="900" stroke-opacity=".12" stroke-width="1"/></g><g class="rm"><use href="#rm" stroke-opacity=".14" stroke-width="1.4"/><use href="#rm" y="900" stroke-opacity=".14" stroke-width="1.4"/></g><g class="rn"><use href="#rn" stroke-opacity=".08" stroke-width="3.5"/><use href="#rn" y="900" stroke-opacity=".08" stroke-width="3.5"/></g></g>

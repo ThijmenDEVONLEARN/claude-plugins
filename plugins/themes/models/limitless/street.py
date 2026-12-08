@@ -21,9 +21,8 @@ def P(X, d, Z):
     return 1180 + X / d, 280 - Z / d
 
 
-def n(v):
-    s = f"{v:.1f}".rstrip("0").rstrip(".")
-    return "0" if s in ("-0", "") else s
+def n(v):   # integers: nested copies only shrink, so rounding never shows
+    return str(int(round(v))) if abs(v - round(v)) > 0.05 or True else ""
 
 
 def poly(pts):
@@ -157,15 +156,14 @@ def water_tower(X, d, base):
     line("#ffcf70", 1.2, [(x + 150 * s, y - 150 * s), (x + 150 * s, y - 420 * s), (x, y - 520 * s)])
 
 
-pt = G
-for i, (d0, d1, nf, mat, bays, fe) in enumerate(left):
-    pt = building(-1, d0, d1, nf, mat, bays, fe, G if d0 in (1.80,) else pt)
-pt = G
-for i, (d0, d1, nf, mat, bays, fe) in enumerate(right):
-    pt = building(1, d0, d1, nf, mat, bays, fe, G if d0 in (1.80,) else pt)
-# cross-street faces continue past the corners (the next block)
+# far to near so nearer walls cover the cross-street faces behind them
 add("#24160c", endq(GAP[1], -7000, XL - 1700, G, top(6)))
 add("#1a0f08", endq(GAP[1], XR + 1700, 7000, G, top(5)))
+for side, rows in ((-1, left), (1, right)):
+    tops = [G] + [top(r[2]) for r in rows]
+    for i in reversed(range(len(rows))):
+        d0, d1, nf, mat, bays, fe = rows[i]
+        building(side, d0, d1, nf, mat, bays, fe, G if d0 == GAP[1] else tops[i])
 water_tower(XL - 500, 1.40, top(5))
 water_tower(XR + 600, 2.05, top(5))
 
