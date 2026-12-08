@@ -235,7 +235,7 @@ if VIEW == "p":
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    k = h.light("SPOT", (-1.1, -2.0, 2.7), (0, 0, -0.02), 900, size=0.03, name="key")
+    k = h.light("SPOT", (-0.5, -2.3, 2.5), (0, 0, -0.02), 900, size=0.03, name="key")
     k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black

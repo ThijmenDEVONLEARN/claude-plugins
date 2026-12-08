@@ -210,7 +210,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <g class="vein" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{P["veins"]}" stroke="#ff4a3d" stroke-width="9" opacity=".25"/><path d="{P["veins"]}" stroke="#ffb09c" stroke-width="3.4"/></g>
 </g></g>
 <g class="fall" fill="#e8e2de" opacity=".35"><circle cx="1180" cy="200" r="1.5"/><circle cx="1290" cy="120" r="1"/><circle cx="1420" cy="300" r="1.3"/><circle cx="1520" cy="160" r="1"/><circle cx="1240" cy="420" r="1.2"/><circle cx="1470" cy="480" r="1"/></g>
-<rect y="540" width="1600" height="360" fill="url(#fog)"/>
+<rect y="470" width="1600" height="170" fill="url(#fog)"/><rect y="638" width="1600" height="262" fill="#050404"/>
 </g>
 <g class="cloud"><ellipse cx="0" cy="420" rx="700" ry="420" fill="url(#puff)"/></g></g>
 <!-- scene 3: the glass -->
