@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<style>
+.fr{fill:none;stroke:#9fe8d6;stroke-width:1.2;vector-effect:non-scaling-stroke;transform-origin:1240px 280px;animation:fr 30s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes fr{0%{transform:translate(1240px,280px) scale(.12) translate(-1240px,-280px);opacity:0}12%{opacity:.38}70%{opacity:.2}100%{transform:translate(1240px,280px) scale(3.3) translate(-1240px,-280px);opacity:0}}
+.scan{animation:scan 36s steps(60,end) infinite}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(900px)}}
+.ring{transform-origin:1240px 280px;animation:br 6s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.06);opacity:.95}}
+.dot{animation:dp 6s ease-in-out infinite}
+@keyframes dp{0%,100%{opacity:.5}50%{opacity:1}}
+</style>
+<defs>
+<radialGradient id="bg" cx="77%" cy="31%" r="85%"><stop offset="0" stop-color="#14201f"/><stop offset="0.55" stop-color="#0c1213"/><stop offset="1" stop-color="#080b0c"/></radialGradient>
+<pattern id="g" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="#6fb7a8" opacity="0.22"/></pattern>
+<radialGradient id="fade" cx="77%" cy="31%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></radialGradient>
+<mask id="m"><rect width="1600" height="900" fill="url(#fade)"/></mask>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#g)" mask="url(#m)"/>
+<g>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(0.120) translate(-1240 -280)" opacity="0.04" style="animation-delay:-0.0s"/>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(0.633) translate(-1240 -280)" opacity="0.22" style="animation-delay:-5.0s"/>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(1.147) translate(-1240 -280)" opacity="0.44" style="animation-delay:-10.0s"/>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(1.660) translate(-1240 -280)" opacity="0.54" style="animation-delay:-15.0s"/>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(2.173) translate(-1240 -280)" opacity="0.44" style="animation-delay:-20.0s"/>
+<rect class="fr" x="920" y="100" width="640" height="360" rx="10" transform="translate(1240 280) scale(2.687) translate(-1240 -280)" opacity="0.22" style="animation-delay:-25.0s"/>
+</g>
+<g stroke="#9fe8d6" stroke-width="1" opacity="0.32">
+<path d="M940 280H1170M1310 280H1540M1240 80V230M1240 330V480"/>
+</g>
+<circle class="ring" cx="1240" cy="280" r="34" fill="none" stroke="#ffb454" stroke-width="1.6" opacity="0.75"/>
+<circle class="dot" cx="1240" cy="280" r="3.5" fill="#ffb454" opacity="0.9"/>
+<g class="scan" opacity="0.22"><rect x="0" y="0" width="1600" height="1" fill="#9fe8d6"/><rect x="0" y="0" width="1600" height="14" fill="#9fe8d6" opacity="0.07"/></g>
+<g stroke="#9fe8d6" stroke-width="1.5" fill="none" opacity="0.4">
+<path d="M40 76V40H76M1524 40H1560V76M40 824V860H76M1524 860H1560V824"/>
+</g>
+</svg>
