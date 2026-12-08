@@ -57,8 +57,8 @@ def tilted(p, c, r, deg):
 
 
 A = lambda *v: np.array(v, float)
-G = (0.066, 0.008, -0.08)         # gonion: sharp jaw corner under the ear
-C = (0.021, -0.088, -0.112)       # chin corner
+G = (0.066, 0.008, -0.074)        # gonion: sharp jaw corner under the ear
+C = (0.021, -0.088, -0.104)       # chin corner
 RT = (0.05, 0.026, -0.02)         # top of ramus, below the ear
 
 
@@ -77,12 +77,12 @@ def head(p):
         d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
             plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
-            plane3(m, G, C, (0, -0.086, -0.118), (0, -0.03, -0.05)),  # lower border
-            plane3(m, C, (0, -0.095, -0.114), (0, -0.097, -0.07), (0, -0.03, -0.08)),  # flat chin front
+            plane3(m, G, C, (0, -0.086, -0.11), (0, -0.03, -0.05)),  # lower border
+            plane3(m, C, (0, -0.095, -0.106), (0, -0.097, -0.07), (0, -0.03, -0.08)),  # flat chin front
             (m - A(*G)) @ (A(0, 0.95, -0.3) / np.linalg.norm([0, 0.95, -0.3])),       # ramus back
             m[:, 2] + 0.03])
         d = smin(d, jaw - 0.003, 0.008)
-        d = smin(d, ell(m, A(0, -0.093, -0.102), A(0.022, 0.01, 0.012)), 0.004)    # mental point
+        d = smin(d, ell(m, A(0, -0.093, -0.095), A(0.022, 0.01, 0.011)), 0.004)    # mental point
         brow = [cap(m, (0, -0.093, 0.019), (0.05, -0.079, 0.023), 0.0105)]
     else:
         d = smin(d, ell(m, A(0, -0.035, -0.075), A(0.057, 0.058, 0.05)), 0.03)    # round jaw
@@ -104,7 +104,7 @@ def head(p):
     d = smin(d, ell(m, A(0, -0.099, -0.059), A(0.021, 0.008, 0.0055)), 0.004)
     d = smin(d, ell(m, A(0, -0.097, -0.07), A(0.019, 0.008, 0.006)), 0.004)
     d = smax(d, -ell(m, A(0, -0.106, -0.0645), A(0.023, 0.012, 0.0011)), 0.001)
-    d = smin(d, ell(m, A(0.073, 0.022, -0.01), A(0.008, 0.016, 0.029)), 0.004)
+    d = smin(d, ell(m, A(0.07, 0.022, -0.01), A(0.007, 0.014, 0.025)), 0.005)
     return np.maximum(d, -(p[:, 2] + 0.25))        # flat cut under the bust
 
 
@@ -123,7 +123,7 @@ def project(dirs):
 def hairline(p):
     """True where the short crop sits: above a line that dips from forehead to nape."""
     y, z = p[:, 1], p[:, 2]
-    e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.062, 0.06, 0.044, 0.012, -0.01, -0.035])
+    e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.074, 0.07, 0.05, 0.014, -0.01, -0.035])
     ear = np.linalg.norm((p - A(0, 0.022, -0.01)) * A(0, 1, 0.7), axis=1)     # keep the ear and a band around it bare
     return np.clip(e / 0.002 + 0.5, 0, 1) * np.clip((ear - 0.026) / 0.003 + 0.5, 0, 1)
 
@@ -141,6 +141,7 @@ hw = hairline(pts)                                # 0..1 crop weight, soft over 
 pts += dirs * (0.004 * hw)[:, None]               # crop stands slightly proud: a visible hairline step
 me.vertices.foreach_set("co", pts.ravel())
 me.update()
+h.smooth_mesh(ob, 0.5, 2)
 for f in me.polygons:
     f.use_smooth = True
 plaster = h.mat("plaster", (0.42, 0.415, 0.41), rough=0.85, spec=0.25)
@@ -168,10 +169,10 @@ LM = {
     "eyeL_out": eo, "eyeL_in": ei, "eyeR_out": (-eo[0], eo[1], eo[2]), "eyeR_in": (-ei[0], ei[1], ei[2]),
     "brow": (0, -0.1, 0.02), "nasion": (0, -0.1, 0.009), "subnasale": (0, -0.11, -0.046),
     "nose_tip": (0, -0.13, -0.034), "stomion": (0, -0.11, -0.064),
-    "chin": (0, -0.11, -0.102) if not SOFT else (0, -0.1, -0.1), "menton": (0, -0.09, -0.122),
+    "chin": (0, -0.11, -0.095) if not SOFT else (0, -0.1, -0.1), "menton": (0, -0.09, -0.114),
     "gonionL": G if not SOFT else (0.06, 0.0, -0.08), "gonionR": (-G[0], G[1], G[2]) if not SOFT else (-0.06, 0.0, -0.08),
     "zygL": (0.075, -0.05, 0.0), "zygR": (-0.075, -0.05, 0.0), "ear": (0.08, 0.02, -0.01),
-    "hairline": (0, -0.09, 0.075), "top": (0, 0.01, 0.13),
+    "hairline": (0, -0.09, 0.08), "top": (0, 0.01, 0.13),
 }
 LM = {k: snap(v) for k, v in LM.items()}
 

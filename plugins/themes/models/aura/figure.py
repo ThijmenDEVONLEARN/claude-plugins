@@ -1,7 +1,8 @@
 # aura: calm young man in a long coat, collar up, hands in pockets, hair over one eye.
 # Run: $PY tools/render.py figure.py --out r   (h = blhelp, bpy preloaded)
 # PASS env var: "body" (everything but the coat skirt), "hem" (only the skirt), else all.
-# Cameras: "wide" (3/4 view, knee height, 35 mm) and "close" (3/4 profile bust, chin height, 85 mm).
+# Camera: "wide" (3/4 view, knee height, 35 mm). The scene-3 close-up bust is hand-drawn cel art in the SVG
+# (a metaball head could not hold a clean jaw, collar and eye at bust size).
 # Units ~ metres, feet at z=0, faces -Y, +X = figure's left = screen right.
 # Toon look: every material is matte (no gloss), so the 3-tone trace gives flat cel bands.
 import math
@@ -116,7 +117,5 @@ h.rim(1, 0.6, (0, 0, 0.6), 1000, (0.65, 0.4, 1.0), 0.5)
 
 a = math.radians(30)
 h.camera((3.2 * math.sin(a), -3.2 * math.cos(a), 0.45), (0, 0, 0.98), lens=35, name="wide")
-b = math.radians(62)
-h.camera((2.6 * math.sin(b), -2.6 * math.cos(b), 1.66), (0, 0, 1.6), lens=85, name="close")
 RES = (500, 900)
 SAMPLES = 16

@@ -1,15 +1,15 @@
 # limitless
 Concept: "Clear pill, gold city." An edit of the film's on/off duality: drab blue-grey Manhattan street, a clear round tablet catches the light, an amber grade sweeps in and the camera dives into an endless self-similar street zoom; letters rain, the market climbs, then the colour drains back to steel.
 
-Backdrop: limitless.svg (36 s seamless loop, 68k chars). Art from Blender (models/limitless/*.py), traced to flat tone layers:
-1. OFF 0-6 s: soft, steel-graded street canyon, back-view walker lower left, fine rain, slow push.
-2. SWALLOW 6-11 s: clear tablet top-left with a gliding rim highlight, amber light band sweeps the frame, steel grade gives way to amber, focus snap (blur layer fades out).
-3. FRACTAL ZOOM 11-20 s: four nested copies of one street tile (each 2.2x, scaled about the vanishing point 1180,280) dive continuously, gentle 2 deg roll.
-4. LETTERS RAIN 20-26 s: warm interior, ceiling band, swaying pendant lamp, six columns of falling traced glyphs at the side edges.
-5. MARKET 26-32 s: golden skyline strip with a generic stone bridge tower + cable fan, two scrolling ticker ribbons, an amber chart line that draws itself, a sun glint sliding down the cables.
+Backdrop: limitless.svg (36 s seamless loop, ~77k chars). The street is a 3D model (models/limitless/street.py: boxes for tenements with window grids, cornices, fire escapes, water towers, storefronts, cabs, lamps, a traffic-light mast, crosswalks, pedestrians) projected straight to flat vector polygons, so windows stay clean rectangles. Glyphs, ticker and skyline are Blender renders traced to tone layers (glyphs.py, ticker.py, skyline.py). Tablet, pinching hand and walker are hand-drawn vector.
+1. OFF 0-6 s: the avenue in soft steel grade with rain; a ~180 px back-view walker (solid silhouette, gold and steel rim) lower left; slow push.
+2. SWALLOW 6-11 s: a hand enters top right and holds the clear tablet (low-opacity glass, bright rim crescent, score line, warm caustic) between index and thumb; amber light band sweeps the frame, steel grade gives way to Manhattanhenge gold, focus snap.
+3. FRACTAL ZOOM 11-20 s: seven nested copies of the street tile (each 2.2x about the vanishing point 1180,280) dive 2.2^3 without wrapping, so nearer copies always cover farther ones; warm haze at the sun.
+4. LETTERS RAIN 20-26 s: warm interior, swaying pendant lamp, falling traced glyph columns at the side edges plus one in the top band at x 860 for phone.
+5. MARKET 26-32 s: golden skyline, cable fan, two ticker ribbons, a self-drawing amber chart line.
 6. COMEDOWN 32-36 s: back to the soft steel street with a fading ghost offset; lands on frame one.
-Overlays: grade rects (steel mix-blend color / amber overlay), center scrim, bottom fade, vignette, static grain. Nothing faster than one change per 0.8 s, no flashes.
-Reduced motion / resting state: the gold street corridor with the small tablet top-left and a 0.25 amber grade.
+Overlays: grade rects (steel mix-blend color / amber overlay), sun haze, center scrim, dark near-ground band and bottom fade (bottom 200 px stays dark), vignette, static grain. No flashes.
+Reduced motion / resting state: the gold avenue at sunset (cabs, crosswalk, pedestrians, sky wedge) with the small clear tablet at top (x~700, visible on phone too) and a 0.25 amber grade.
 
 makeColors roles: accent #d49a1c, danger #b8432f, success #4f8a3c, warning #c46a12, pro #4f7a99 (the cold "off" steel)
 - light (daylight clarity, warm paper): surface-0 #ede3cc, surface-1 #f4ecda, surface-2 #faf5e8, surface-3 #faf5e8, text-primary #1c1810, text-secondary #463c2b, text-muted #65583f; backdrop glass { blur: 0, tint: '#ede3cc', opacity: 0.35 }
