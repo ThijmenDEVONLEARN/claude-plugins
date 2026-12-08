@@ -13,6 +13,7 @@ H, T = 2.7, 0.15
 RES = (int(os.environ.get("W", 800)), int(os.environ.get("W", 800)) * 9 // 16)
 SAMPLES = 16
 ENTITY = os.environ.get("ENTITY") == "1"
+FLAT = os.environ.get("FLAT") == "1"
 S = bpy.context.scene
 S.render.resolution_x, S.render.resolution_y = RES
 
@@ -57,7 +58,7 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
                 L.new(acc.outputs[0], mx.inputs[0]); L.new(lt.outputs[0], mx.inputs[1]); acc = mx
         mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
         mix.inputs[6].default_value = (*lin(hexc), 1)
-        mix.inputs[7].default_value = (*lin("#8f8658"), 1)
+        mix.inputs[7].default_value = (*lin("#a59c6c"), 1)
         L.new(acc.outputs[0], mix.inputs[0])
         L.new(mix.outputs[2], b.inputs["Base Color"])
     if fog:
@@ -77,7 +78,45 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
         L.new(k.outputs[0], ms.inputs[0])
         L.new(b.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
         L.new(ms.outputs[0], out.inputs["Surface"])
+    if FLAT:
+        flat(m, hexc, b, fog)
     return m
+
+
+def flat(m, hexc, b, fog):
+    """FLAT=1: unlit palette colour per surface (walls by facing, far bands toward fog), so the
+    trace gets clean architectural planes instead of noisy light gradients."""
+    N, L = m.node_tree.nodes, m.node_tree.links
+    src = b.inputs["Base Color"].links[0].from_socket if b.inputs["Base Color"].links else None
+    col = N.new("ShaderNodeRGB"); col.outputs[0].default_value = (*lin(hexc), 1)
+    sock = src or col.outputs[0]
+    if m.name == "wall":  # X-facing planes in shade
+        geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ")
+        L.new(geo.outputs["Normal"], sep.inputs[0])
+        ab = N.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L.new(sep.outputs["X"], ab.inputs[0])
+        gt = N.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+        L.new(ab.outputs[0], gt.inputs[0])
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        L.new(sock, mx.inputs[6]); mx.inputs[7].default_value = (*lin("#a8953c"), 1)
+        L.new(gt.outputs[0], mx.inputs[0]); sock = mx.outputs[2]
+    if fog:  # two hard distance bands
+        lp = N.new("ShaderNodeLightPath")
+        acc = None
+        for d0, w in ((11.0, 0.45), (22.0, 0.4)):
+            g = N.new("ShaderNodeMath"); g.operation = "GREATER_THAN"; g.inputs[1].default_value = d0
+            L.new(lp.outputs["Ray Length"], g.inputs[0])
+            k = N.new("ShaderNodeMath"); k.operation = "MULTIPLY"; k.inputs[1].default_value = w
+            L.new(g.outputs[0], k.inputs[0])
+            if acc is None:
+                acc = k
+            else:
+                a = N.new("ShaderNodeMath"); a.operation = "ADD"
+                L.new(acc.outputs[0], a.inputs[0]); L.new(k.outputs[0], a.inputs[1]); acc = a
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        L.new(sock, mx.inputs[6]); mx.inputs[7].default_value = (*FOG, 1)
+        L.new(acc.outputs[0], mx.inputs[0]); sock = mx.outputs[2]
+    em = N.new("ShaderNodeEmission"); L.new(sock, em.inputs["Color"])
+    L.new(em.outputs[0], N["Material Output"].inputs["Surface"])
 
 
 WALL = M("wall", "#c9b552")

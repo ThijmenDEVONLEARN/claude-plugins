@@ -25,7 +25,7 @@ mono = 'font-family="monospace"'
 
 
 def T(x, y, s, size=13, anchor="start", cls="lb", extra=""):
-    return (f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" '
+    return (f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" ' +
             (extra if "letter-spacing" in extra else 'letter-spacing="2" ' + extra) + f'>{s}</text>')
 
 
