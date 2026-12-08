@@ -13,9 +13,9 @@ POSE = os.environ.get("POSE", "dbl")
 MONSTER = POSE in ("crab", "rearlat", "sidechest")
 GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
-TRAP = 1.8 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
+TRAP = 1.55 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
 LAT = 1.7 if POSE in ("latspread", "rearlat") else 1.25
-HZ = -0.07 if POSE == "crab" else -0.03  # head sunk between the traps
+HZ = -0.04 if POSE == "crab" else -0.03  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
@@ -159,15 +159,19 @@ w = bpy.data.worlds.new("w"); bpy.context.scene.world = w
 w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 BACK = POSE in ("backdbl", "rearlat")
 fy = 1 if BACK else -1  # the side the camera is on
-if GOLDEN:  # one bare bulb top-left
+LIGHT = os.environ.get("LIGHT", "all")  # key | rim: one pass each, compose.py stacks them as tone layers
+KEY, RIM = LIGHT in ("all", "key"), LIGHT in ("all", "rim")
+if not KEY:
+    pass
+elif GOLDEN:  # one bare bulb top-left
     h.light("POINT", (-1.6, 2.2 * fy, 3.0), energy=900, color=(1, 0.9, 0.75), size=0.05)
 elif POSE == "dbl":  # hard side key from camera right for the striations
     h.light("AREA", (2.6, -0.6, 1.8), (0.5, 0, 1.6), energy=1500, color=(1, 0.97, 0.94), size=0.2, name="side")
     h.light("SPOT", (0, -1.2, 4.2), (0, 0, 1.2), energy=1200, color=(1, 0.97, 0.94), size=0.1)
 else:       # hard top spot, slightly forward
     h.light("SPOT", (0, 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
-h.light("AREA", (2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=2600, color=(1, 0.55, 0.5), size=0.3, name="rimR")
-h.light("AREA", (-2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=2200, color=(0.9, 0.92, 1), size=0.3, name="rimW")
+for x, z, e in ((2.4, 2.0, 2600), (-2.4, 2.0, 2200), (2.2, 0.5, 1500), (-2.2, 0.5, 1300)) if RIM else ():
+    h.light("AREA", (x, -2.6 * fy, z), (0, 0, z * 0.6), energy=e, color=(1, 1, 1), size=0.3)  # rims, low pair for legs
 
 # ---------- cameras ----------
 if POSE == "dbl":

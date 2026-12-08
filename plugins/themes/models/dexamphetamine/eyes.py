@@ -1,8 +1,6 @@
 # "Locked In" S3: upper face strip lit from below by the monitor. Neutral, no identity.
 #   $PY ../../tools/render.py eyes.py --out r
-    ((0, -0.027, 0.0), 0.008, (1.1, 1.0, 2.4)),               # nose bridge, running up into the brow
-    ((0, -0.031, -0.03), 0.011, (1.3, 1.0, 2.0)),              # nose, broad so its front catches the light
-    ((0, -0.031, -0.03), 0.011, (1.3, 1.0, 2.0)),              # nose, broad so its front catches the light
+# The face is modelled with no eyes in it (brow, shallow sockets, nose bridge, cheeks): this is
 # the skin layer only. The open eye (almond opening, whites, iris #0c2a2c, pupil, glints) and
 # the blink lid are drawn as SVG paths on top in the theme, so the blink can cover the iris
 # exactly. Real scale in metres; face looks along -Y at the camera (the monitor sits under it).
@@ -12,7 +10,8 @@ skin = h.mat("skin", (0.2, 0.13, 0.1), rough=0.5, spec=0.4)
 
 balls = [
     ((0, 0.07, 0.015), 0.085, (1.0, 1.05, 1.15)),             # skull/forehead mass
-    ((0, -0.03, -0.028), 0.011, (1.35, 1.0, 2.2)),            # nose bridge: broad, so its front catches the light
+    ((0, -0.027, 0.0), 0.008, (1.1, 1.0, 2.4)),               # nose bridge, running up into the brow
+    ((0, -0.031, -0.03), 0.011, (1.3, 1.0, 2.0)),              # nose, broad so its front catches the light
 ]
 for s in (1, -1):
     balls += [

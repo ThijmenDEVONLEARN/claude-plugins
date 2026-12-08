@@ -1,5 +1,10 @@
-# Compose sketches/backrooms.svg from the traced shots (trace.py parts) + vector overlays.
-# usage: python3 compose.py <dir with a1..a5.part, ent.part, extra.json> <out.svg>
+# Compose sketches/backrooms.svg from the traced shots + vector overlays. Full pipeline:
+#   W=640 $PY flat_render.py f                      # unlit palette renders s1..s5
+#   W=1600 CAMS=s4 ENTITY=1 $PY flat_render.py fe   # shot 4 with the figure, for its mask
+#   for i in 1..5: $PY trace_room.py f/s$i.png p/a$i.part a$i 0.002 10
+#   $PY trace_room.py fe/s4.png p/ent.part ent --mask-dark 60   (then add fill="#1d1a0c")
+#   W=800 PROJ=p/extra.json: exec level0.py in bpy without rendering (wallpaper, ceiling seams, VPs)
+#   python3 compose.py p ../../sketches/backrooms.svg
 # Timeline 36 s: s1 0-6, s2 6-12, s3 12-18, s4 18-24 (figure), s5 24-30, s1 again 30-36 as shot 6.
 import json
 import re

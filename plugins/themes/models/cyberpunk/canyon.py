@@ -11,6 +11,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 random.seed(7)
+rw = random.Random(3)  # windows have their own stream so the block layout stays put
 exec(open(os.path.join(os.path.dirname(__file__), "flat.py")).read())
 wall = flatmat("wall", side=0.2, front=0.08, top=0.3, fog=0.5, near=30, far=420)
 winm = flatmat("win", glow=1.0)
@@ -46,10 +47,10 @@ for side in (-1, 1):
         # lit window band per floor: thin emissive strips set into the face
         if y < 160:
             for z in range(5, int(ht) - 4, 3):
-                if random.random() < 0.3:
-                    a = random.uniform(0, wy * 0.5)
-                    l = random.uniform(1.5, 5)
-                    box((fx - side * 0.35, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
+                if rw.random() < 0.4:
+                    a = rw.uniform(0, wy * 0.5)
+                    l = rw.uniform(1.5, 5)
+                    box((fx - side * 0.7, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
         # vertical fins
         for k in ((1,) if y < 200 else ()):
             box((fx - side * 0.6, y + k * wy / 3, ht / 2), (1.2, 0.5, ht), wall)

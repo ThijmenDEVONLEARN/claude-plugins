@@ -122,7 +122,8 @@ def project(dirs):
 def hairline(p):
     """True where the short crop sits: above a line that dips from forehead to nape."""
     y, z = p[:, 1], p[:, 2]
-    return z > np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.072, 0.07, 0.05, 0.02, -0.01, -0.035])
+    e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.066, 0.064, 0.048, 0.02, -0.01, -0.035])
+    return np.clip(e / 0.002 + 0.5, 0, 1) * (np.abs(p[:, 0]) < 0.078)
 
 
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=7, radius=1)
@@ -134,19 +135,22 @@ me.vertices.foreach_get("co", dirs)
 dirs = dirs.reshape(-1, 3)
 dirs /= np.linalg.norm(dirs, axis=1)[:, None]
 pts = project(dirs)
-hair = hairline(pts) & (pts[:, 2] > -0.02)
-pts[hair] += dirs[hair] * 0.004                   # crop stands slightly proud: a visible hairline step
+hw = hairline(pts)                                # 0..1 crop weight, soft over ~2 mm
+pts += dirs * (0.004 * hw)[:, None]               # crop stands slightly proud: a visible hairline step
 me.vertices.foreach_set("co", pts.ravel())
 me.update()
 for f in me.polygons:
     f.use_smooth = True
-plaster = h.mat("plaster", (0.62, 0.61, 0.6), rough=0.85, spec=0.25)
-crop = h.mat("crop", (0.06, 0.06, 0.065), rough=0.9, spec=0.2)
+plaster = h.mat("plaster", (0.42, 0.415, 0.41), rough=0.85, spec=0.25)
+nt = plaster.node_tree                             # crop colour from a smooth per-vertex weight (no jagged faces)
+at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "crop"
+mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+mx.inputs["A"].default_value = (0.42, 0.415, 0.41, 1); mx.inputs["B"].default_value = (0.05, 0.05, 0.055, 1)
+nt.links.new(at.outputs["Fac"], mx.inputs["Factor"])
+nt.links.new(mx.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 me.materials.append(plaster)
-me.materials.append(crop)
-hv = hair.astype(np.int8)
-mi = np.array([1 if hv[list(f.vertices)].sum() >= 2 else 0 for f in me.polygons], np.int32)
-me.polygons.foreach_set("material_index", mi)
+wa = me.attributes.new("crop", "FLOAT", "POINT")
+wa.data.foreach_set("value", hw.astype(np.float32))
 ob.rotation_euler = Euler((0, 0, math.radians(TURN)))
 
 def snap(p):
@@ -176,7 +180,7 @@ for l in list(bpy.data.objects):
         bpy.data.objects.remove(l)
 h.light("AREA", (-1.3, 1.4, 0.45), (0, 0, -0.02), 1100, (0.87, 0.91, 1.0), 0.25, "rimL")
 h.light("AREA", (1.3, 1.3, -0.35), (0, 0, -0.08), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
-h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 160, (1.0, 0.97, 0.92), 0.35, "key")
+h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 70, (1.0, 0.97, 0.92), 0.35, "key")
 cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56 if VIEW != "eyes" else 0.17)
 if VIEW == "eyes":
     cam.location = (0, -3, 0.0)

@@ -2,17 +2,19 @@
 # wet street. Left: three food stalls with sloped awnings and hanging lanterns (amber).
 # Right: a wall with AC units, pipes and a blank vertical sign board (glyphs are added in
 # the SVG at the printed corners). Cables sag across overhead.
-# Run: $PY ../../tools/render.py street.py --out r
+# Flat emission shading (flat.py). Run: $PY ../../tools/render.py street.py --out r
 import math
 
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-wall = h.mat("wall", (0.03, 0.026, 0.05), rough=0.35, spec=0.6)
-wet = h.mat("wet", (0.02, 0.02, 0.035), rough=0.06, spec=1.0, coat=1.0)
-awn = h.mat("awn", (0.5, 0.18, 0.05), rough=0.5, emit=(1.0, 0.45, 0.1, 0.6))
-lamp = h.mat("lamp", (1, 0.6, 0.2), emit=(1.0, 0.55, 0.15, 25))
-dark = h.mat("dark", (0.015, 0.012, 0.025), rough=0.5)
+import os
+exec(open(os.path.join(os.path.dirname(__file__), "flat.py")).read())
+wall = flatmat("wall", side=0.16, front=0.07, top=0.25, fog=0.55, near=4, far=70)
+wet = flatmat("wet", side=0.02, front=0.02, top=0.03, fog=0.4, near=6, far=80)
+awn = flatmat("awn", glow=0.45)
+lamp = flatmat("lamp", glow=1.0)
+dark = flatmat("dark", side=0.04, front=0.03, top=0.06, fog=0.4, near=6, far=80)
 W = 3.6  # half width wall to wall
 
 
@@ -46,7 +48,6 @@ for k, y in enumerate((5.5, 11.5, 17.5)):
         s = h.prim("sphere", (x + 1.1, ly, 2.05), (0.17, 0.17, 0.22))
         h.assign(s, lamp)
         lamps.append(s)
-    h.light("POINT", (x + 0.6, y, 2.0), (x, y, 0), 220, (1.0, 0.55, 0.18), 0.3, "stall")
 
 # right wall: AC units, pipes, sign board
 for (y, z) in ((4, 3.2), (4, 5.6), (9, 4.4), (13, 7.5), (20, 3.6), (26, 6.2), (33, 4.8)):
@@ -70,17 +71,10 @@ for (y, z, sag) in ((6, 6.2, 0.9), (9.5, 7.4, 1.2), (14, 5.6, 0.6), (22, 8.0, 1.
     bpy.context.scene.collection.objects.link(o)
     o.data.materials.append(dark)
 
-w = bpy.data.worlds.new("w")
-bpy.context.scene.world = w
-w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = (0.0, 0.0, 0.0, 1)
-h.light("AREA", (0, 80, 8), (0, 0, 3), 9.0e4, (0.1, 0.8, 1.0), 10, "far")       # cyan fog glow at the end
-h.light("AREA", (W - 1.5, 7.5, 6), (-W, 7.5, 4), 1500, (1.0, 0.1, 0.8), 2, "sign")  # magenta sign spill
-h.light("AREA", (0, -2, 12), (0, 20, 0), 2500, (0.3, 0.3, 0.8), 8, "sky")
-
+flat_render()
 cam = h.camera((0.4, -2.5, 1.7), (0.0, 40, 3.2), lens=22, name="street")
 RES = (1280, 720)
-SAMPLES = 16
+SAMPLES = 4
 bpy.context.view_layer.update()
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y = RES
