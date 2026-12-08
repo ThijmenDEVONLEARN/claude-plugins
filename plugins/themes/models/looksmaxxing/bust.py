@@ -68,7 +68,7 @@ def head(p):
     d = ell(m, A(0, 0.014, 0.036), A(0.073, 0.097, 0.09))           # cranium
     d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
     d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
-    q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.15, 0) * np.minimum(m[:, 2:3], 0)   # neck leans forward
+    q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.08, 0) * np.minimum(m[:, 2:3], 0)   # neck leans forward
     neck = ell(q / (1 - 0.6 * np.minimum(m[:, 2:3] + 0.1, 0)), A(0, 0, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
     neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
     d = smin(d, neck, 0.025)
@@ -76,7 +76,7 @@ def head(p):
         d = smin(d, ell(m, A(0.057, -0.05, 0.002), A(0.019, 0.032, 0.012)), 0.01)   # high cheekbone
         d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
-            plane3(m, G, C, RT, (0, -0.03, -0.06)) + 5 * np.sum((m - A(0.058, -0.03, -0.06)) ** 2, 1),  # side, bowed (masseter)
+            plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
             plane3(m, G, C, (0, -0.086, -0.118), (0, -0.03, -0.05)),  # lower border
             plane3(m, C, (0, -0.095, -0.114), (0, -0.097, -0.07), (0, -0.03, -0.08)),  # flat chin front
             (m - A(*G)) @ (A(0, 0.95, -0.3) / np.linalg.norm([0, 0.95, -0.3])),       # ramus back
@@ -92,10 +92,10 @@ def head(p):
         brow = [cap(m, (0, -0.088, 0.024), (0.045, -0.076, 0.027), 0.007)]
     d = smin(d, brow[0], 0.012)
     # eyes: tilted almond socket, ball, upper lid
-    eye = A(0.031, -0.088, 0.003)
-    d = smax(d, -tilted(m, eye, (0.0165, 0.017, 0.0075), TILT), 0.003)
-    d = np.minimum(d, ell(m, A(0.031, -0.071, 0.002), A(0.0125, 0.0125, 0.0125)))
-    d = smin(d, tilted(m, A(0.031, -0.0835, 0.0065), (0.0155, 0.006, 0.0035), TILT), 0.002)
+    d = smax(d, -tilted(m, A(0.031, -0.097, 0.004), (0.021, 0.019, 0.012), TILT), 0.006)   # shallow socket
+    d = np.minimum(d, ell(m, A(0.031, -0.0745, 0.0), A(0.0125, 0.0125, 0.0125)))            # ball
+    d = smin(d, tilted(m, A(0.031, -0.0835, 0.0088), (0.0168, 0.0065, 0.0042), TILT), 0.0015)  # upper lid
+    d = smin(d, tilted(m, A(0.031, -0.0825, -0.0082), (0.0155, 0.0055, 0.003), TILT), 0.0015)  # lower lid
     # nose, lips, ears
     nose = cap(m, (0, -0.094, 0.011), (0, -0.113, -0.03), 0.0075)
     nose = smin(nose, ell(m, A(0, -0.109, -0.033), A(0.011, 0.01, 0.01)), 0.006)
@@ -114,9 +114,9 @@ CEN = A(0, -0.005, -0.03)
 def project(dirs):
     """Outermost surface point along each ray from CEN (inward sphere tracing)."""
     r = np.full(len(dirs), 0.3)
-    for _ in range(140):
+    for _ in range(220):
         d = head(CEN + dirs * r[:, None])
-        r -= np.maximum(d * 0.6, 0.0002) * (d > 0.00005)
+        r -= np.maximum(d * 0.45, 0.0001) * (d > 0.00005)
     return CEN + dirs * r[:, None]
 
 
@@ -124,7 +124,8 @@ def hairline(p):
     """True where the short crop sits: above a line that dips from forehead to nape."""
     y, z = p[:, 1], p[:, 2]
     e = z - np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.062, 0.06, 0.044, 0.012, -0.01, -0.035])
-    return np.clip(e / 0.002 + 0.5, 0, 1) * (np.abs(p[:, 0]) < 0.078)
+    ear = np.linalg.norm((p - A(0, 0.022, -0.01)) * A(0, 1, 0.7), axis=1)     # keep the ear and a band around it bare
+    return np.clip(e / 0.002 + 0.5, 0, 1) * np.clip((ear - 0.026) / 0.003 + 0.5, 0, 1)
 
 
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=7, radius=1)
@@ -161,8 +162,8 @@ def snap(p):
 
 t = math.radians(TILT)
 cos, sin = math.cos(t), math.sin(t)
-eo = (0.031 + 0.0165 * cos, -0.09, 0.003 + 0.0165 * sin)
-ei = (0.031 - 0.0165 * cos, -0.09, 0.003 - 0.0165 * sin)
+eo = (0.031 + 0.0158 * cos, -0.09, 0.0 + 0.0158 * sin)
+ei = (0.031 - 0.0158 * cos, -0.09, 0.0 - 0.0158 * sin)
 LM = {
     "eyeL_out": eo, "eyeL_in": ei, "eyeR_out": (-eo[0], eo[1], eo[2]), "eyeR_in": (-ei[0], ei[1], ei[2]),
     "brow": (0, -0.1, 0.02), "nasion": (0, -0.1, 0.009), "subnasale": (0, -0.11, -0.046),

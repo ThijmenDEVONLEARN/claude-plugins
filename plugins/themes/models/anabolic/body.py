@@ -13,8 +13,8 @@ POSE = os.environ.get("POSE", "dbl")
 MONSTER = POSE in ("crab", "rearlat", "sidechest")
 GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
-TRAP = 1.55 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
-LAT = 1.7 if POSE in ("latspread", "rearlat") else 1.25
+TRAP = 1.4 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
+LAT = 1.7 if POSE in ("latspread", "rearlat") else (1.5 if POSE == "backdbl" else 1.25)
 HZ = -0.04 if POSE == "crab" else -0.03  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
@@ -89,11 +89,12 @@ for s in (1, -1):
     core += [E((0.042 * s, -0.105, y), 0.046, (1.0, 0.55, 0.8)) for y in (1.19, 1.11, 1.03)]
     core += [E((0.038 * s, -0.095, 0.955), 0.04, (1.0, 0.55, 0.8)),
              E((0.11 * s, -0.05, 1.03), 0.06, (0.8, 0.8, 1.4), (0, 12 * s, 0)),  # oblique
-             E((0.055 * s, 0.13, 1.08), 0.05, (0.9, 0.8, 3.0))]                   # erector
+             E((0.055 * s, 0.13, 1.08), 0.05, (0.9, 0.8, 3.0)),                   # erector
+             E((0.075 * s, 0.14, 1.36), 0.06, (1.0, 0.55, 1.3), (0, 20 * s, 0))]  # rhomboid
+    core += [E((0.035 * s, 0.155, z), 0.03, (1.6, 0.5, 0.55), (0, -35 * s, 0)) for z in (0.98, 1.04, 1.1)]  # christmas tree
 add("core", core)
-head = [E((0, -0.02, 1.725 + HZ), 0.088, (0.88, 1.0, 1.12)),         # small skull
-        E((0, -0.05, 1.655 + HZ), 0.07, (1.15, 0.95, 0.8)),           # heavy jaw
-        E((0, -0.09, 1.75 + HZ), 0.026, (2.0, 0.8, 0.5))]             # brow ridge
+head = [E((0, -0.02, 1.73 + HZ), 0.09, (0.86, 0.96, 1.1)),           # small round skull
+        E((0, -0.055, 1.665 + HZ), 0.064, (1.1, 0.9, 0.85))]          # jaw, in shadow
 add("head", head)
 
 N = V((0, 0.03, 1.7 if POSE == "crab" else 1.65))                  # trap attaches high on the neck
@@ -180,7 +181,7 @@ if POSE == "dbl":
 elif POSE == "crab":
     h.camera((0.3, -4.4, 1.12), (0, 0, 1.22), lens=70, name="crab")           # low hero angle, cut at mid-thigh
 elif POSE == "latspread":
-    h.camera((1.4, -4.8, 0.8), (0, 0, 1.0), lens=80, name="latspread")      # three-quarter, low
+    h.camera((0.6, -5.0, 0.95), (0, 0, 1.05), lens=80, name="latspread")     # near-front, low: shows the V
 elif POSE == "sidechest":
     h.camera((5.0, -2.6, 1.0), (0, 0, 1.0), lens=80, name="sidechest")
 elif POSE == "rearlat":
