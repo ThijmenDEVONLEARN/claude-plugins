@@ -40,7 +40,7 @@ css = f"""
 @keyframes o4{{0%,{P(23)}{{opacity:0}}{P(24.5)},{P(29.6)}{{opacity:1}}{P(30)},100%{{opacity:0}}}}
 #c1{{transform-origin:1320px 520px;animation-name:c1;animation-timing-function:ease-in-out}}
 @keyframes c1{{0%{{transform:none}}{P(9.2)},{P(29)}{{transform:scale(1.08)}}{P(29.5)},100%{{transform:none}}}}
-#c5{{transform-origin:1280px 365px;animation-name:c5;animation-timing-function:ease-in-out}}
+#c5{{transform-origin:1340px 290px;animation-name:c5;animation-timing-function:ease-in-out}}
 @keyframes c5{{0%,{P(29.5)}{{transform:none}}{P(30)}{{transform:scale(1.6)}}100%{{transform:none}}}}
 #c2{{transform-origin:300px 450px;animation-name:c2}}
 @keyframes c2{{0%,{P(8)}{{transform:scale(1.04)}}{P(16)},100%{{transform:translate(-40px,0) scale(1.1)}}}}
@@ -66,7 +66,8 @@ css = f"""
 .m{{animation-name:m;animation-timing-function:linear}}
 @keyframes m{{0%{{transform:none;opacity:0}}10%,85%{{opacity:1}}100%{{transform:translate(12px,-320px);opacity:0}}}}
 #hq-0{{fill:var(--a,#0b0a09)}}#hq-1{{fill:var(--b,#3a3733)}}#hq-2{{fill:var(--c,#8d8a83)}}#hq-3{{fill:var(--e,#c9c3b6)}}#hq-4{{fill:var(--f,#efeadf)}}
-@media (max-aspect-ratio:3/4){{.pr{{transform:translate(-540px,-40px)}}#p2{{transform:translate(560px,0)}}}}
+#ph{{opacity:0}}
+@media (max-aspect-ratio:3/4){{.pr{{transform:translate(-300px,90px) scale(.8)}}#p2{{transform:translate(560px,0)}}#ph{{opacity:.38}}}}
 .mb{{--a:#2a2825;--b:#77736b;--c:#a9a397;--e:#d3cdc1;--f:#f6f2e9}}
 """
 css = re.sub(r"\n", "", css)
@@ -90,6 +91,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <defs>{hq}{hp}{ht}
 <path id="lf" d="M0 0c7-7 19-8 28-2-8 6-20 6-28 2z" fill="url(#gd)"/>
 <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6516"/><stop offset=".6" stop-color="#c9992e"/><stop offset="1" stop-color="#f2d27a"/></linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#6b665d" stop-opacity=".55"/><stop offset="1" stop-color="#6b665d" stop-opacity="0"/></radialGradient>
 <radialGradient id="bg" cx="0" cy="0" r="1.3"><stop offset="0" stop-color="#1a1816"/><stop offset="1" stop-color="#050505"/></radialGradient>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2825"/><stop offset=".7" stop-color="#0d0c0b"/></linearGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
@@ -117,7 +119,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <g clip-path="url(#ch)" fill="none" stroke="#e9e4d8" stroke-opacity=".15" stroke-width="1.2"><path d="M60 640c40-90 20-150 90-210s40-120 110-160M300 640c-20-60 30-110 10-170s50-90 40-140M420 640c10-50-30-90 0-150"/></g>
 <g id="lr" class="a">{LAUREL}</g></g></g></g></g>
 <!-- scene 2: the profile, wiped out by a black bar -->
-<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="p2"><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" {U("hp")}/>
+<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="p2"><g id="c2" class="a"><ellipse cx="330" cy="360" rx="320" ry="300" fill="url(#gl)"/><g transform="translate(130 120) scale(1.1)"><use href="#hp" {U("hp")}/>
 <use id="r2" class="a r" href="#hp-3" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-3" fill="#20d4ff" style="--d:2px"/></g></g></g></g>
 <rect id="bar" class="a" x="-600" width="600" height="900" fill="#050505"/>
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
@@ -127,6 +129,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- iris close into scene 5 -->
 <circle id="iris" class="a" cx="1300" cy="420" r="1700" fill="none" stroke="#050505" stroke-width="2800"/>
 <!-- global: foot fade, vignette, dust, grain -->
+<rect id="ph" width="1600" height="900" fill="#050505"/>
 <rect y="520" width="1600" height="380" fill="url(#foot)"/>
 <rect width="1600" height="900" fill="url(#vig)"/>
 {dust}

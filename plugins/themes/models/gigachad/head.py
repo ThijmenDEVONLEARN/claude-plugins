@@ -55,9 +55,19 @@ C = (0.035, -0.100, -0.146)  # chin corner
 RT = (0.074, 0.026, -0.018)  # top of ramus under the ear
 
 
+TILT = math.radians(6)   # chin up
+PIV = A(0, 0.03, -0.08)
+
+
+def tilt(p):
+    q = p - PIV
+    c, s_ = math.cos(TILT), math.sin(TILT)
+    return np.stack([q[:, 0], q[:, 1] * c - q[:, 2] * s_, q[:, 1] * s_ + q[:, 2] * c], 1) + PIV
+
+
 def figure(p, torso=False):
-    m = p.copy()
-    m[:, 0] = np.abs(p[:, 0])
+    m = tilt(p)                    # head coords (tilted); neck and body below use p
+    m[:, 0] = np.abs(m[:, 0])
     x, y, z = m[:, 0], m[:, 1], m[:, 2]
     # skull: narrow, flat-topped; face mass and muzzle
     d = ell(m, A(0, 0.014, 0.036), A(0.074, 0.097, 0.09))
@@ -82,19 +92,22 @@ def figure(p, torso=False):
     d = np.minimum(d, ell(m, A(0.032, -0.074, 0.003), A(0.0125, 0.0125, 0.0125)))
     d = smin(d, ell(m, A(0.032, -0.085, 0.009), A(0.015, 0.006, 0.004)), 0.002)
     # short straight nose with a flat underside
-    nose = cap(m, (0, -0.104, 0.008), (0, -0.121, -0.031), 0.0085)
+    nose = cap(m, (0, -0.104, 0.006), (0, -0.127, -0.031), 0.0085)
     nose = smin(nose, ell(m, A(0, -0.112, -0.04), A(0.018, 0.012, 0.009)), 0.006)
     nose = np.maximum(nose, -(z + 0.043))
     d = smin(d, nose, 0.005)
     # firm mouth: thin lips and a cut mouth line
-    d = smin(d, ell(m, A(0, -0.1, -0.062), A(0.022, 0.009, 0.006)), 0.004)
-    d = smin(d, ell(m, A(0, -0.098, -0.073), A(0.02, 0.009, 0.006)), 0.004)
-    d = smax(d, -ell(m, A(0, -0.108, -0.0675), A(0.025, 0.014, 0.0013)), 0.001)
+    d = smin(d, ell(m, A(0, -0.104, -0.061), A(0.022, 0.011, 0.007)), 0.004)
+    d = smin(d, ell(m, A(0, -0.103, -0.0735), A(0.02, 0.011, 0.007)), 0.004)
+    d = smax(d, -ell(m, A(0, -0.112, -0.0675), A(0.025, 0.014, 0.0013)), 0.001)
     # ears with a hollow
     ear = ell(m, A(0.08, 0.042, -0.01), A(0.011, 0.016, 0.03))
     ear = smax(ear, -ell(m, A(0.09, 0.04, -0.014), A(0.005, 0.009, 0.016)), 0.004)
     d = smin(d, ear, 0.004)
     # thick neck (a touch narrower than the jaw so the gonial angle stays separate)
+    m = p.copy()
+    m[:, 0] = np.abs(p[:, 0])
+    x, y, z = m[:, 0], m[:, 1], m[:, 2]
     neck = smax(ell(m * A(1, 1, 0), A(0, 0.02, 0), A(0.072, 0.062, 1)), z + 0.03, 0.03)
     neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.02, -0.04, -0.19), 0.015), 0.012)  # sternomastoid
     d = smin(d, neck, 0.008)
@@ -105,7 +118,7 @@ def figure(p, torso=False):
     body = smin(body, ell(m, A(0.13, 0.045, -0.41), A(0.07, 0.065, 0.13)), 0.02)      # lats
     delt = ell(m, A(0.235, 0.0, -0.29), A(0.072, 0.082, 0.085))
     arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.37 - 0.5 * (x - 0.25)))
-    body = smin(body, smin(delt, arm, 0.01), 0.02)
+    body = smin(body, np.maximum(smin(delt, arm, 0.01), x - 0.262), 0.02)  # arms broken off at the shoulder
     # pec plates with a flat lower edge meeting on a sternum line
     pec = ell(m, A(0.08, -0.046, -0.33), A(0.11, 0.042, 0.1))
     pec = smax(pec, -(z + 0.395 - 0.3 * x), 0.004)
@@ -189,8 +202,8 @@ for _ in range(2):
     bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 # buzz cut: skull above a hairline with a sharp square corner at the temple; stands 2 mm proud
 def hairy(co):
-    yy, zz = co.y, co.z
-    hl = 0.074 if yy < -0.062 else (0.036 if yy < 0.03 else 0.036 - (yy - 0.03) * 0.95)
+    _, yy, zz = tilt(np.array([[co.x, co.y, co.z]], np.float32))[0]
+    hl = 0.086 if yy < -0.062 else (0.036 if yy < 0.03 else 0.036 - (yy - 0.03) * 0.95)
     return zz > hl and zz > -0.05 and abs(co.x) < 0.085
 bm.verts.ensure_lookup_table()
 bm.normal_update()
@@ -231,20 +244,20 @@ def sun(direction, strength, name, angle=1.5):
 
 # classic B&W hard key from the upper side in front of the face; jaw edge and cheekbone catch it
 if VIEW == "p":
-    sun((-1.0, 0.55, 0.6), 2.6, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
+    sun((-0.7, 1.0, 0.4), 4.0, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
     sun((0.3, 1.0, 0.35), 1.6, "rim")
-    sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
+    sun((0.1, 1.0, -0.75), 3.0, "jawrim")      # from below: lights the jaw line and under the chin
 else:
     k = h.light("SPOT", (-1.4, -1.7, 2.5), (0, 0, -0.02), 900, size=0.03, name="key")
     k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
-    sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black
+    sun((0.8, -1.0, -0.1), 0.45, "fill")       # keeps the shadow side one tone above black
 if torso:
-    sun((-0.75, -1.0, 1.0), 3.6, "tkey")
+    sun((-1.2, -0.8, 0.9), 3.6, "tkey")
     h.camera((0, -3, -0.46), (0, 0, -0.46), name="t", ortho=0.75)
     RES = (600, 800)
 elif VIEW == "p":
-    h.camera((0.02, -3, -0.075), (0.02, 0, -0.075), name="p", ortho=0.5)
+    h.camera((0.0, -3, -0.045), (0.0, 0, -0.045), name="p", ortho=0.43)
     RES = (560, 720)
 else:
     h.camera((0.0, -3, -0.1), (0.0, 0, -0.1), name="q", ortho=0.5)
