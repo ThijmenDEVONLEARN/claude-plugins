@@ -33,7 +33,7 @@ signm = h.mat("sign", (1, 1, 1), emit=(1, 1, 1, 4)) if PASS == "sign" else HOLD
 if PASS != "geo":
     winm = winm if PASS == "win" else HOLD
 
-ST = 9.0  # half street width
+ST = 14.0  # half street width
 
 
 def box(c, s, m, name="b"):
@@ -81,7 +81,7 @@ for yb, zb in ((60, 34), (130, 52), (210, 26), (300, 70)):
     box((0, yb, zb), (2 * ST + 2, 3.0, 2.2), wall)
     box((0, yb, zb + 2.4), (2 * ST + 2, 3.0, 0.3), wall)
 # street
-box((0, 200, -0.5), (2 * ST, 500, 1), wall)
+box((0, 200, -0.5), (2 * ST, 500, 1), h.mat("road", (0.01, 0.01, 0.015), rough=0.9) if PASS == "geo" else HOLD)
 
 w = bpy.data.worlds.new("w")
 bpy.context.scene.world = w
@@ -89,12 +89,12 @@ w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.0, 0.0, 0.0, 1)
 if PASS == "geo":
     # glow at the end of the canyon back-lights every edge facing it
-    h.light("AREA", (0, 440, 60), (0, 0, 40), 4.0e6, (0.55, 0.3, 1.0), 120, "far")
+    h.light("AREA", (0, 440, 110), (0, 0, 70), 2.5e6, (0.55, 0.3, 1.0), 120, "far")
     h.light("AREA", (-ST + 1, 120, 40), (ST, 120, 40), 4.0e5, (0.05, 0.85, 1.0), 40, "cyanL")
     h.light("AREA", (ST - 1, 90, 30), (-ST, 90, 30), 3.0e5, (1.0, 0.1, 0.75), 40, "magR")
     h.light("AREA", (0, -10, 80), (0, 60, 0), 2.0e4, (0.3, 0.3, 0.7), 40, "sky")
 
-cam = h.camera((0, -18, 58), (0, 100, 58 - 100 * math.tan(math.radians(10))), lens=24, name="canyon")
+cam = h.camera((0, -18, 72), (0, 100, 72 - 100 * math.tan(math.radians(10))), lens=24, name="canyon")
 RES = (1280, 720)
 SAMPLES = 16
 bpy.context.view_layer.update()

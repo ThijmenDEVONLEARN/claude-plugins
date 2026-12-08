@@ -1,18 +1,30 @@
 # grindset
-Concept: 4am hustle culture as a trading terminal. Green candlesticks grow across a dark chart under a rising gold line, a ticker tape scrolls overhead, and gold coins drift up. Dark-only (`only: 'dark'`), bold condensed-feeling sans.
+Concept: "4:00 AM. While they sleep." A 36 s slow-motion morning-to-night grind montage, graded steel-black with one warm gold highlight per shot. Ironic but clean: a polished edit, not a meme collage. Dark is the idea (ship `only: 'dark'` unless a light "5am office" scene is added later; the scene has no light-mode variant yet).
 
-## makeColors (roles: accent #f5c84b gold, danger #e0524f, success #27d17f, warning #e8a317, pro #8a7be0)
-- light (fallback, dark is the idea): surface-0 #eef3ee, surface-1 #f4f8f4, surface-2 #fafcfa, text-primary #0c1a13, text-secondary #2f4538, text-muted #4a6154
-- dark: surface-0 #07100d, surface-1 #0d1a15, surface-2 #12231c, surface-3 #182c24, text-primary #eef6f0, text-secondary #c3d3c8, text-muted #98ad9f
+## Scene (sketches/grindset.svg, ~40k chars, pure vector)
+Six shots x 6 s on one 36 s clock, 0.8 s crossfades, letterbox bars with a one-line caption top right and a faint ▲/▼ percent ticker under it (no real symbols).
+1. Alarm 4:00: traced bedside clock, gold 7-segment "4:00" drawn as SVG on its face, colon breathes at 1 Hz, blinds top right, push-in; a gold light leak sweeps out. `4:00 AM`
+2. Black coffee: traced matte mug at right, three steam ribbons, faint cold-shower streaks at left edge, slow pull back. `NO DAYS OFF`
+3. The chart: monitor at right with candles and a gold line that draws in, slow lateral dolly, slow cyan/red offset slide. `SLEEP IS A TAX`
+4. Suit at the window (hero, resting frame): faceless man in a suit from behind with a thin gold rim, dawn band, low skyline with sparse gold windows, pull-back reveal. `WHILE THEY SLEEP`
+5. The watch: traced wrist, steel case and bracelet at upper right, SVG gold indices and hands at 4:00, specular sweep across the crystal, then a whip pan with motion streaks. `TIME IS MONEY`
+6. Night car: traced generic wedge supercar at left, headlight glows, wet reflection, gold/red city streaks; the glow swells and fades into shot 1's digits. `RISE AND GRIND`
+Overlays: drifting film grain (5%), vignette, dark centre band to keep the text column quiet. Nothing bright in the middle or below y 680. Phone (portrait aspect) moves side subjects to the middle with a media query. Reduced motion shows shot 4 only.
+Models: models/grindset/*.py (Blender, traced with tools/trace.py).
 
-## style (fontFamily is always sans)
-- Text: weight medium, letterSpacing 0.2, fontSize 16
-- Heading: weight bold, letterSpacing 1.5 (all-caps feel)
-- UserMessage: weight bold, letterSpacing 0.8, gold border 1, bg surface-2, radius 6
-- AssistantMessage: weight medium, letterSpacing 0.3, bg surface-1, green left-ish border #27d17f, radius 6
-- ToolUse: weight semibold, letterSpacing 1.2, color #f5c84b, solid surface-1 bg
+## makeColors
+- roles: accent #d8ad4f (gold), danger #e5544b, success #3ccf7e, warning #f08a2c (orange, apart from the gold), pro #8f9bff
+- light roles: accent #8a6414, danger #b02a22, success #1c7a46, warning #9a4f00, pro #4b52c4
+- light: surface-0 #e7e4dd, surface-1 #efece6, surface-2 #f6f4ef, text-primary #121316, text-secondary #383a40, text-muted #55585f
+- dark: surface-0 #090a0c, surface-1 #101216, surface-2 #16191e, surface-3 #1c2026, text-primary #f2efe8, text-secondary #c8c4ba, text-muted #9d998f
+
+## style (generic families only)
+- Text: sans, regular, letterSpacing 0.2, 16 / 25
+- Heading: sans, bold, letterSpacing 2.5, 20 / 28 (top-bar caption feel)
+- UserMessage: sans semibold, letterSpacing 0.6, 16 / 24; backgroundColor #16191ef2, radius 2, border 1 #d8ad4f, paddingX 16, paddingY 12, shadow {y 6, blur 18, #0008}; no rotate
+- AssistantMessage: sans regular, 0.2, 16 / 25; backgroundColor #101216f0, radius 2, paddingX 18, paddingY 14, fill.vector with a 3 px gold bar on the left edge only
+- ToolUse: mono, color #d8ad4f (dark) / #8a6414 (light), backgroundColor #0d0f12f5, radius 2, paddingX 10
+- colors.inputs: bg-/text-user-message and bg-/text-assistant-message per mode; light gets #f6f4ef / #121316 with the same gold border
 
 ## sound
-Ambience: very low drone (A1) with a sparse scatter of soft high "tick" clicks like a ticker. Cues: send = short rising two-tone, done = soft cash-register-ish gold ping (no system chime), error = low dull thud, click = tiny tick.
-
-Motion: candles grow in staggered (19s loop), gold line draws (14s), ticker tape scrolls (40s), grid drifts (30s), sun glow breathes (11s), coins rise, arrow floats. SVG is ~17.6k chars; reduced-motion resting state is the full chart.
+Ambience: A1 (55 Hz) sine drone plus a soft fifth, very low gain, 0.05 Hz swell; scatter of soft high ticks at ~0.3/s like a watch. Cues: send = dry A3 to E4 two-tone, tool = muted tick, done = soft metallic ping with a short gold shimmer, error = low dull thud, compact = filtered whoosh, ask = two soft ticks, click = tiny tick.

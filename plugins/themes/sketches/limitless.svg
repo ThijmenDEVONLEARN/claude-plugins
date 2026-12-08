@@ -6,7 +6,7 @@
 <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#ffb43c" stop-opacity="0"/><stop offset=".5" stop-color="#ffcf70" stop-opacity=".42"/><stop offset="1" stop-color="#ffb43c" stop-opacity="0"/></linearGradient>
 <linearGradient id="rimg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffaf0" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <radialGradient id="scrim" cx="800" cy="470" r="560" gradientUnits="userSpaceOnUse" gradientTransform="translate(800 470) scale(1 .62) translate(-800 -470)"><stop offset="0" stop-color="#0c0905" stop-opacity=".78"/><stop offset=".6" stop-color="#0c0905" stop-opacity=".5"/><stop offset="1" stop-color="#0c0905" stop-opacity="0"/></radialGradient>
-<linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#0a0806" stop-opacity="0"/><stop offset="1" stop-color="#0a0806" stop-opacity=".9"/></linearGradient>
+<linearGradient id="bot" x1="0" y1="0" x2="0" y2="1"><stop offset=".52" stop-color="#0a0806" stop-opacity="0"/><stop offset="1" stop-color="#0a0806" stop-opacity=".93"/></linearGradient>
 <radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
 <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a220c"/><stop offset=".35" stop-color="#1a1009"/><stop offset="1" stop-color="#0a0705"/></linearGradient>
 <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a18"/><stop offset="1" stop-color="#2a1a0a"/></linearGradient>

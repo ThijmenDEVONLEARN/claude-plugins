@@ -49,7 +49,7 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
             L.new(sep.outputs[ax], d.inputs[0])
             f = N.new("ShaderNodeMath"); f.operation = "PINGPONG"; f.inputs[1].default_value = 0.5
             L.new(d.outputs[0], f.inputs[0])
-            lt = N.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.025
+            lt = N.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.014
             L.new(f.outputs[0], lt.inputs[0])
             if acc is None:
                 acc = lt
@@ -204,23 +204,25 @@ wall((9.0, 13.2), (16, 13.2), gaps=[(3.2, 1.2, 2.1)])
 wall((14.6, 6.4), (17, 6.4))
 wall((15.2, 8.5), (15.2, 13.2))
 
-# --- area D (shots 4, 5): through an empty doorway, rooms stacked into haze
+# --- area D (shots 4, 5): through a wide empty opening, rooms stacked into haze.
+# Openings in each cross wall sit on two sight lines from the camera: tan .43 to the right
+# (ends at the figure's opening, y 30.5) and tan -.16 to the left, so the eye falls through.
 X0 = -30.0
-wall((X0 - 4, 1.2), (X0 + 4, 1.2), gaps=[(3.6, 1.4, 2.1)])
-for k, (yy, offs) in enumerate([(6.5, [1.6, 3.0]), (12.5, [3.9, -1.4]), (18.5, [5.9, 0.8]),
-                                (24.5, [8.2, -2.5]), (30.5, [10.6, 2.6])]):
-    gaps = [(o + 7.5, 1.2, 2.1) for o in offs]
-    wall((X0 - 8, yy), (X0 + 15, yy), gaps=gaps)
-for xx, y0, y1 in [(X0 - 2.6, 1.2, 5.0), (X0 + 2.8, 3.0, 6.5), (X0 + 5.5, 7.5, 12.5), (X0 - 3.4, 13.5, 18.5),
-                   (X0 + 8.0, 19.0, 24.5), (X0 + 1.2, 20.0, 23.0)]:
+CY = -0.6  # shot 4 camera y
+wall((X0 - 6, 1.2), (X0 + 9, 1.2), gaps=[(5.4, 2.0, 2.1)])
+for yy in (6.5, 12.5, 18.5, 24.5, 30.5):
+    r, l = (yy - CY) * 0.43, (yy - CY) * -0.16
+    wall((X0 - 14, yy), (X0 + 22, yy), gaps=[(14 + r - 0.6, 1.2, 2.1), (14 + l - 0.6, 1.2, 2.1)])
+for xx, y0, y1 in [(X0 - 2.6, 1.2, 5.0), (X0 + 1.9, 2.6, 6.5), (X0 + 6.5, 7.5, 12.5), (X0 - 3.6, 13.5, 18.5),
+                   (X0 + 9.6, 19.0, 24.5), (X0 + 4.4, 20.0, 24.5), (X0 - 1.2, 25.5, 30.5)]:
     wall((xx, y0), (xx, y1))
 build()
-st = h.prim("cylinder", (X0 + 0.9, 3.0, 0.003), (0.9, 0.55, 0.003), name="stain")
+st = h.prim("cylinder", (X0 + 0.5, 3.2, 0.003), (0.8, 0.5, 0.003), name="stain")
 h.assign(st, STAIN)
 room.append(st)
 
 # entity: tall thin capsule figure, long arms, no face. Stands in the far opening (y 30.5).
-ex, ey = X0 + 7.5 + 10.6 + 0.6, 30.9
+ex, ey = X0 + (30.5 - CY) * 0.43 + 0.05, 30.7
 ent = []
 ent.append(h.prim("cylinder", (ex, ey, 1.05), (0.07, 0.07, 1.05), name="legs"))
 ent.append(h.prim("sphere", (ex, ey, 2.0), (0.13, 0.09, 0.55), name="torso"))
@@ -231,9 +233,6 @@ for sx in (-1, 1):
 for o in ent:
     h.assign(o, ENT)
     o.hide_render = not ENTITY
-if ENTITY:
-    for o in room:
-        o.is_holdout = True
 
 w = bpy.data.worlds.new("w")
 S.world = w
@@ -246,8 +245,8 @@ CAMS = {
     "s1": ((0.0, 0.0, 1.55), (1.05, 8.0, 1.45)),
     "s2": ((12.0, -1.0, 1.15), (12.25, 9.0, 1.55)),
     "s3": ((-0.5, 1.2, 1.55), (-0.1, 3.4, 4.6)),
-    "s4": ((X0, -0.2, 1.55), (X0, 8.0, 1.62)),
-    "s5": ((X0 - 0.2, -0.1, 1.45), (X0 + 1.6, 6.0, 0.25)),
+    "s4": ((X0, CY, 1.55), (X0, 8.0, 1.6)),
+    "s5": ((X0 - 0.3, CY + 0.3, 1.45), (X0 + 1.4, 6.0, 0.2)),
 }
 only = os.environ.get("CAMS")
 for n, (loc, tgt) in CAMS.items():
@@ -266,8 +265,8 @@ if os.environ.get("PROJ"):
         "s1": [("x", -1.4 + T / 2, 0.3, 4.6, [])],
         "s2": [("x", 10.9 + T / 2, -1.0, 10.5, [(5.0, 6.2)]), ("x", 13.1 - T / 2, -1.0, 12.0, [(3.2, 4.4)])],
         "s3": [("x", -1.4 + T / 2, 0.3, 4.6, [])],
-        "s4": [("y", 1.2 - T / 2, o - 4, o + 4, [(o - 0.4, o + 1.0)])],
-        "s5": [("y", 1.2 - T / 2, o - 4, o + 4, [(o - 0.4, o + 1.0)])],
+        "s4": [("y", 1.2 - T / 2, o - 6, o + 9, [(o - 0.6, o + 1.4)])],
+        "s5": [("y", 1.2 - T / 2, o - 6, o + 9, [(o - 0.6, o + 1.4)])],
     }
     bpy.context.view_layer.update()
     res = {}

@@ -93,10 +93,10 @@
 <g class="hg" style="transform-origin:96.3px 516.5px"><ellipse cx="96.3" cy="516.5" rx="70" ry="26" fill="url(#hl)"/><ellipse cx="219.1" cy="523.5" rx="70" ry="26" fill="url(#hl)"/></g></g></g></g>
 <!-- overlays -->
 <rect width="1600" height="900" fill="url(#mid)"/>
-<rect class="lk" x="0" y="0" width="700" height="900" fill="url(#lkg)"/>
+<rect class="lk" opacity="0" x="0" y="0" width="700" height="900" fill="url(#lkg)"/>
 <g class="gr"><rect x="-16" y="-16" width="1632" height="932" fill="url(#gp)" opacity=".05"/></g>
 <rect width="1600" height="900" fill="url(#vg)"/>
 <path d="M0 0H1600V70H0zM0 830H1600V900H0z" fill="#000" opacity=".85"/>
-<g class="tk"><text x="20" y="64" font-family="monospace" font-size="9" fill="#fff" fill-opacity=".14">BUM +3.2  EES +3.6  WIT +1.1  LZL -0.9  KYR -1.7  PAT +1.4  AUM +0.9  ZAN +2.8  TIX -1.7  FOL -3.1  NUT +4.0  GUR -3.1  MEN -4.3  BXX -4.6  FAX +0.3  CXM -0.7  BUM +3.2  EES +3.6  WIT +1.1  LZL -0.9  KYR -1.7  PAT +1.4  AUM +0.9  ZAN +2.8  TIX -1.7  FOL -3.1  NUT +4.0  GUR -3.1  MEN -4.3  BXX -4.6  FAX +0.3  CXM -0.7</text></g>
+<g class="tk"><text x="20" y="64" font-family="monospace" font-size="9" fill="#fff" fill-opacity=".14">▲ 4.3%   ▼ 3.0%   ▲ 3.6%   ▼ 4.7%   ▲ 2.8%   ▲ 3.6%   ▲ 2.5%   ▲ 1.1%   ▼ 2.4%   ▲ 1.9%   ▲ 4.3%   ▼ 2.6%   ▼ 4.2%   ▼ 0.9%   ▲ 2.1%   ▲ 1.4%   ▲ 1.6%   ▲ 0.5%   ▲ 4.2%   ▲ 1.2%   ▲ 2.4%   ▲ 4.4%  ▲ 4.3%   ▼ 3.0%   ▲ 3.6%   ▼ 4.7%   ▲ 2.8%   ▲ 3.6%   ▲ 2.5%   ▲ 1.1%   ▼ 2.4%   ▲ 1.9%   ▲ 4.3%   ▼ 2.6%   ▼ 4.2%   ▼ 0.9%   ▲ 2.1%   ▲ 1.4%   ▲ 1.6%   ▲ 0.5%   ▲ 4.2%   ▲ 1.2%   ▲ 2.4%   ▲ 4.4%</text></g>
 <g class="s0" opacity="0"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">4:00 AM</text></g></g><g class="s1" opacity="0"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">NO DAYS OFF</text></g></g><g class="s2" opacity="0"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">SLEEP IS A TAX</text></g></g><g class="s3" opacity="1"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">WHILE THEY SLEEP</text></g></g><g class="s4" opacity="0"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">TIME IS MONEY</text></g></g><g class="s5" opacity="0"><g class="Rc"><text class="cap" x="1560" y="44" text-anchor="end">RISE AND GRIND</text></g></g>
 </svg>
