@@ -50,12 +50,12 @@ def plane3(p, a, b, c, inside):
     return (p - a) @ n
 
 
-G = (0.094, 0.018, -0.100)   # gonion: hard square jaw corner, jaw ~1.25x the cheek line
-C = (0.035, -0.100, -0.146)  # chin corner
-RT = (0.074, 0.026, -0.018)  # top of ramus under the ear
+G = (0.100, 0.026, -0.078)   # gonion under the ear: jaw flares wider than the cheekbones
+C = (0.032, -0.098, -0.113)  # chin corner
+RT = (0.070, 0.032, 0.004)  # top of ramus under the ear
 
 
-TILT = math.radians(6)   # chin up
+TILT = math.radians(2)   # chin a touch up
 PIV = A(0, 0.03, -0.08)
 
 
@@ -65,51 +65,68 @@ def tilt(p):
     return np.stack([q[:, 0], q[:, 1] * c - q[:, 2] * s_, q[:, 1] * s_ + q[:, 2] * c], 1) + PIV
 
 
-def figure(p, torso=False):
-    m = tilt(p)                    # head coords (tilted); neck and body below use p
+def hair(p):
+    """Short dark hair mass with a side part (unmirrored: the part sits on the figure's left)."""
+    t = tilt(p)
+    x, y, z = t[:, 0], t[:, 1], t[:, 2]
+    hd = ell(t, A(0, 0.018, 0.035), A(0.078, 0.1, 0.092)) - 0.0045                # skull + short crop
+    hd = smin(hd, ell(t, A(-0.016, 0.0, 0.106), A(0.05, 0.062, 0.026)), 0.02)       # swept to one side
+    front = 0.066 - z                                                             # forehead line
+    side = np.maximum(-0.056 - y, 0.024 - 0.55 * np.maximum(y - 0.02, 0) - z)      # temples, back
+    hd = smax(hd, np.minimum(front, side), 0.002)                                 # square temple corner
+    hd = hd - 0.0011 * np.sin((x - 0.03) * 380 - 25 * np.maximum(z - 0.06, 0))     # combed strands, read as sheen streaks
+    return smax(hd, -cap(t, (0.03, -0.11, 0.122), (0.03, 0.07, 0.128), 0.0045), 0.002)  # side part
+
+
+def head(p):
+    m = tilt(p)
     m[:, 0] = np.abs(m[:, 0])
-    x, y, z = m[:, 0], m[:, 1], m[:, 2]
-    # skull: narrow, flat-topped; face mass and muzzle
-    d = ell(m, A(0, 0.014, 0.036), A(0.074, 0.097, 0.09))
-    d = smax(d, z - 0.118, 0.025)
-    d = smin(d, ell(m, A(0, -0.036, -0.008), A(0.068, 0.062, 0.074)), 0.02)
-    d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
-    # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, ell(m, A(0, -0.026, 0.027), A(0.068, 0.087, 0.019)), 0.012)  # brow arc
-    d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
-    d = smax(d, -ell(m, A(0.07, -0.046, -0.052), A(0.01, 0.022, 0.014)), 0.012)
-    # jaw: a convex block of planes, square gonial angle, flat chin front
+    z = m[:, 2]
+    # round skull, face mass, muzzle
+    d = ell(m, A(0, 0.018, 0.035), A(0.078, 0.1, 0.092))
+    d = smin(d, ell(m, A(0, -0.03, -0.02), A(0.082, 0.064, 0.07)), 0.02)
+    d = smin(d, ell(m, A(0, -0.068, -0.05), A(0.038, 0.04, 0.03)), 0.012)
+    # curved brow ridge over each eye, high cheekbones, small hollow under them
+    for a, b in (((0.004, -0.099, 0.02), (0.028, -0.101, 0.025)), ((0.028, -0.101, 0.025), (0.056, -0.08, 0.017))):
+        d = smin(d, cap(m, a, b, 0.0115), 0.012)
+    d = smin(d, ell(m, A(0.066, -0.048, -0.006), A(0.02, 0.032, 0.013)), 0.012)
+    d = smax(d, -ell(m, A(0.079, -0.042, -0.04), A(0.01, 0.02, 0.012)), 0.01)
+    # jaw: a convex block of planes, wide square gonial angle, short square chin
     jaw = np.maximum.reduce([
         plane3(m, G, C, RT, (0, -0.03, -0.06)),
-        plane3(m, G, C, (0, -0.104, -0.15), (0, -0.03, -0.05)),
-        plane3(m, C, (0, -0.108, -0.148), (0, -0.108, -0.09), (0, -0.03, -0.08)),
+        plane3(m, G, C, (0, -0.102, -0.117), (0, -0.03, -0.05)),
+        plane3(m, C, (0, -0.106, -0.115), (0, -0.106, -0.07), (0, -0.03, -0.08)),
         (m - A(*G)) @ A(0, 0.97, -0.24),
-        z + 0.02])
-    d = smin(d, jaw - 0.003, 0.03)
-    d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
+        z + 0.0])
+    d = smin(d, jaw - 0.003, 0.035)
+    d = smax(d, -ell(m, A(0, -0.109, -0.1), A(0.0035, 0.008, 0.011)), 0.003)       # cleft
     # deep-set eyes: socket, ball, upper lid
-    d = smax(d, -ell(m, A(0.032, -0.094, 0.001), A(0.019, 0.022, 0.0105)), 0.004)
-    d = np.minimum(d, ell(m, A(0.032, -0.074, 0.003), A(0.0125, 0.0125, 0.0125)))
-    d = smin(d, ell(m, A(0.032, -0.085, 0.009), A(0.015, 0.006, 0.004)), 0.002)
-    # short straight nose with a flat underside
-    nose = cap(m, (0, -0.104, 0.006), (0, -0.127, -0.031), 0.0085)
-    nose = smin(nose, ell(m, A(0, -0.112, -0.04), A(0.018, 0.012, 0.009)), 0.006)
-    nose = np.maximum(nose, -(z + 0.043))
+    d = smax(d, -ell(m, A(0.031, -0.094, 0.0), A(0.019, 0.022, 0.011)), 0.004)
+    d = np.minimum(d, ell(m, A(0.031, -0.074, 0.002), A(0.0125, 0.0125, 0.0125)))
+    d = smin(d, ell(m, A(0.031, -0.085, 0.008), A(0.015, 0.006, 0.004)), 0.002)
+    # straight nose: bridge, tip, flat underside
+    nose = cap(m, (0, -0.103, 0.006), (0, -0.128, -0.025), 0.0085)
+    nose = smin(nose, ell(m, A(0, -0.114, -0.031), A(0.017, 0.012, 0.008)), 0.006)
+    nose = np.maximum(nose, -(z + 0.037))
     d = smin(d, nose, 0.005)
-    # firm mouth: thin lips and a cut mouth line
-    d = smin(d, ell(m, A(0, -0.104, -0.061), A(0.022, 0.011, 0.007)), 0.004)
-    d = smin(d, ell(m, A(0, -0.103, -0.0735), A(0.02, 0.011, 0.007)), 0.004)
-    d = smax(d, -ell(m, A(0, -0.112, -0.0675), A(0.025, 0.014, 0.0013)), 0.001)
+    # lips and a cut mouth line
+    d = smin(d, ell(m, A(0, -0.104, -0.047), A(0.022, 0.011, 0.0065)), 0.004)
+    d = smin(d, ell(m, A(0, -0.103, -0.058), A(0.02, 0.011, 0.0065)), 0.004)
+    d = smax(d, -ell(m, A(0, -0.112, -0.0525), A(0.025, 0.014, 0.0012)), 0.001)
     # ears with a hollow
-    ear = ell(m, A(0.08, 0.042, -0.01), A(0.011, 0.016, 0.03))
-    ear = smax(ear, -ell(m, A(0.09, 0.04, -0.014), A(0.005, 0.009, 0.016)), 0.004)
-    d = smin(d, ear, 0.004)
+    ear = ell(m, A(0.084, 0.045, -0.012), A(0.011, 0.016, 0.028))
+    ear = smax(ear, -ell(m, A(0.094, 0.043, -0.015), A(0.005, 0.009, 0.015)), 0.004)
+    return smin(d, ear, 0.004)
+
+
+def figure(p, torso=False):
+    d = np.minimum(head(p), hair(p))
     # thick neck (a touch narrower than the jaw so the gonial angle stays separate)
     m = p.copy()
     m[:, 0] = np.abs(p[:, 0])
     x, y, z = m[:, 0], m[:, 1], m[:, 2]
     neck = smax(ell(m * A(1, 1, 0), A(0, 0.02, 0), A(0.072, 0.062, 1)), z + 0.03, 0.03)
-    neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.02, -0.04, -0.19), 0.015), 0.012)  # sternomastoid
+    neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.018, -0.03, -0.2), 0.015), 0.02)  # sternomastoid
     d = smin(d, neck, 0.008)
     # traps like a roof, delts, arms broken off like an antique torso
     body = cap(m, (0.0, 0.05, -0.15), (0.19, 0.035, -0.25), 0.035)
@@ -200,28 +217,30 @@ bm.from_mesh(me)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 for _ in range(2):
     bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-# buzz cut: skull above a hairline with a sharp square corner at the temple; stands 2 mm proud
-def hairy(co):
-    _, yy, zz = tilt(np.array([[co.x, co.y, co.z]], np.float32))[0]
-    hl = 0.086 if yy < -0.062 else (0.036 if yy < 0.03 else 0.036 - (yy - 0.03) * 0.95)
-    return zz > hl and zz > -0.05 and abs(co.x) < 0.085
+# material per vertex: hair where the hair mass is the outer surface, stubble on the jaw band
 bm.verts.ensure_lookup_table()
-bm.normal_update()
-hv = {v.index for v in bm.verts if hairy(v.co)}
-for v in bm.verts:
-    if v.index in hv:
-        v.co += v.normal * 0.002
+VC = np.array([v.co[:] for v in bm.verts], np.float32)
+hd, fd = hair(VC), head(VC)
+tz = tilt(VC)
+on_hair = hd <= fd + 0.0005
+stub = (~on_hair & (np.abs(fd) < 0.003) & (tz[:, 2] < -0.08) & (tz[:, 2] > -0.125)
+        & (np.abs(tz[:, 0]) > 0.026) & (tz[:, 1] < 0.04))
 bm.to_mesh(me)
 bm.free()
 ob = bpy.data.objects.new("chad", me)
 bpy.context.scene.collection.objects.link(ob)
 stone = h.mat("stone", (0.62, 0.6, 0.57) if torso else (0.5, 0.49, 0.47), rough=0.42, spec=0.55)
-hair = h.mat("crop", (0.12, 0.116, 0.11), rough=0.55, spec=0.35)
-me.materials.append(stone)
-me.materials.append(hair)
+hairm = h.mat("crop", (0.02, 0.02, 0.019), rough=0.5, spec=0.4)
+stubm = h.mat("stubble", (0.26, 0.255, 0.25), rough=0.7, spec=0.3)
+for mt in (stone, hairm, stubm):
+    me.materials.append(mt)
 for f in me.polygons:
     f.use_smooth = True
-    f.material_index = 1 if (not torso and sum(v in hv for v in f.vertices) >= 3) else 0
+    vs = list(f.vertices)
+    if not torso and on_hair[vs].sum() >= 3:
+        f.material_index = 1
+    elif not torso and stub[vs].sum() >= 3:
+        f.material_index = 2
 
 rot = {"q": -35, "p": -90, "t": -28}[VIEW]
 ob.matrix_world = Matrix.Rotation(math.radians(rot), 4, "Z")
@@ -248,17 +267,17 @@ if VIEW == "p":
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((0.1, 1.0, -0.75), 3.0, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    k = h.light("SPOT", (-1.4, -1.7, 2.5), (0, 0, -0.02), 900, size=0.03, name="key")
+    k = h.light("SPOT", (-1.9, -1.3, 2.3), (0, 0, -0.02), 900, size=0.03, name="key")
     k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
-    sun((0.8, -1.0, -0.1), 0.45, "fill")       # keeps the shadow side one tone above black
+    sun((0.8, -1.0, -0.1), 0.2, "fill")       # keeps the shadow side one tone above black
 if torso:
     sun((-1.2, -0.8, 0.9), 3.6, "tkey")
     h.camera((0, -3, -0.46), (0, 0, -0.46), name="t", ortho=0.75)
     RES = (600, 800)
 elif VIEW == "p":
-    h.camera((0.0, -3, -0.045), (0.0, 0, -0.045), name="p", ortho=0.43)
+    h.camera((0.0, -3, -0.025), (0.0, 0, -0.025), name="p", ortho=0.39)
     RES = (560, 720)
 else:
-    h.camera((0.0, -3, -0.1), (0.0, 0, -0.1), name="q", ortho=0.5)
+    h.camera((0.0, -3, -0.09), (0.0, 0, -0.09), name="q", ortho=0.5)
     RES = (600, 760)

@@ -26,7 +26,7 @@ def sprig(x0, y0, x1, y1, bend, n=9):
         out.append(f'<use href="#lf" transform="translate({x:.0f} {y:.0f}) rotate({a:.0f}) scale({s:.2f})"/>')
     return "".join(out)
 
-LAUREL = sprig(368, 98, 205, 32, 18) + sprig(362, 112, 250, 66, 10, 7)
+LAUREL = sprig(402, 150, 192, 92, 12, 11)  # a band along the hairline, from behind the ear to the brow
 
 P = lambda s: f"{s / 36 * 100:.1f}%"  # seconds -> keyframe percent of the 36 s loop
 
