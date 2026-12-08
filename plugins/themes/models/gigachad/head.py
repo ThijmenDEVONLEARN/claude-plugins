@@ -65,7 +65,7 @@ def figure(p, torso=False):
     d = smin(d, ell(m, A(0, -0.036, -0.008), A(0.068, 0.062, 0.074)), 0.02)
     d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
     # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, ell(m, A(0, -0.028, 0.025), A(0.066, 0.075, 0.015)), 0.016)  # brow arc
+    d = smin(d, ell(m, A(0, -0.026, 0.026), A(0.066, 0.081, 0.017)), 0.016)  # brow arc
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
     d = smax(d, -ell(m, A(0.066, -0.056, -0.045), A(0.014, 0.026, 0.018)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
@@ -78,11 +78,11 @@ def figure(p, torso=False):
     d = smin(d, jaw - 0.003, 0.022)
     d = smax(d, -ell(m, A(0, -0.111, -0.13), A(0.0035, 0.008, 0.012)), 0.003)       # cleft
     # deep-set eyes: socket, ball, upper lid
-    d = smax(d, -ell(m, A(0.032, -0.095, 0.004), A(0.019, 0.022, 0.0105)), 0.004)
+    d = smax(d, -ell(m, A(0.032, -0.094, 0.001), A(0.019, 0.022, 0.0105)), 0.004)
     d = np.minimum(d, ell(m, A(0.032, -0.074, 0.003), A(0.0125, 0.0125, 0.0125)))
     d = smin(d, ell(m, A(0.032, -0.085, 0.009), A(0.015, 0.006, 0.004)), 0.002)
     # short straight nose with a flat underside
-    nose = cap(m, (0, -0.101, 0.012), (0, -0.126, -0.036), 0.0085)
+    nose = cap(m, (0, -0.103, 0.01), (0, -0.124, -0.034), 0.0085)
     nose = smin(nose, ell(m, A(0, -0.112, -0.04), A(0.018, 0.012, 0.009)), 0.006)
     nose = np.maximum(nose, -(z + 0.047))
     d = smin(d, nose, 0.005)
@@ -231,7 +231,7 @@ def sun(direction, strength, name, angle=1.5):
 
 # classic B&W hard key from the upper side in front of the face; jaw edge and cheekbone catch it
 if VIEW == "p":
-    sun((-1.0, 0.2, 0.75), 3.4, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
+    sun((-1.0, 0.2, 0.75), 2.6, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:

@@ -226,7 +226,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <path d="M150 0h180l260 900H-160z" fill="url(#spot)"/>
 <g class="flex"><g transform="translate(40 40)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
 <g class="haze" opacity=".35"><ellipse cx="260" cy="580" rx="420" ry="120" fill="url(#puff)"/><ellipse cx="430" cy="400" rx="300" ry="90" fill="url(#puff)"/></g>
-<rect y="610" width="1600" height="210" fill="url(#fog)"/><rect y="815" width="1600" height="85" fill="#050404"/>
+<rect y="590" width="1600" height="160" fill="url(#fog)"/><rect y="748" width="1600" height="152" fill="#050404"/>
 </g></g>
 <!-- scene 5: lineup in silhouette against the cyc -->
 <g class="s5" opacity="0"><g class="c5">

@@ -46,7 +46,7 @@ def T(x, y, s, size=13, anchor="start", cls="lb", extra=""):
 
 
 # ---------- scene 1: profile + gonial angle ----------
-PX, PY = 1130, 120
+PX, PY = 1120, 70
 me, go, ear = L("profile", "menton", PX, PY), L("profile", "gonionR" if LMS["profile"]["gonionR"][0] > LMS["profile"]["gonionL"][0] else "gonionL", PX, PY), L("profile", "ear", PX, PY)
 go = (go[0], go[1])
 ramus_top = (go[0] + (ear[0] - go[0]) * 1.1, go[1] + (ear[1] - go[1]) * 1.1)
@@ -55,7 +55,7 @@ a2 = math.degrees(math.atan2(ramus_top[1] - go[1], ramus_top[0] - go[0]))
 r = 34
 arc = (f"M{go[0] + r * math.cos(math.radians(a1)):.1f} {go[1] + r * math.sin(math.radians(a1)):.1f}"
        f"A{r} {r} 0 0 1 {go[0] + r * math.cos(math.radians(a2)):.1f} {go[1] + r * math.sin(math.radians(a2)):.1f}")
-s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="cam" style="transform-origin:{go[0]}px {go[1]}px;animation-name:p1">
+s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="R"><g class="cam" style="transform-origin:{go[0]}px {go[1]}px;animation-name:p1">
 <g mask="url(#fb)"><use href="#profile" x="{PX}" y="{PY}"/></g>
 <g fill="none" stroke="{G}" stroke-width="1.6"><path class="dr" pathLength="1" d="{P(me, go, ramus_top)}"/>
 <path class="lb" d="{arc}" style="animation-delay:calc(var(--d) + .6s)"/></g>
@@ -63,10 +63,10 @@ s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="cam" style="transform-or
 <path d="M{go[0] + 40} {go[1] + 6}l60 60h130" fill="none" stroke="{G}" stroke-opacity=".5" class="lb"/>
 {T(go[0] + 104, go[1] + 60, "GONIAL ANGLE 118&#176;", 13)}
 {T(go[0] + 104, go[1] + 80, "RAMUS / MANDIBLE", 10, extra='opacity=".6"')}
-</g></g>'''
+</g></g></g>'''
 
 # ---------- scene 2: front scan ----------
-FX, FY = 1150, 118
+FX, FY = 1180, 70
 lm = LMS["front"]
 dots = []
 names = list(lm)
@@ -89,42 +89,42 @@ mesh = [("eyeR_out", "eyeR_in", "nasion", "eyeL_in", "eyeL_out"), ("zygR", "eyeR
         ("eyeR_in", "nose_tip", "eyeL_in"), ("zygR", "stomion", "zygL"), ("hairline", "eyeR_out"), ("hairline", "eyeL_out")]
 mesh_d = "".join(P(*[F(k) for k in m]) for m in mesh)
 cx = F("nasion")[0]
-s2 = f'''<g id="s2" class="sc" opacity="0" style="--d:-30s"><g class="cam" style="animation-name:p2">
+s2 = f'''<g id="s2" class="sc" opacity="0" style="--d:-30s"><g class="R"><g class="cam" style="animation-name:p2">
 <g fill="none" stroke="{G}" stroke-opacity=".14" stroke-dasharray="2 9"><circle cx="{cx}" cy="330" r="200"/><circle cx="{cx}" cy="330" r="290"/></g>
 <g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g>
 <path class="ms" d="{mesh_d}" fill="none" stroke="#a9c4e6" stroke-opacity=".45" stroke-width=".8"/>
 <g class="dt" fill="#a9c4e6">{dot_svg}</g>
 <g class="sb"><rect x="{FX - 60}" y="40" width="390" height="70" fill="url(#scan)"/><path d="M{FX - 60} 110h390" stroke="#cfe0f5" stroke-width="1.2"/></g>
 {T(FX + 300, 150, "FACE SCAN", 12, "end")}{T(FX + 300, 170, str(len(dots)) + " PTS", 10, "end", extra='opacity=".6"')}
-</g></g>'''
+</g></g></g>'''
 
-# ---------- scene 3: eye macro / canthal tilt ----------
-S = 2.6
-eR, eL = (F("eyeR_out"), F("eyeR_in")), (F("eyeL_in"), F("eyeL_out"))
-emx = (F("eyeR_out")[0] + F("eyeL_out")[0]) / 2 - FX
-emy = (F("eyeR_out")[1] + F("eyeL_out")[1]) / 2 - FY
-ox, oy = round(300 - emx * S, 1), round(330 - emy * S, 1)
-E3 = lambda k: L("front", k, ox, oy, S)
+# ---------- scene 3: eye macro / canthal tilt (own close render, left third) ----------
+S = 1.25
+ox = round(60 - (LMS["eyes"]["eyeR_out"][0] * SZ["eyes"][0] - BB["eyes"][0]) * S, 1)
+oy = 150
+E3 = lambda k: L("eyes", k, ox, oy, S)
 
 
-def ext(a, b, k=0.7, ki=0.1):
+def ext(a, b, k=0.8, ki=0.15):
     return ((round(a[0] - (b[0] - a[0]) * ki, 1), round(a[1] - (b[1] - a[1]) * ki, 1)),
             (round(b[0] + (b[0] - a[0]) * k, 1), round(b[1] + (b[1] - a[1]) * k, 1)))
 
 
 lr, ll = ext(E3("eyeR_in"), E3("eyeR_out")), ext(E3("eyeL_in"), E3("eyeL_out"))
-irisR = ((E3("eyeR_in")[0] + E3("eyeR_out")[0]) / 2, (E3("eyeR_in")[1] + E3("eyeR_out")[1]) / 2 + 2)
-irisL = ((E3("eyeL_in")[0] + E3("eyeL_out")[0]) / 2, (E3("eyeL_in")[1] + E3("eyeL_out")[1]) / 2 + 2)
-hz = E3("eyeR_out")[1]
-s3 = f'''<g id="s3" class="sc sw" opacity="0" style="--d:-24s" clip-path="url(#w3)"><g class="cam" style="animation-name:p3">
-<g mask="url(#fadeR)"><g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#front"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#front"/></g></g>
-<g transform="translate({ox} {oy}) scale({S})"><use href="#front"/></g></g>
-<g class="gl"><circle cx="{irisR[0]:.1f}" cy="{irisR[1]:.1f}" r="34" fill="url(#iris)"/><circle cx="{irisL[0]:.1f}" cy="{irisL[1]:.1f}" r="34" fill="url(#iris)"/></g>
-<path d="M{lr[0][0] - 60} {hz}H{ll[1][0] + 60}" stroke="{G}" stroke-opacity=".35" stroke-dasharray="4 6"/>
-<g stroke="#c0473a" stroke-width="2" fill="none"><path class="dr" pathLength="1" d="{P(*lr)}"/><path class="dr" pathLength="1" d="{P(*ll)}"/></g>
+mpt = lambda a, b: ((E3(a)[0] + E3(b)[0]) / 2, (E3(a)[1] + E3(b)[1]) / 2 + 1)
+irisR, irisL = mpt("eyeR_in", "eyeR_out"), mpt("eyeL_in", "eyeL_out")
+hz = E3("eyeR_in")[1]
+cnr = "".join(f'<circle cx="{x}" cy="{y}" r="3.2"/>' for x, y in (E3("eyeR_in"), E3("eyeR_out"), E3("eyeL_in"), E3("eyeL_out")))
+s3 = f'''<g id="s3" class="sc sw" opacity="0" style="--d:-24s" clip-path="url(#w3)"><g class="L3"><g class="cam" style="animation-name:p3">
+<g mask="url(#fadeR)"><g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#eyes"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#eyes"/></g></g>
+<g transform="translate({ox} {oy}) scale({S})"><use href="#eyes"/></g></g>
+<g class="gl"><circle cx="{irisR[0]:.1f}" cy="{irisR[1]:.1f}" r="30" fill="url(#iris)"/><circle cx="{irisL[0]:.1f}" cy="{irisL[1]:.1f}" r="30" fill="url(#iris)"/></g>
+<path d="M{lr[1][0] - 40} {hz}H{ll[1][0] + 40}" stroke="{G}" stroke-opacity=".4" stroke-dasharray="4 6"/>
+<g stroke="#d0503f" stroke-width="2.2" fill="none"><path class="dr" pathLength="1" d="{P(*lr)}"/><path class="dr" pathLength="1" d="{P(*ll)}"/></g>
+<g fill="#f0e6c8">{cnr}</g>
 </g>
-<path d="M44 118h262v90H44z" fill="#0a0a0b" fill-opacity=".72" stroke="{G}" stroke-opacity=".35"/>{T(60, 150, "+6&#176; CANTHAL TILT", 15)}{T(60, 174, "HUNTER EYES", 11, extra='opacity=".7"')}{T(60, 194, "IPD 63 MM / ESR .46", 10, extra='opacity=".5"')}
-</g>'''
+<path d="M44 108h262v90H44z" fill="#0a0a0b" fill-opacity=".72" stroke="{G}" stroke-opacity=".35"/>{T(60, 140, "+9&#176; CANTHAL TILT", 15)}{T(60, 164, "HUNTER EYES", 11, extra='opacity=".7"')}{T(60, 184, "IPD 63 MM / ESR .46", 10, extra='opacity=".5"')}
+</g></g>'''
 
 # ---------- scene 4: ratios ----------
 R = lambda k: F(k)
@@ -136,7 +136,7 @@ sp_s = 0.26  # golden spiral from the old sketch, scaled over cheek->jaw
 sp = ("M0 556.2A556.2 556.2 0 0 1 556.2 0A343.8 343.8 0 0 1 900 343.8A212.5 212.5 0 0 1 687.5 556.2"
       "A131.3 131.3 0 0 1 556.2 425A81.2 81.2 0 0 1 637.5 343.8A50.1 50.1 0 0 1 687.5 393.8A31.1 31.1 0 0 1 656.4 425")
 ticks = "".join(f"M{1600 - (14 if i % 5 == 0 else 7)} {60 + i * 12}h{14 if i % 5 == 0 else 7}" for i in range(48))
-s4 = f'''<g id="s4" class="sc" opacity="0" style="--d:-18s"><g class="cam" style="transform-origin:{cx}px 330px;animation-name:p4">
+s4 = f'''<g id="s4" class="sc" opacity="0" style="--d:-18s"><g class="R"><g class="cam" style="transform-origin:{cx}px 330px;animation-name:p4">
 <g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g>
 <g fill="none" stroke="{G}" stroke-width="1"><path d="{thirds}" stroke-opacity=".75" stroke-dasharray="6 5"/>
 <rect class="lb" x="{fw[0]}" y="{fw[1]}" width="{fw[2]:.1f}" height="{fw[3]:.1f}" stroke-opacity=".8"/>
@@ -146,10 +146,10 @@ s4 = f'''<g id="s4" class="sc" opacity="0" style="--d:-18s"><g class="cam" style
 </g>
 <path d="{ticks}" stroke="{G}" stroke-opacity=".5"/>
 {T(1540, 150, "FWHR 2.0", 13, "end")}{T(1540, 170, "MIDFACE 1.0", 10, "end", extra='opacity=".7"')}{T(1540, 188, "THIRDS 1:1:1", 10, "end", extra='opacity=".7"')}
-</g>'''
+</g></g>'''
 
 # ---------- scene 5: rating card ----------
-QX, QY = 1150, 118
+QX, QY = 1160, 70
 bars = [("JAWLINE", .86), ("EYES", .78), ("SYMMETRY", .82), ("MIDFACE", .71), ("HARMONY", .8)]
 rows = "".join(
     f'{T(92, 168 + i * 34, n, 10, extra='opacity=".75"')}<path d="M92 {176 + i * 34}h240" stroke="{G}" stroke-opacity=".2" stroke-width="3"/>'
@@ -158,9 +158,9 @@ rows = "".join(
     for i, (n, v) in enumerate(bars))
 psl = "".join(f'<text class="ps{i}" x="230" y="112" font-size="40" text-anchor="end" letter-spacing="1"{" opacity=\"0\"" if i < 2 else ""}>{v}</text>'
               for i, v in enumerate(("5.5", "6.5", "7.5")))
-s5 = f'''<g id="s5" class="sc" opacity="0" style="--d:-12s"><g class="cam" style="transform-origin:1290px 330px;animation-name:p2">
-<g mask="url(#fb)"><use href="#tq" x="{QX}" y="{QY}"/></g></g>
-<g fill="{G}" {mono}><path d="M70 60h290v290H70z" fill="#0a0a0b" fill-opacity=".55" stroke="{G}" stroke-opacity=".5"/>
+s5 = f'''<g id="s5" class="sc" opacity="0" style="--d:-12s"><g class="R"><g class="cam" style="transform-origin:1290px 330px;animation-name:p2">
+<g mask="url(#fb)"><use href="#tq" x="{QX}" y="{QY}"/></g></g></g>
+<g class="Lc" fill="{G}" {mono}><path d="M70 60h290v290H70z" fill="#0a0a0b" fill-opacity=".55" stroke="{G}" stroke-opacity=".5"/>
 <path d="M70 72V60h12M348 60h12v12M360 338v12h-12M82 350H70v-12" stroke="{G}" fill="none" stroke-width="2"/>
 {T(92, 88, "RATING", 10, extra='opacity=".6"')}{T(92, 112, "PSL", 14)}{psl}{T(338, 112, "/8", 12, "end", extra='opacity=".5"')}
 {T(338, 88, "TOP 4%", 10, "end", extra='opacity=".6"')}{rows}</g>
@@ -168,11 +168,10 @@ s5 = f'''<g id="s5" class="sc" opacity="0" style="--d:-12s"><g class="cam" style
 
 # ---------- scene 6: before / after ----------
 s6 = f'''<g id="s6" class="sc sw" opacity="0" style="--d:-6s" clip-path="url(#w6)">
-<g opacity=".6"><g mask="url(#fb)"><use href="#before" x="150" y="{FY + 20}"/></g></g>
-<g class="cam" style="transform-origin:{cx}px 300px;animation-name:p1"><g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g></g>
-<path d="M800 70v50" stroke="{G}" stroke-opacity=".5"/>
-{T(282, 84, "BEFORE", 13, "middle", extra='opacity=".6"')}{T(cx, 84, "AFTER", 13, "middle")}
-{T(cx, 640, "ASCENDED", 18, "middle", "lb", 'letter-spacing="6"')}
+<g class="B6"><g opacity=".65"><g mask="url(#fb)"><use href="#before" x="150" y="{FY}"/></g></g>{T(279, 60, "BEFORE", 13, "middle", extra='opacity=".6"')}</g>
+<g class="A6"><g class="cam" style="transform-origin:{cx}px 300px;animation-name:p1"><g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g></g>
+{T(cx, 60, "AFTER", 13, "middle")}{T(cx, 640, "ASCENDED", 18, "middle", "lb", 'letter-spacing="6"')}</g>
+<path class="dv" d="M800 70v50" stroke="{G}" stroke-opacity=".5"/>
 </g>'''
 
 wipe = lambda i: f'<clipPath id="w{i}"><rect class="wr" style="--d:{-36 + 6 * (i - 1)}s" width="1600" height="900"/></clipPath>'
@@ -199,7 +198,8 @@ css = f'''text{{font-family:monospace;fill:{G}}}
 @keyframes q0{{0%,5.5%{{opacity:1}}5.6%,100%{{opacity:0}}}}
 @keyframes q1{{0%,5.5%{{opacity:0}}5.6%,11%{{opacity:1}}11.1%,100%{{opacity:0}}}}
 @keyframes q2{{0%,11%{{opacity:0}}11.1%,100%{{opacity:1}}}}
-#profile-3,#front-3,#tq-3{{animation:rim 6s ease-in-out infinite}}@keyframes rim{{0%,100%{{opacity:.85}}50%{{opacity:1}}}}
+#profile-4,#front-4,#tq-4{{animation:rim 6s ease-in-out infinite}}@keyframes rim{{0%,100%{{opacity:.85}}50%{{opacity:1}}}}
+@media (max-aspect-ratio:3/4){{.R{{transform:translateX(-430px)}}.L3{{transform:translateX(560px)}}.Lc{{transform:translate(560px,10px) scale(.8)}}.B6{{transform:translate(481px,68px) scale(.75)}}.A6{{transform:translate(-72px,68px) scale(.75)}}.dv{{display:none}}}}
 #sw{{animation:sw 6s ease-in-out infinite}}@keyframes sw{{0%{{transform:translateX(1300px)}}70%,100%{{transform:translateX(2200px)}}}}'''
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <style>{css}</style>
@@ -210,14 +210,14 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c4e6" stop-opacity="0"/><stop offset="1" stop-color="#a9c4e6" stop-opacity=".28"/></linearGradient>
 <linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#dfe8ff" stop-opacity="0"/><stop offset=".5" stop-color="#dfe8ff" stop-opacity=".07"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></linearGradient>
 <linearGradient id="fr" x1="0" x2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="fbg" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset=".46" stop-color="#fff"/><stop offset=".66" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fbg" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="fb" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#fbg)"/></mask>
 <mask id="fadeR" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#fr)"/></mask>
 <filter id="red"><feFlood flood-color="#c0473a"/><feComposite in2="SourceAlpha" operator="in"/></filter>
 <filter id="cyn"><feFlood flood-color="#4fa3b8"/><feComposite in2="SourceAlpha" operator="in"/></filter>
 <filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0"/></filter>
 {wipe(3)}{wipe(6)}
-{part("profile")}{part("front")}{part("tq")}{part("before")}
+{part("profile")}{part("front")}{part("tq")}{part("before")}{part("eyes")}
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 {s1}{s2}{s3}{s4}{s5}{s6}

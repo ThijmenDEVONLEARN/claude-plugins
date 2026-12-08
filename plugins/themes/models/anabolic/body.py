@@ -1,7 +1,12 @@
 # anabolic: a posable bodybuilder from metaball muscles (improves tools/examples/bodybuilder.py).
 # Run: POSE=crab $PY tools/render.py models/anabolic/body.py --out r   (h, bpy preloaded)
-# POSE: latspread (golden era), dbl (front double biceps, also the arm close-up camera),
+# POSE: latspread (golden era), dbl (front double biceps, plus camera "up" for scene 2),
 #       crab (most muscular, mass monster), sidechest, rearlat, backdbl.
+# Trace notes: render each pose twice, LIGHT=key and LIGHT=rim (VEINS=file.json with POSE=dbl
+# writes the scene-2 vein paths in render pixels). Stack the key pass as grey 0/90/150 (cuts at
+# the 60% / 90% luminance quantiles inside the silhouette) and trace it with trace.py --layers 3
+# --thresholds 45,120; trace the rim pass (luminance >= 140) on its own as a 2-layer trace and
+# keep only its top path as ID-3, so the long thin rim outline is paid for once.
 # Each muscle is its own metaball object so neighbours meet in a crease (= definition).
 # Muscles hang on bones (shoulder->elbow->wrist, hip->knee->ankle), so a pose is just
 # joint positions. Units ~ metres, feet at z=0, figure faces -Y, +X = figure's left.
@@ -15,7 +20,7 @@ GOLDEN = POSE == "latspread"
 WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
 TRAP = 1.4 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
 LAT = 1.7 if POSE in ("latspread", "rearlat") else (1.5 if POSE == "backdbl" else 1.25)
-HZ = 0.0 if POSE == "crab" else -0.03  # head sunk between the traps
+HZ = 0.0 if POSE in ("crab", "backdbl") else -0.03  # head sunk between the traps
 DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
@@ -209,7 +214,7 @@ if POSE == "dbl" and os.environ.get("VEINS"):
     out = []
     for s in (1, -1):
         S, El, W, n = arm_joints(s)
-        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.98, 0.1, 0.01), (El, W, 0.0, 0.9, 0.08, 0.012)):
+        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.98, 0.1, 0.02), (El, W, 0.0, 0.9, 0.08, 0.022)):
             a, b = V(a), V(b)
             pts = []
             for k in range(5):

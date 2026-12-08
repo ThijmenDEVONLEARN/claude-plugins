@@ -73,8 +73,8 @@ def head(p):
     neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
     d = smin(d, neck, 0.025)
     if not SOFT:
-        d = smin(d, ell(m, A(0.06, -0.045, -0.01), A(0.016, 0.034, 0.011)), 0.012)   # high cheekbone
-        d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
+        d = smin(d, ell(m, A(0.06, -0.05, -0.008), A(0.016, 0.022, 0.011)), 0.012)   # high cheekbone
+        d = smax(d, -ell(m, A(0.064, -0.05, -0.05), A(0.016, 0.026, 0.018)), 0.012)  # hollow below
         jaw = np.maximum.reduce([
             plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
             plane3(m, G, C, (0, -0.086, -0.11), (0, -0.03, -0.05)),  # lower border
