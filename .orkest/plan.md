@@ -6,9 +6,9 @@ Elk van de 17 desktop-app-thema's (16 schetsen + dexamphetamine) wordt een prach
 ## Taken
 | id | titel | golf | status | bestanden |
 |---|---|---|---|---|
-| T0 | Blender→SVG-pipeline + proef (bodybuilder) | 1 | bezig | plugins/themes/tools/** |
-| T1-T17 | Onderzoek + storyboard per thema (Opus) | 1 | bezig | plugins/themes/briefs/<naam>.md |
-| B1-B17 | Bouw edit per thema met pipeline + brief | 2 | open | plugins/themes/sketches/<naam>.svg, plugins/themes/models/<naam>/** |
+| T0 | Blender→SVG-pipeline + proef (bodybuilder) | 1 | klaar | plugins/themes/tools/** |
+| T1-T17 | Onderzoek + storyboard per thema (Opus) | 1 | klaar | plugins/themes/briefs/<naam>.md |
+| B1-B17 | Bouw edit per thema met pipeline + brief | 2 | bezig | plugins/themes/sketches/<naam>.svg, plugins/themes/models/<naam>/** |
 | R1-R17 | Review per thema (screenshots, lijkt het op het thema, limieten) | 3 | open | — |
 
 ## Beslissingen
