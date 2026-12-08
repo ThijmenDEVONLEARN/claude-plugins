@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<style>
+.ring{fill:none;stroke:#6fd0ff;stroke-width:2;opacity:.5;transform-box:fill-box;transform-origin:center;animation:in 16s cubic-bezier(.15,.55,.25,1) infinite}
+.d1{animation-delay:-2s}.d2{animation-delay:-4s}.d3{animation-delay:-6s}.d4{animation-delay:-8s}.d5{animation-delay:-10s}.d6{animation-delay:-12s}.d7{animation-delay:-14s}
+@keyframes in{0%{transform:scale(2.6);opacity:0}15%{opacity:.55}100%{transform:scale(.04);opacity:0}}
+.core{transform-box:fill-box;transform-origin:center;animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+.dot{fill:#bfe9ff;animation:tw 7s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.7}}
+</style>
+<defs>
+<radialGradient id="bg" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#0b2a55"/><stop offset=".6" stop-color="#050f26"/><stop offset="1" stop-color="#02050f"/></radialGradient>
+<radialGradient id="c" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#8fdcff" stop-opacity=".9"/><stop offset="1" stop-color="#2a7cff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g><circle class="dot" cx="200" cy="140" r="2"/><circle class="dot" cx="1400" cy="200" r="2.5" style="animation-delay:-2s"/><circle class="dot" cx="320" cy="760" r="2" style="animation-delay:-4s"/><circle class="dot" cx="1250" cy="720" r="3" style="animation-delay:-1s"/><circle class="dot" cx="760" cy="90" r="2" style="animation-delay:-5s"/><circle class="dot" cx="1500" cy="470" r="2" style="animation-delay:-3s"/><circle class="dot" cx="90" cy="450" r="2.5" style="animation-delay:-6s"/></g>
+<g><circle class="ring" cx="800" cy="450" r="300"/><circle class="ring d1" cx="800" cy="450" r="300"/><circle class="ring d2" cx="800" cy="450" r="300"/><circle class="ring d3" cx="800" cy="450" r="300"/><circle class="ring d4" cx="800" cy="450" r="300"/><circle class="ring d5" cx="800" cy="450" r="300"/><circle class="ring d6" cx="800" cy="450" r="300"/><circle class="ring d7" cx="800" cy="450" r="300"/></g>
+<circle class="core" cx="800" cy="450" r="140" fill="url(#c)"/>
+</svg>
