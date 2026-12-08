@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="1600" height="900">
+<style>
+.b{transform-box:fill-box;transform-origin:center}
+
+.breath{animation:breath 9s ease-in-out infinite}
+@keyframes breath{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+.flame{animation:flame 5s ease-in-out infinite;transform-origin:1340px 612px}
+@keyframes flame{0%,100%{transform:scale(1,1) skewX(0deg)}30%{transform:scale(.96,1.05) skewX(2deg)}65%{transform:scale(1.03,.97) skewX(-2deg)}}
+.smoke{animation:smoke 14s ease-out infinite;opacity:.22}
+@keyframes smoke{0%{opacity:0;transform:translate(0,30px) scale(.8,1)}25%{opacity:.5}100%{opacity:0;transform:translate(-30px,-90px) scale(1.4,1.1)}}
+.ring{animation:ring 12s ease-out infinite;opacity:.08}
+@keyframes ring{0%{opacity:.22;transform:scale(.2)}100%{opacity:0;transform:scale(1.9)}}
+.spark{animation:spark 11s ease-in infinite;opacity:.5}
+@keyframes spark{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(24px,-260px)}}
+.tally{animation:tally 6s ease-in-out infinite}
+@keyframes tally{0%,100%{opacity:.55}50%{opacity:1}}
+.enso{animation:turn 240s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+
+</style>
+<defs>
+<radialGradient id="amb" cx="1340" cy="590" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a1a" stop-opacity=".34"/><stop offset=".35" stop-color="#c2410c" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="core" cx="1340" cy="600" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+<linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#1d1713"/><stop offset=".55" stop-color="#4a382b"/><stop offset="1" stop-color="#241b15"/></linearGradient>
+<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a12"/><stop offset=".6" stop-color="#ffa13d"/><stop offset="1" stop-color="#fff0c8"/></linearGradient>
+<linearGradient id="sm" gradientUnits="userSpaceOnUse" x1="0" y1="590" x2="0" y2="60"><stop offset="0" stop-color="#c9b5a3" stop-opacity=".9"/><stop offset="1" stop-color="#6d5f55" stop-opacity="0"/></linearGradient>
+<radialGradient id="floor" cx="1340" cy="842" r="300" gradientUnits="userSpaceOnUse" gradientTransform="translate(1340 842) scale(1 .11) translate(-1340 -842)"><stop offset="0" stop-color="#ff7a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx="800" cy="450" r="900" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="#0a0807"/>
+<rect width="1600" height="900" fill="url(#amb)" class="b breath" style="transform-origin:1340px 590px"/>
+<g fill="none" stroke="#6b3a1e" stroke-width="1">
+<circle class="b ring" cx="1340" cy="600" r="420" style="animation-delay:0s"/>
+<circle class="b ring" cx="1340" cy="600" r="420" style="animation-delay:-4s"/>
+<circle class="b ring" cx="1340" cy="600" r="420" style="animation-delay:-8s"/>
+</g>
+<g class="enso" style="transform-origin:230px 300px"><circle cx="230" cy="300" r="132" fill="none" stroke="#2a1d15" stroke-width="7" stroke-linecap="round" stroke-dasharray="720 110" opacity=".8"/></g>
+<circle cx="230" cy="300" r="148" fill="none" stroke="#1a1310" stroke-width="1"/>
+<ellipse cx="1340" cy="842" rx="300" ry="34" fill="url(#floor)"/>
+<g stroke-linecap="round" fill="none" stroke="url(#sm)"><path class="b smoke" d="M1340 590C1310 520 1385 470 1345 400C1305 330 1380 280 1350 200C1335 150 1355 110 1348 70" stroke-width="7.199999999999999" style="animation-delay:0s;animation-duration:13s"/><path class="b smoke" d="M1342 590C1380 540 1300 490 1340 430C1385 370 1310 300 1345 240C1372 190 1330 140 1340 90" stroke-width="5.28" style="animation-delay:-5s;animation-duration:15s"/><path class="b smoke" d="M1338 590C1325 530 1370 500 1352 450C1330 395 1380 340 1355 290C1340 240 1365 200 1350 150" stroke-width="3.84" style="animation-delay:-9s;animation-duration:17s"/><path class="b smoke" d="M1344 590C1360 520 1318 470 1342 420C1368 360 1325 320 1346 260" stroke-width="2.88" style="animation-delay:-2s;animation-duration:19s"/></g>
+<g fill="#ffb066"><circle class="b spark" cx="1325" cy="600" r="1.6" style="animation-delay:-1s"/><circle class="b spark" cx="1358" cy="605" r="1.2" style="animation-delay:-4s"/><circle class="b spark" cx="1342" cy="598" r="1.4" style="animation-delay:-7s"/><circle class="b spark" cx="1350" cy="602" r="1" style="animation-delay:-9s"/></g>
+<path d="M1322 650H1358V838Q1340 846 1322 838Z" fill="url(#wax)"/>
+<ellipse cx="1340" cy="650" rx="18" ry="5" fill="#5a4535"/>
+<ellipse cx="1340" cy="650" rx="12" ry="3" fill="#2a1d15"/>
+<path d="M1322 700Q1316 720 1322 740" fill="none" stroke="#5a4535" stroke-width="2" opacity=".6"/>
+<rect x="1339" y="628" width="2" height="22" rx="1" fill="#120d0a"/>
+<circle class="b breath" cx="1340" cy="606" r="150" fill="url(#core)"/>
+<g class="flame"><path d="M1340 566C1350 586 1360 598 1360 614C1360 628 1352 636 1340 636C1328 636 1320 628 1320 614C1320 598 1332 590 1340 566Z" fill="url(#fl)"/>
+<path d="M1340 596C1345 606 1350 612 1350 620C1350 628 1346 632 1340 632C1334 632 1330 628 1330 620C1330 612 1336 606 1340 596Z" fill="#fff4d6" opacity=".9"/></g>
+<g stroke-linecap="round" stroke-width="2.4" fill="none"><path d="M64 818V858" stroke="#3b2a20"/><path d="M75 818V858" stroke="#3b2a20"/><path d="M86 818V858" stroke="#3b2a20"/><path d="M97 818V858" stroke="#3b2a20"/><path d="M58 852L108 824" stroke="#3b2a20"/><path d="M134 818V858" stroke="#3b2a20"/><path d="M145 818V858" stroke="#3b2a20"/><path d="M156 818V858" stroke="#3b2a20"/><path d="M167 818V858" stroke="#3b2a20"/><path d="M128 852L178 824" stroke="#3b2a20"/><path d="M204 818V858" stroke="#3b2a20"/><path d="M215 818V858" stroke="#3b2a20"/><path d="M226 818V858" stroke="#3b2a20"/><path d="M237 818V858" stroke="#3b2a20"/><path d="M198 852L248 824" stroke="#3b2a20"/><path d="M274 818V858" stroke="#3b2a20"/><path d="M285 818V858" stroke="#3b2a20"/><path d="M296 818V858" stroke="#3b2a20"/><path d="M307 818V858" stroke="#3b2a20"/><path d="M268 852L318 824" stroke="#3b2a20"/><path d="M344 818V858" stroke="#3b2a20"/><path d="M355 818V858" stroke="#3b2a20"/><path d="M366 818V858" stroke="#3b2a20"/><path class="tally" d="M377 818V858" stroke="#ff8a3d"/></g>
+<rect width="1600" height="900" fill="url(#vig)"/>
+</svg>
