@@ -184,7 +184,7 @@ css = f'''text{{font-family:monospace;fill:{G}}}
 @keyframes q1{{0%,5.5%{{opacity:0}}5.6%,11%{{opacity:1}}11.1%,100%{{opacity:0}}}}
 @keyframes q2{{0%,11%{{opacity:0}}11.1%,100%{{opacity:1}}}}
 #profile-3,#front-3,#tq-3{{animation:rim 6s ease-in-out infinite}}@keyframes rim{{0%,100%{{opacity:.85}}50%{{opacity:1}}}}
-#sw{{animation:sw 6s ease-in-out infinite}}@keyframes sw{{0%{{transform:translateX(-500px)}}70%,100%{{transform:translateX(700px)}}}}'''
+#sw{{animation:sw 6s ease-in-out infinite}}@keyframes sw{{0%{{transform:translateX(1300px)}}70%,100%{{transform:translateX(2200px)}}}}'''
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <style>{css}</style>
 <defs>
@@ -205,7 +205,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 {s1}{s2}{s3}{s4}{s5}{s6}
-<g transform="skewX(-20)"><rect id="sw" x="1300" y="0" width="260" height="900" fill="url(#swg)"/></g>
+<g transform="skewX(-20)"><rect id="sw" x="-300" y="0" width="260" height="900" fill="url(#swg)"/></g>
 <rect width="1600" height="900" fill="url(#vg)"/>
 <rect width="1600" height="900" filter="url(#gr)" opacity=".035"/>
 <g fill="{G}" opacity=".55">{T(800, 46, "FACE SCAN // ASCENSION", 11, "middle", "", 'letter-spacing="5"')}</g>

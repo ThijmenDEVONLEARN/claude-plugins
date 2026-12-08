@@ -174,7 +174,9 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset=".3" stop-color="#5b6068"/><stop offset=".45" stop-color="#c9ced5"/><stop offset=".7" stop-color="#2a2627"/><stop offset="1" stop-color="#050404"/></linearGradient>
 <radialGradient id="puff"><stop offset="0" stop-color="#e8e2de" stop-opacity=".4"/><stop offset="1" stop-color="#e8e2de" stop-opacity="0"/></radialGradient>
 <radialGradient id="exit" cx="1560" cy="60" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff2a22" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a22" stop-opacity="0"/></radialGradient>
-<radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+<radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+<linearGradient id="lfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></linearGradient>
+<linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3132"/><stop offset=".6" stop-color="#1a1415"/><stop offset="1" stop-color="#2a2223"/></linearGradient>
 <radialGradient id="leakg"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".16"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
 <filter id="rf"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="cf"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
 <pattern id="grainp" width="160" height="160" patternUnits="userSpaceOnUse"><g fill="#fff">{specks}</g></pattern>
@@ -193,15 +195,15 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <rect x="1350" y="196" width="40" height="44" rx="8"/><rect x="1420" y="200" width="40" height="40" rx="8"/><rect x="1490" y="192" width="44" height="48" rx="8"/>
 <rect x="1350" y="372" width="44" height="48" rx="8"/><rect x="1428" y="380" width="38" height="40" rx="8"/><rect x="1500" y="368" width="48" height="52" rx="8"/>
 <rect x="1346" y="548" width="50" height="52" rx="8"/><rect x="1430" y="552" width="46" height="48" rx="8"/></g>
-<g class="breath"><g transform="translate(70 80)">{P["ge"]}<g clip-path="url(#gec)"><rect class="redin" width="400" height="600" fill="#b3121b" opacity="0"/></g></g></g>
+<g class="breath"><g transform="translate(50 30)">{P["ge"]}<g clip-path="url(#gec)"><rect class="redin" width="400" height="600" fill="#b3121b" opacity="0"/></g></g></g>
 <g class="dust" fill="#cfc6c0" opacity=".5"><circle cx="200" cy="300" r="1.5"/><circle cx="320" cy="420" r="1"/><circle cx="150" cy="520" r="1.2"/><circle cx="420" cy="260" r="1"/><circle cx="260" cy="610" r="1.4"/><circle cx="380" cy="700" r="1"/><circle cx="110" cy="380" r="1"/></g>
 <rect y="640" width="1600" height="260" fill="url(#fog)"/>
 </g></g>
 <!-- scene 2: the pump, biceps close-up, side lit -->
 <g class="s2" opacity="0"><g class="c2">
 <rect width="1600" height="900" fill="url(#side)"/>
-<g class="peak"><g transform="translate(1110 10)">{P["arm"]}
-<g class="vein" fill="none" stroke="#ff7a66" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M352 90C362 170 392 230 398 320"/><path d="M338 160C346 220 364 262 372 316"/><path d="M150 318C200 292 262 292 318 330"/></g>
+<g class="peak"><g transform="translate(1110 10)">{P["arm"]}<rect x="-10" y="0" width="150" height="800" fill="url(#lfade)"/>
+<g class="vein" fill="none" stroke="#ff7a66" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M352 90C362 170 392 230 398 320"/><path d="M338 160C346 220 364 262 372 316"/></g>
 </g></g>
 <g class="fall" fill="#e8e2de" opacity=".35"><circle cx="1180" cy="200" r="1.5"/><circle cx="1290" cy="120" r="1"/><circle cx="1420" cy="300" r="1.3"/><circle cx="1520" cy="160" r="1"/><circle cx="1240" cy="420" r="1.2"/><circle cx="1470" cy="480" r="1"/></g>
 <rect y="620" width="1600" height="280" fill="url(#fog)"/>
@@ -218,8 +220,8 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 4: mass monster stage, most muscular (the resting frame) -->
 <g class="s4"><g class="c4">
 <path d="M150 0h180l260 900H-160z" fill="url(#spot)"/>
-<g class="flex"><g transform="translate(48 30)">{P["mm"]}<g clip-path="url(#mmc)"><rect class="rim" x="-80" y="0" width="120" height="420" fill="url(#rimg)"/></g></g></g>
-<g class="haze" fill="#ffe9e4" opacity=".05"><ellipse cx="260" cy="560" rx="380" ry="90"/><ellipse cx="420" cy="420" rx="260" ry="60"/></g>
+<g class="flex"><g transform="translate(48 30)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
+<g class="haze" opacity=".35"><ellipse cx="260" cy="580" rx="420" ry="120" fill="url(#puff)"/><ellipse cx="430" cy="400" rx="300" ry="90" fill="url(#puff)"/></g>
 <rect y="560" width="1600" height="340" fill="url(#fog)"/>
 </g></g>
 <!-- scene 5: lineup in silhouette against the cyc -->
@@ -233,7 +235,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <g class="s6" opacity="0"><g class="c6">
 <rect width="1600" height="900" fill="#070506"/>
 <rect width="1600" height="900" fill="url(#exit)"/><rect x="1500" y="40" width="90" height="34" rx="3" fill="#ff2a22" opacity=".75"/>
-<rect x="30" y="40" width="460" height="600" fill="#141012" stroke="#2a2627" stroke-width="6"/>
+<rect x="30" y="40" width="460" height="600" fill="url(#mirror)" stroke="#2a2627" stroke-width="6"/>
 <g class="lag" opacity=".35"><use href="#dbl" x="110" y="130" width="250" height="410"/></g>
 <g class="breath" style="transform-origin:230px 640px"><use href="#bk" x="60" y="90" width="360" height="580"/></g>
 {IRON}

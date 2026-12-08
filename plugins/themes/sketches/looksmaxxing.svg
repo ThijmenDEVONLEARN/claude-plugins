@@ -23,7 +23,7 @@
 @keyframes q1{0%,5.5%{opacity:0}5.6%,11%{opacity:1}11.1%,100%{opacity:0}}
 @keyframes q2{0%,11%{opacity:0}11.1%,100%{opacity:1}}
 #profile-3,#front-3,#tq-3{animation:rim 6s ease-in-out infinite}@keyframes rim{0%,100%{opacity:.85}50%{opacity:1}}
-#sw{animation:sw 6s ease-in-out infinite}@keyframes sw{0%{transform:translateX(-500px)}70%,100%{transform:translateX(700px)}}</style>
+#sw{animation:sw 6s ease-in-out infinite}@keyframes sw{0%{transform:translateX(1300px)}70%,100%{transform:translateX(2200px)}}</style>
 <defs>
 <radialGradient id="bg" cx="1290" cy="360" r="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#15171b"/><stop offset=".45" stop-color="#0b0c0e"/><stop offset="1" stop-color="#050506"/></radialGradient>
 <radialGradient id="vg" cx="800" cy="450" r="950" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
@@ -87,7 +87,7 @@
 <text class="lb" x="282" y="84" font-size="13" text-anchor="middle" letter-spacing="2" opacity=".6">BEFORE</text><text class="lb" x="1282.2" y="84" font-size="13" text-anchor="middle" letter-spacing="2" >AFTER</text>
 <text class="lb" x="1282.2" y="640" font-size="18" text-anchor="middle" letter-spacing="6">ASCENDED</text>
 </g>
-<g transform="skewX(-20)"><rect id="sw" x="1300" y="0" width="260" height="900" fill="url(#swg)"/></g>
+<g transform="skewX(-20)"><rect id="sw" x="-300" y="0" width="260" height="900" fill="url(#swg)"/></g>
 <rect width="1600" height="900" fill="url(#vg)"/>
 <rect width="1600" height="900" filter="url(#gr)" opacity=".035"/>
 <g fill="#e8d9a8" opacity=".55"><text class="" x="800" y="46" font-size="11" text-anchor="middle" letter-spacing="5">FACE SCAN // ASCENSION</text></g>

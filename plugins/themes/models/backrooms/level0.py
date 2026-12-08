@@ -206,13 +206,13 @@ wall((15.2, 8.5), (15.2, 13.2))
 
 # --- area D (shots 4, 5): through a wide empty opening, rooms stacked into haze.
 # Openings in each cross wall sit on two sight lines from the camera: tan .43 to the right
-# (ends at the figure's opening, y 30.5) and tan -.16 to the left, so the eye falls through.
+# (full-height gaps, ending at the figure, y 30.5) and tan -.16 to the left, so the eye falls through.
 X0 = -30.0
 CY = -0.6  # shot 4 camera y
 wall((X0 - 6, 1.2), (X0 + 9, 1.2), gaps=[(5.4, 2.0, 2.1)])
 for yy in (6.5, 12.5, 18.5, 24.5, 30.5):
     r, l = (yy - CY) * 0.43, (yy - CY) * -0.16
-    wall((X0 - 14, yy), (X0 + 22, yy), gaps=[(14 + r - 0.6, 1.2, 2.1), (14 + l - 0.6, 1.2, 2.1)])
+    wall((X0 - 14, yy), (X0 + 22, yy), gaps=[(14 + r - 0.6, 1.2, H), (14 + l - 0.6, 1.2, 2.1)])
 for xx, y0, y1 in [(X0 - 2.6, 1.2, 5.0), (X0 + 3.6, 2.6, 6.5), (X0 + 6.5, 7.5, 12.5), (X0 - 3.6, 13.5, 18.5),
                    (X0 + 12.5, 19.0, 24.5), (X0 + 4.4, 20.0, 24.5), (X0 - 1.2, 25.5, 30.5)]:
     wall((xx, y0), (xx, y1))
