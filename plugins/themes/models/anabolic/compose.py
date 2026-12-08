@@ -56,11 +56,11 @@ cam(2, "translateY(40px)", "translateY(-20px) rotate(.6deg)")
 cam(3, "translateX(60px)", "translateX(-20px)")
 cam(4, "scale(1.05) translateY(20px)", "scale(1.15)")
 cam(5, "scale(1.12)", "scale(1)")
-cam(6, "scale(1)", "scale(1.07)")
+cam(6, "scale(1)", "scale(1.05)")
 
 css.append("""
-.c1{transform-origin:240px 360px}.c2{transform-origin:1340px 400px}.c4{transform-origin:240px 380px}
-.c5{transform-origin:800px 420px}.c6{transform-origin:1300px 330px}
+.c1{transform-origin:240px 360px}.c2{transform-origin:1340px 400px}.c4{transform-origin:240px 500px}
+.c5{transform-origin:800px 420px}.c6{transform-origin:800px 400px}
 .dust{animation:rise 9s linear infinite}@keyframes rise{to{transform:translateY(-160px)}}
 .bulb{animation:br 5s ease-in-out infinite alternate}@keyframes br{to{opacity:.6}}
 .breath{transform-origin:240px 640px;animation:bt 5s ease-in-out infinite alternate}@keyframes bt{to{transform:scale(1.015)}}
@@ -75,7 +75,7 @@ css.append("""
 .wipe{animation:wp 36s ease-in-out infinite}
 .haze{animation:hz 14s ease-in-out infinite alternate}@keyframes hz{to{transform:translate(60px,-40px)}}
 .rim{animation:rm 8s ease-in-out infinite alternate}@keyframes rm{to{transform:translateX(260px)}}
-.flex{transform-origin:240px 670px;animation:fx 4s ease-in-out infinite alternate}@keyframes fx{to{transform:scale(1.015)}}
+.flex{transform-origin:240px 720px;animation:fx 4s ease-in-out infinite alternate}@keyframes fx{to{transform:scale(1.015)}}
 .cyc{animation:cy 6s ease-in-out infinite alternate}@keyframes cy{to{opacity:.65}}
 .hit{animation:ht 6s ease-in-out infinite}@keyframes ht{0%,45%,100%{transform:scale(1)}20%{transform:scale(1.02)}}
 .h1{transform-origin:150px 640px}.h2{transform-origin:390px 640px;animation-delay:2s}.h3{transform-origin:1290px 640px;animation-delay:4s}
@@ -143,7 +143,7 @@ IRON = ('<path d="M1120 180h18v380h-18zM1470 180h18v380h-18z" fill="#141317"/>' 
         '<path d="M1112 304h34v8h-34zM1462 304h34v8h-34z" fill="#8a8f98"/>'                 # J-hooks
         '<rect x="1050" y="297" width="560" height="6" fill="url(#bar)"/>'                  # the bar
         '<path d="M1180 297h250v6h-250z" fill="#ffffff" fill-opacity=".25" stroke="#fff" stroke-opacity=".4" stroke-dasharray="2 3"/>'  # chalked knurling
-        + plate(1530, 118, 26) + plate(1500, 118, 26) + plate(1474, 92, 20)
+        + plate(1474, 118, 26) + plate(1500, 118, 26) + plate(1528, 92, 20)
         + plate(1102, 118, 26) + plate(1076, 118, 26) + plate(1054, 92, 20)
         + '<rect class="glint" x="1494" y="200" width="4" height="200" rx="2" fill="#fff" opacity="0"/>')
 
@@ -161,7 +161,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="redbulb" cx="150" cy="40" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".5"/><stop offset="1" stop-color="#b3121b" stop-opacity="0"/></radialGradient>
 <radialGradient id="side" cx="1700" cy="300" r="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3121b" stop-opacity=".55"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></radialGradient>
 <radialGradient id="back" cx="1360" cy="330" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3121b" stop-opacity=".7"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></radialGradient>
-<linearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9e4" stop-opacity=".22"/><stop offset="1" stop-color="#ffe9e4" stop-opacity="0"/></linearGradient>
+<linearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9e4" stop-opacity=".15"/><stop offset="1" stop-color="#ffe9e4" stop-opacity="0"/></linearGradient>
 <radialGradient id="cycg" cx="800" cy="560" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3121b"/><stop offset=".55" stop-color="#4a0609"/><stop offset="1" stop-color="#050404"/></radialGradient>
 <linearGradient id="amb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4208"/><stop offset=".4" stop-color="#d98a1c"/><stop offset="1" stop-color="#5a2c04"/></linearGradient>
 <linearGradient id="gar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a0810"/><stop offset=".4" stop-color="#8a1a2a"/><stop offset="1" stop-color="#2a050b"/></linearGradient>
@@ -176,7 +176,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="exit" cx="1560" cy="60" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff2a22" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a22" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
 <linearGradient id="lfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></linearGradient>
-<linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3132"/><stop offset=".6" stop-color="#1a1415"/><stop offset="1" stop-color="#2a2223"/></linearGradient>
+<linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3e3f"/><stop offset=".6" stop-color="#241c1d"/><stop offset="1" stop-color="#3a2e2f"/></linearGradient>
 <radialGradient id="leakg"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".16"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
 <filter id="rf"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="cf"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
 <pattern id="grainp" width="160" height="160" patternUnits="userSpaceOnUse"><g fill="#fff">{specks}</g></pattern>
@@ -190,7 +190,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <rect width="1600" height="900" fill="#0b0909"/>
 <rect class="bulb" width="1600" height="900" fill="url(#bulb)"/>
 <rect class="redin" width="1600" height="900" fill="url(#redbulb)" opacity="0"/>
-<circle cx="150" cy="40" r="10" fill="#f3eeea"/>
+<circle cx="150" cy="40" r="7" fill="#f3eeea"/>
 <g fill="#151213"><path d="M1330 240h270v14h-270zM1330 420h270v14h-270zM1330 600h270v14h-270z"/>
 <rect x="1350" y="196" width="40" height="44" rx="8"/><rect x="1420" y="200" width="40" height="40" rx="8"/><rect x="1490" y="192" width="44" height="48" rx="8"/>
 <rect x="1350" y="372" width="44" height="48" rx="8"/><rect x="1428" y="380" width="38" height="40" rx="8"/><rect x="1500" y="368" width="48" height="52" rx="8"/>
@@ -220,9 +220,9 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 4: mass monster stage, most muscular (the resting frame) -->
 <g class="s4"><g class="c4">
 <path d="M150 0h180l260 900H-160z" fill="url(#spot)"/>
-<g class="flex"><g transform="translate(48 30)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
+<g class="flex"><g transform="translate(48 80)">{P["mm"]}<g clip-path="url(#mmc)"><g transform="skewX(-20)"><rect class="rim" x="-60" y="0" width="170" height="420" fill="url(#rimg)" opacity=".7"/></g></g></g></g>
 <g class="haze" opacity=".35"><ellipse cx="260" cy="580" rx="420" ry="120" fill="url(#puff)"/><ellipse cx="430" cy="400" rx="300" ry="90" fill="url(#puff)"/></g>
-<rect y="560" width="1600" height="340" fill="url(#fog)"/>
+<rect y="500" width="1600" height="400" fill="url(#fog)"/>
 </g></g>
 <!-- scene 5: lineup in silhouette against the cyc -->
 <g class="s5" opacity="0"><g class="c5">
@@ -236,7 +236,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <rect width="1600" height="900" fill="#070506"/>
 <rect width="1600" height="900" fill="url(#exit)"/><rect x="1500" y="40" width="90" height="34" rx="3" fill="#ff2a22" opacity=".75"/>
 <rect x="30" y="40" width="460" height="600" fill="url(#mirror)" stroke="#2a2627" stroke-width="6"/>
-<g class="lag" opacity=".35"><use href="#dbl" x="110" y="130" width="250" height="410"/></g>
+<g class="lag" opacity=".6"><use href="#dbl" x="110" y="130" width="250" height="410"/></g>
 <g class="breath" style="transform-origin:230px 640px"><use href="#bk" x="60" y="90" width="360" height="580"/></g>
 {IRON}
 <g class="fall" fill="#e8e2de" opacity=".3"><circle cx="1200" cy="300" r="1.4"/><circle cx="1260" cy="320" r="1"/><circle cx="1350" cy="310" r="1.2"/><circle cx="1400" cy="330" r="1"/></g>

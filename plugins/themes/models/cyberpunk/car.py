@@ -56,7 +56,7 @@ for x in (-1, 1):
     fin = h.prim("cube", (x * W * 0.85, L * 0.95, 0.88), (0.03, 0.15, 0.12), name="fin")
     h.assign(fin, body)
     fin.parent = root
-fb = h.prim("cube", (0, -L * 1.03, 0.4), (W * 0.85, 0.02, 0.03), name="frontbar")
+fb = h.prim("cube", (0, -L * 1.03, 0.4), (W * 0.55, 0.02, 0.03), name="frontbar")
 h.assign(fb, barC)
 fb.parent = root
 tb = h.prim("cube", (0, L * 1.0, 0.6), (W * 0.95, 0.02, 0.05), name="tailbar")

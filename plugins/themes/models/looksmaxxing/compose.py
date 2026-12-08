@@ -1,6 +1,9 @@
 # Compose sketches/looksmaxxing.svg from the traced bust views.
 # usage: python3 compose.py <workdir with front/profile/tq/before .part + .json> <out.svg>
-# Traces: trace.py r/<view>.png --layers 4 --height 494.5 --id <view> (see README in this folder's header)
+# Renders: VIEW=<v> LMOUT=<workdir> render.py bust.py --out <workdir>/r --samples 16   (v = front, profile, tq, before)
+# Traces:  trace.py r/<v>.png --layers 4 --height 494.5 --id <v> --ramp "#0b0c0e,#1c1e23,#4a505b,#dfe8ff"
+#          --thresholds 72,120,215 --scale 0.9 (front) / 0.6 (profile) / 0.5 (tq); before: --layers 3 --scale 0.4
+#          --ramp "#0c0d0f,#1c1d21,#4a4e57"; each writes <workdir>/<v>.part
 import json, math, sys
 
 W = sys.argv[1]

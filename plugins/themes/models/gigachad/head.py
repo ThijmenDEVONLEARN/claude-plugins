@@ -36,7 +36,7 @@ def hull(pts, name, m, bevel=0.004, smooth=False):
 
 
 stone = h.mat("skin", (0.42, 0.42, 0.42), rough=0.38, spec=0.6, coat=0.3)
-hairm = h.mat("hair", (0.03, 0.03, 0.03), rough=0.6)
+hairm = h.mat("hair", (0.02, 0.02, 0.02), rough=0.95, spec=0.05)
 
 parts = []
 
@@ -104,7 +104,7 @@ def ring_head(name):
         c = p.center
         th = math.atan2(c.y, c.x)            # -pi/2 front, +pi/2 back
         front = max(0.0, -math.sin(th))      # 1 at the front, 0 at sides and back
-        if c.z - Z > 0.02 + 0.058 * front ** 0.6 and c.z - Z < 0.149:
+        if c.z - Z > 0.015 + 0.052 * front ** 0.6 and c.z - Z < 0.149:
             p.material_index = 1
     return ob
 
