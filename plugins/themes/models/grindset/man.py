@@ -49,8 +49,8 @@ bpy.context.scene.world = w
 w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 gold = (1.0, 0.62, 0.22)
-h.light("AREA", (1.5, -1.5, 1.9), (0, 0, 1.2), 2200, gold, 0.8, "rimR")
-h.light("AREA", (-1.5, -1.5, 1.6), (0, 0, 1.1), 1800, gold, 0.8, "rimL")
-h.light("AREA", (0, -0.8, 2.8), (0, 0, 1.6), 800, (1, 0.8, 0.5), 0.6, "top")
+h.light("AREA", (1.5, -1.5, 1.9), (0, 0, 1.2), 1500, gold, 0.8, "rimR")
+h.light("AREA", (-1.5, -1.5, 1.6), (0, 0, 1.1), 1200, gold, 0.8, "rimL")
+h.light("AREA", (0, -0.8, 2.8), (0, 0, 1.6), 200, (1, 0.8, 0.5), 0.6, "top")
 h.light("AREA", (0, 4, 1.4), (0, 0, 1.0), 25, (0.5, 0.6, 0.8), 4, "room")
 h.camera((0, 4.2, 1.0), (0, 0, 0.93), lens=75, name="man")

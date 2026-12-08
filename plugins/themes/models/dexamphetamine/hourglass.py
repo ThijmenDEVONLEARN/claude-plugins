@@ -51,7 +51,7 @@ if PART == "frame":
         bv = cap.modifiers.new("bev", "BEVEL")
         bv.width, bv.segments = 0.006, 3
         h.assign(cap, m)
-    for a in (90, 210, 330):
+    for a in (60, 180, 300):  # no post in front of the sand stream
         x, y = 0.074 * math.cos(math.radians(a)), 0.074 * math.sin(math.radians(a))
         h.assign(h.prim("cylinder", (x, y, 0.15), (0.0055, 0.0055, 0.131), name="post"), m)
 elif PART == "glass":
