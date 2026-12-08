@@ -59,7 +59,7 @@ css += ("#s2,#s3,#s4,#s5{opacity:0}.cv{fill:none;stroke:none;marker-start:url(#v
         + kf("hy", [(0, "transform:translate(0,0) rotate(0)"), (3.5, "transform:translate(0,4px) rotate(.4deg)"), (6.8, "transform:translate(0,-3px) rotate(-.3deg)"),
                     (9.4, "transform:translate(0,5px) rotate(.5deg)"), (12, "transform:translate(0,0) rotate(0)")])
         + "#hy{transform-origin:800px 450px;animation:hy 12s ease-in-out infinite}"
-        + kf("pd", [(0, "opacity:1"), (8.3, "opacity:1"), (9, "opacity:.82"), (9.7, "opacity:1")]) + "#a2-4{animation:pd 36s ease-in-out infinite}"
+        + kf("pd", [(0, "opacity:1"), (8.3, "opacity:1"), (9, "opacity:.82"), (9.7, "opacity:1"), (36, "opacity:1")]) + "#a2>path:last-child{animation:pd 36s ease-in-out infinite}"
         + kf("ef", [(0, "opacity:0"), (18.6, "opacity:0"), (21.5, "opacity:.75"), (36, "opacity:.75")]) + "#ef{opacity:0;animation:ef 36s linear infinite}"
         + kf("cr", [(0, "transform:translate(-2px,0)"), (4.5, "transform:translate(-3px,0)"), (9, "transform:translate(-1.5px,0)"),
                     (13.5, "transform:translate(-3px,0)"), (18, "transform:translate(-1.5px,0)"), (23.9, "transform:translate(-2px,0)"),

@@ -1,99 +1,194 @@
 # looksmaxxing: anonymous classical plaster bust (no likeness), rendered per view.
-# Run: VIEW=front|profile|tq|before $PY ../../tools/render.py bust.py --out r --samples 16
-# The camera and lights stay fixed; the head turns (so the rim light reads the same in every view).
-# Units ~ metres, head centre near the origin, face looks along -Y, +X = figure's left.
-# Writes r/<VIEW>.json: 2D landmarks (0..1, y down) from the ortho camera for overlay lines.
+# Run: VIEW=front|profile|tq|before|eyes LMOUT=<dir> $PY ../../tools/render.py bust.py --out r --samples 16
+# The head is a signed distance field (numpy) projected onto a dense ico sphere from one centre
+# (star-shaped), so jaw planes, chin and brow stay crisp where metaballs go soft.
+# Units ~ metres, face looks along -Y, +X = figure's left, z up. The head turns, lights stay.
+# Writes <LMOUT>/<VIEW>.json: 2D landmarks (0..1, y down) from the ortho camera for overlays.
 import os, json, math
+import numpy as np
 from mathutils import Vector, Euler
 from bpy_extras.object_utils import world_to_camera_view
 
 VIEW = os.environ.get("VIEW", "front")
-SOFT = VIEW == "before"           # "before" = soft jaw, rounder face, weak chin
-TURN = {"front": 0, "before": 0, "profile": -90, "tq": -35}[VIEW]
+SOFT = VIEW == "before"            # "before" = round soft jaw, weak chin, rounder face
+TURN = {"front": 0, "before": 0, "eyes": 0, "profile": -90, "tq": -35}[VIEW]
+TILT = -4 if SOFT else 7           # canthal tilt, deg (outer corner up when positive)
 
 
-def E(co, r, s=None, rot=None):
-    return (co, r, s, rot)
+def ell(p, c, r):
+    q = (p - c) / r
+    k0 = np.linalg.norm(q, axis=1)
+    k1 = np.linalg.norm(q / r, axis=1)
+    return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
 
 
-def both(x, y, z, r, s=None, rot=None):
-    m = rot and (rot[0], -rot[1], -rot[2])
-    return [E((x, y, z), r, s, rot), E((-x, y, z), r, s, m)]
+def cap(p, a, b, r):
+    a, b = np.array(a), np.array(b)
+    pa, ba = p - a, b - a
+    t = np.clip(pa @ ba / (ba @ ba), 0, 1)
+    return np.linalg.norm(pa - t[:, None] * ba, axis=1) - r
 
 
-j = 0.4 if SOFT else 1.0           # jaw strength
-skull = [E((0, 0.012, 0.03), 0.095, (0.84, 1.0, 0.84)),        # cranium
-         E((0, -0.045, -0.03), 0.07, (1.0 + 0.06 * (1 - j), 0.8, 0.95)),  # face block
-         E((0, -0.028, -0.078), 0.05, (1.1 + 0.15 * j, 1.05, 0.55)),  # mandible body (square)
-         E((0, -0.082, 0.02), 0.018, (2.9, 0.75, 0.55)),       # low brow ridge
-         E((0, -0.083, -0.1 + 0.008 * (1 - j)), 0.016 + 0.009 * j, (1.3, 0.8, 0.9)),  # chin
-         E((0, 0.012, -0.13), 0.054, (1.12 + 0.08 * j, 1.0, 1.15)),  # neck (thick)
-         E((0, 0.02, -0.22), 0.056, (1.2 + 0.1 * j, 1.0, 1.1)),
-         ] \
-    + both(0.04, -0.045, -0.092, 0.01 + 0.008 * j, (2.6, 1.0, 1.0), (0, 8, -122))  \
-    + both(0.058, 0.0, -0.078, 0.008 + 0.01 * j)                           \
-    + both(0.056, -0.054, -0.004, 0.019, (1.5, 1.0, 0.7))                  \
-    + both(0.031, -0.094, 0.003, -0.014)                                    # eye sockets
-if SOFT:
-    skull += both(0.045, -0.06, -0.055, 0.028, (1.1, 1.0, 1.1))             # cheek fat
-    skull += [E((0, -0.04, -0.1), 0.042, (1.35, 1.1, 0.8))]                 # soft submental
-parts = {
-    "skull": skull,
-    "nose": [E((0, -0.096, -0.012), 0.011, (0.8, 1.0, 2.5), (-16, 0, 0)),
-             E((0, -0.11, -0.037), 0.012, (1.1, 1.0, 0.85))]
-            + both(0.011, -0.098, -0.042, 0.008),
-    "lips": [E((0, -0.098, -0.062), 0.011, (2.0, 0.8, 0.5)),
-             E((0, -0.094, -0.074), 0.0105, (1.8, 0.8, 0.6))],
-    "eyeL": [E((0.031, -0.084, 0.003), 0.011, (1.35, 1.0, 0.6), (0, -8, 0))],
-    "eyeR": [E((-0.031, -0.084, 0.003), 0.011, (1.35, 1.0, 0.6), (0, 8, 0))],
-    "earL": [E((0.074, 0.025, -0.012), 0.02, (0.35, 0.8, 1.5))],
-    "earR": [E((-0.074, 0.025, -0.012), 0.02, (0.35, 0.8, 1.5))],
+def smin(a, b, k):
+    hh = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b + (a - b) * hh - k * hh * (1 - hh)
+
+
+def smax(a, b, k):
+    return -smin(-a, -b, k)
+
+
+def plane3(p, a, b, c, inside):
+    """Half-space through a,b,c, normal pointing away from `inside`."""
+    a, b, c, inside = map(np.array, (a, b, c, inside))
+    n = np.cross(b - a, c - a)
+    n /= np.linalg.norm(n)
+    if n @ (inside - a) > 0:
+        n = -n
+    return (p - a) @ n
+
+
+def tilted(p, c, r, deg):
+    """Ellipsoid in the front (x,z) plane rotated so its outer end rises (mirrored by |x|)."""
+    q = p - c
+    t = math.radians(deg)
+    u, w = q[:, 0] * math.cos(t) + q[:, 2] * math.sin(t), -q[:, 0] * math.sin(t) + q[:, 2] * math.cos(t)
+    return ell(np.stack([u, q[:, 1], w], 1), np.zeros(3), np.array(r))
+
+
+A = lambda *v: np.array(v, float)
+G = (0.066, 0.006, -0.084)        # gonion: sharp jaw corner under the ear
+C = (0.022, -0.090, -0.119)       # chin corner
+RT = (0.062, 0.020, -0.018)       # top of ramus, below the ear
+
+
+def head(p):
+    m = p.copy()
+    m[:, 0] = np.abs(p[:, 0])                     # mirror: model the figure's left half
+    d = ell(m, A(0, 0.014, 0.036), A(0.073, 0.097, 0.09))           # cranium
+    d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
+    d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
+    neck = ell(m * A(1, 1, 0), A(0, 0.026, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
+    neck = np.maximum(neck, m[:, 2] + 0.03 * 0 - 0.0)  # only below z=0
+    d = smin(d, neck, 0.025)
+    if not SOFT:
+        d = smin(d, ell(m, A(0.057, -0.05, 0.002), A(0.019, 0.032, 0.012)), 0.01)   # high cheekbone
+        d = smax(d, -ell(m, A(0.062, -0.052, -0.046), A(0.018, 0.034, 0.02)), 0.012)  # hollow below
+        jaw = np.maximum.reduce([
+            plane3(m, G, C, RT, (0, -0.03, -0.06)),                  # side plane
+            plane3(m, G, C, (0, -0.088, -0.126), (0, -0.03, -0.05)),  # lower border
+            plane3(m, C, (0, -0.096, -0.12), (0, -0.098, -0.07), (0, -0.03, -0.08)),  # flat chin front
+            (m - A(*G)) @ (A(0, 0.95, -0.3) / np.linalg.norm([0, 0.95, -0.3])),       # ramus back
+            m[:, 2] + 0.01])
+        d = smin(d, jaw - 0.0025, 0.006)
+        d = smin(d, ell(m, A(0, -0.094, -0.108), A(0.023, 0.01, 0.013)), 0.004)    # mental point
+        brow = [cap(m, (0, -0.093, 0.019), (0.05, -0.079, 0.023), 0.0105)]
+    else:
+        d = smin(d, ell(m, A(0, -0.035, -0.075), A(0.057, 0.058, 0.05)), 0.03)    # round jaw
+        d = smin(d, ell(m, A(0, -0.07, -0.098), A(0.022, 0.016, 0.016)), 0.02)    # weak chin
+        d = smin(d, ell(m, A(0, -0.04, -0.105), A(0.046, 0.044, 0.028)), 0.03)    # soft submental
+        d = smin(d, ell(m, A(0.047, -0.066, -0.035), A(0.022, 0.022, 0.026)), 0.02)  # cheek fat
+        brow = [cap(m, (0, -0.088, 0.024), (0.045, -0.076, 0.027), 0.007)]
+    d = smin(d, brow[0], 0.012)
+    # eyes: tilted almond socket, ball, upper lid
+    eye = A(0.031, -0.088, 0.003)
+    d = smax(d, -tilted(m, eye, (0.0165, 0.017, 0.0075), TILT), 0.003)
+    d = np.minimum(d, ell(m, A(0.031, -0.071, 0.002), A(0.0125, 0.0125, 0.0125)))
+    d = smin(d, tilted(m, A(0.031, -0.0835, 0.0065), (0.0155, 0.006, 0.0035), TILT), 0.002)
+    # nose, lips, ears
+    nose = cap(m, (0, -0.094, 0.011), (0, -0.113, -0.03), 0.0075)
+    nose = smin(nose, ell(m, A(0, -0.109, -0.033), A(0.011, 0.01, 0.01)), 0.006)
+    nose = smin(nose, ell(m, A(0.012, -0.096, -0.039), A(0.008, 0.008, 0.007)), 0.005)
+    d = smin(d, nose, 0.006)
+    d = smin(d, ell(m, A(0, -0.099, -0.059), A(0.021, 0.008, 0.0055)), 0.004)
+    d = smin(d, ell(m, A(0, -0.097, -0.07), A(0.019, 0.008, 0.006)), 0.004)
+    d = smax(d, -ell(m, A(0, -0.106, -0.0645), A(0.023, 0.012, 0.0011)), 0.001)
+    d = smin(d, ell(m, A(0.073, 0.022, -0.01), A(0.008, 0.016, 0.029)), 0.004)
+    return np.maximum(d, -(p[:, 2] + 0.25))        # flat cut under the bust
+
+
+CEN = A(0, -0.005, -0.03)
+
+
+def project(dirs):
+    """Outermost surface point along each ray from CEN (inward sphere tracing)."""
+    r = np.full(len(dirs), 0.3)
+    for _ in range(140):
+        d = head(CEN + dirs * r[:, None])
+        r -= np.maximum(d * 0.6, 0.0002) * (d > 0.00005)
+    return CEN + dirs * r[:, None]
+
+
+def hairline(p):
+    """True where the short crop sits: above a line that dips from forehead to nape."""
+    y, z = p[:, 1], p[:, 2]
+    return z > np.interp(y, [-0.12, -0.07, -0.02, 0.03, 0.06, 0.12], [0.072, 0.07, 0.05, 0.02, -0.01, -0.035])
+
+
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=7, radius=1)
+ob = bpy.context.object
+me = ob.data
+n = len(me.vertices)
+dirs = np.empty(n * 3)
+me.vertices.foreach_get("co", dirs)
+dirs = dirs.reshape(-1, 3)
+dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+pts = project(dirs)
+hair = hairline(pts) & (pts[:, 2] > -0.02)
+pts[hair] += dirs[hair] * 0.004                   # crop stands slightly proud: a visible hairline step
+me.vertices.foreach_set("co", pts.ravel())
+me.update()
+for f in me.polygons:
+    f.use_smooth = True
+plaster = h.mat("plaster", (0.62, 0.61, 0.6), rough=0.85, spec=0.25)
+crop = h.mat("crop", (0.06, 0.06, 0.065), rough=0.9, spec=0.2)
+me.materials.append(plaster)
+me.materials.append(crop)
+hv = hair.astype(np.int8)
+mi = np.array([1 if hv[list(f.vertices)].sum() >= 2 else 0 for f in me.polygons], np.int32)
+me.polygons.foreach_set("material_index", mi)
+ob.rotation_euler = Euler((0, 0, math.radians(TURN)))
+
+def snap(p):
+    v = A(*p) - CEN
+    return tuple(project((v / np.linalg.norm(v))[None])[0])
+
+
+t = math.radians(TILT)
+cos, sin = math.cos(t), math.sin(t)
+eo = (0.031 + 0.0165 * cos, -0.09, 0.003 + 0.0165 * sin)
+ei = (0.031 - 0.0165 * cos, -0.09, 0.003 - 0.0165 * sin)
+LM = {
+    "eyeL_out": eo, "eyeL_in": ei, "eyeR_out": (-eo[0], eo[1], eo[2]), "eyeR_in": (-ei[0], ei[1], ei[2]),
+    "brow": (0, -0.1, 0.02), "nasion": (0, -0.1, 0.009), "subnasale": (0, -0.11, -0.046),
+    "nose_tip": (0, -0.13, -0.034), "stomion": (0, -0.11, -0.064),
+    "chin": (0, -0.11, -0.108) if not SOFT else (0, -0.1, -0.1), "menton": (0, -0.09, -0.13),
+    "gonionL": G if not SOFT else (0.06, 0.0, -0.08), "gonionR": (-G[0], G[1], G[2]) if not SOFT else (-0.06, 0.0, -0.08),
+    "zygL": (0.075, -0.05, 0.0), "zygR": (-0.075, -0.05, 0.0), "ear": (0.08, 0.02, -0.01),
+    "hairline": (0, -0.09, 0.075), "top": (0, 0.01, 0.13),
 }
-plaster = h.mat("plaster", (0.4, 0.4, 0.42), rough=0.35, spec=0.7, coat=0.3)
-obs = []
-for n, b in parts.items():
-    ob = h.metaballs(b, n, resolution=0.004, threshold=0.6)
-    h.assign(ob, plaster)
-    if n == "skull":
-        h.smooth_mesh(ob, 0.6, 6)
-    obs.append(ob)
-# flat cut under the bust
-cut = h.prim("cube", (0, 0, -0.445), (1, 1, 0.22), name="cut")
-for ob in obs:
-    if ob.name == "skull":
-        h.boolean(ob, cut)
+LM = {k: snap(v) for k, v in LM.items()}
 
-LM = {  # named landmarks on the surface (approx), for overlay lines
-    "eyeL_out": (0.05, -0.086, 0.009), "eyeL_in": (0.015, -0.093, 0.002),
-    "eyeR_out": (-0.05, -0.086, 0.009), "eyeR_in": (-0.015, -0.093, 0.002),
-    "brow": (0, -0.1, 0.026), "nasion": (0, -0.097, 0.012), "subnasale": (0, -0.108, -0.047),
-    "nose_tip": (0, -0.126, -0.035), "stomion": (0, -0.104, -0.067), "chin": (0, -0.104, -0.1),
-    "menton": (0, -0.08, -0.123), "gonionL": (0.077, 0.0, -0.08), "gonionR": (-0.077, 0.0, -0.08),
-    "zygL": (0.08, -0.05, 0.0), "zygR": (-0.08, -0.05, 0.0), "ear": (0.076, 0.022, -0.01),
-    "hairline": (0, -0.085, 0.085), "top": (0, 0.01, 0.13),
-}
-rot = Euler((0, 0, math.radians(TURN)))
-for ob in obs:
-    ob.rotation_euler = rot
-
-# lights: black world, hard cold rims from behind both sides, a weak key front-left
+# lights: black world, hard cold rims from behind both sides (one low for the jaw line), key front-left
 h.studio(world=(0, 0, 0), strength=0)
 for l in list(bpy.data.objects):
     if l.type == "LIGHT":
         bpy.data.objects.remove(l)
-h.light("AREA", (-1.2, 1.4, 0.5), (0, 0, 0), 1100, (0.87, 0.91, 1.0), 0.2, "rimL")
-h.light("AREA", (1.3, 1.2, 0.35), (0, 0, 0), 700, (0.87, 0.91, 1.0), 0.2, "rimR")
-h.light("AREA", (-1.6, -2.0, 1.1), (0, 0, 0), 45, (1.0, 0.96, 0.9), 1.5, "key")
-cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56)
-RES = (540, 720)
+h.light("AREA", (-1.3, 1.4, 0.45), (0, 0, -0.02), 1100, (0.87, 0.91, 1.0), 0.25, "rimL")
+h.light("AREA", (1.3, 1.3, -0.35), (0, 0, -0.08), 900, (0.87, 0.91, 1.0), 0.25, "rimR")
+h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 160, (1.0, 0.97, 0.92), 0.35, "key")
+cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56 if VIEW != "eyes" else 0.17)
+if VIEW == "eyes":
+    cam.location = (0, -3, 0.0)
+RES = (540, 720) if VIEW != "eyes" else (600, 300)
 
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y = RES
 bpy.context.view_layer.update()
+rot = Euler((0, 0, math.radians(TURN))).to_matrix()
 out = {}
 for k, p in LM.items():
-    v = rot.to_matrix() @ Vector(p)
-    c = world_to_camera_view(sc, cam, v)
+    c = world_to_camera_view(sc, cam, rot @ Vector(p))
     out[k] = (round(c.x, 4), round(1 - c.y, 4))
 od = os.environ.get("LMOUT")
 if od:

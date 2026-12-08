@@ -12,9 +12,11 @@ from mathutils import Vector as V
 POSE = os.environ.get("POSE", "dbl")
 MONSTER = POSE in ("crab", "rearlat", "sidechest")
 GOLDEN = POSE == "latspread"
-WAIST = 0.85 if GOLDEN else (1.12 if MONSTER else 1.0)
-TRAP = 1.45 if POSE == "crab" else (0.95 if GOLDEN else 1.2)
-LAT = 1.35 if POSE in ("latspread", "rearlat") else 1.1
+WAIST = 0.72 if GOLDEN else (1.08 if MONSTER else 0.95)
+TRAP = 1.8 if POSE == "crab" else (1.0 if GOLDEN else 1.35)
+LAT = 1.7 if POSE in ("latspread", "rearlat") else 1.25
+HZ = -0.07 if POSE == "crab" else -0.03  # head sunk between the traps
+DELT = 0.14 if MONSTER else 0.132
 GROUPS = []  # (name, [blob specs])
 
 
@@ -89,16 +91,12 @@ for s in (1, -1):
              E((0.11 * s, -0.05, 1.03), 0.06, (0.8, 0.8, 1.4), (0, 12 * s, 0)),  # oblique
              E((0.055 * s, 0.13, 1.08), 0.05, (0.9, 0.8, 3.0))]                   # erector
 add("core", core)
-head = [E((0, -0.015, 1.735), 0.112, (0.86, 0.98, 1.16)),            # skull, bigger than before
-        E((0, -0.045, 1.655), 0.08, (1.1, 0.9, 0.75)),               # heavy jaw
-        E((0, -0.095, 1.765), 0.032, (2.2, 0.8, 0.5)),               # brow ridge
-        E((0, -0.11, 1.715), 0.018, (0.8, 1.0, 1.5)),                # nose
-        E((0.036, -0.112, 1.74), -0.018), E((-0.036, -0.112, 1.74), -0.018)]  # sockets
-for s in (1, -1):
-    head.append(E((0.094 * s, 0.0, 1.72), 0.022, (0.6, 1.0, 1.4)))   # ears
+head = [E((0, -0.02, 1.725 + HZ), 0.088, (0.88, 1.0, 1.12)),         # small skull
+        E((0, -0.05, 1.655 + HZ), 0.07, (1.15, 0.95, 0.8)),           # heavy jaw
+        E((0, -0.09, 1.75 + HZ), 0.026, (2.0, 0.8, 0.5))]             # brow ridge
 add("head", head)
 
-N = V((0, 0.035, 1.66 if POSE == "crab" else 1.63))                  # trap attaches high on the neck
+N = V((0, 0.03, 1.7 if POSE == "crab" else 1.65))                  # trap attaches high on the neck
 for s in (1, -1):
     ac = V((0.23 * s, 0.03, 1.51))
     # trap: a thick sloping wedge neck->shoulder (was a flat collar), plus the upper back slab
@@ -117,7 +115,7 @@ for s in (1, -1):
     S, El, W, n = arm_joints(s)
     out = V((s, 0, 0))
     up = (El - S).normalized()
-    add(f"delt{s}", [E(S + out * 0.045 + V((0, 0, 0.025)), 0.118, (1.0, 1.05, 1.08)),
+    add(f"delt{s}", [E(S + out * 0.05 + V((0, 0, 0.025)), DELT, (1.0, 1.05, 1.08)),
                      E(S + out * 0.02 + V((0, -0.07, -0.02)), 0.08),
                      E(S + out * 0.02 + V((0, 0.07, -0.01)), 0.08),
                      on(S, El, 0.28, 0.075, (1, 1), 1.4)])
@@ -137,7 +135,7 @@ for s in (1, -1):
     H, K, A = leg_joints(s)
     out = V((s, 0, 0))
     add(f"glute{s}", [E(H + V((0.03 * s, 0.085, -0.02)), 0.13, (1.0, 0.9, 1.0))])
-    add(f"quad{s}", [on(H, K, 0.45, 0.1, (1, 1), 2.0, out * 0.055 + V((0, -0.01, 0))),   # sweep
+    add(f"quad{s}", [on(H, K, 0.45, 0.112, (1, 1), 2.0, out * 0.07 + V((0, -0.01, 0))),   # sweep
                      on(H, K, 0.45, 0.088, (1, 1), 2.0, V((0, -0.045, 0))),            # rectus
                      on(H, K, 0.82, 0.074, (1, 1), 1.3, -out * 0.035 + V((0, -0.03, 0))),  # teardrop
                      on(H, K, 0.3, 0.078, (1, 1), 1.6, -out * 0.055)])                   # adductor
@@ -150,7 +148,7 @@ for s in (1, -1):
                      E(A, 0.045),
                      E(A + V((0.01 * s, -0.07, -0.025)), 0.05, (1.0, 2.3, 0.65))])   # foot
 
-skin = h.skin((0.36, 0.15, 0.08))
+skin = h.mat("skin", (0.36, 0.15, 0.08), rough=0.6, spec=0.25)  # satin, not glossy
 for name, blobs in GROUPS:
     h.assign(h.metaballs(blobs, name, resolution=0.009, threshold=0.6), skin)
 tr = h.prim("cylinder", (0, 0.04, 0.875), (0.215 * max(WAIST, 1), 0.2, 0.065), name="trunks")  # covers the glutes
@@ -168,14 +166,13 @@ elif POSE == "dbl":  # hard side key from camera right for the striations
     h.light("SPOT", (0, -1.2, 4.2), (0, 0, 1.2), energy=1200, color=(1, 0.97, 0.94), size=0.1)
 else:       # hard top spot, slightly forward
     h.light("SPOT", (0, 1.2 * fy, 4.2), (0, 0, 1.2), energy=2600, color=(1, 0.97, 0.94), size=0.1)
-h.light("AREA", (2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=1800, color=(1, 0.12, 0.08), size=0.5, name="rimR")
-h.light("AREA", (-2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=1400, color=(0.9, 0.92, 1), size=0.5, name="rimW")
-h.light("AREA", (1.5 * -fy, 1.5 * fy, 1.0), (0, 0, 0.9), energy=150, color=(0.6, 0.7, 1), size=3, name="fill")
+h.light("AREA", (2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=2600, color=(1, 0.55, 0.5), size=0.3, name="rimR")
+h.light("AREA", (-2.4, -2.6 * fy, 2.0), (0, 0, 1.2), energy=2200, color=(0.9, 0.92, 1), size=0.3, name="rimW")
 
 # ---------- cameras ----------
 if POSE == "dbl":
     h.camera((0, -5.4, 1.0), (0, 0, 1.0), lens=80, name="dbl")
-    h.camera((0.55, -1.6, 1.58), (0.5, 0, 1.6), lens=50, name="arm")        # close-up of the left arm, square on
+    h.camera((0.9, -3.4, 1.55), (0.1, 0, 1.5), lens=62, name="up")         # upper body, elbow height, from his left
 elif POSE == "crab":
     h.camera((0.3, -4.2, 0.85), (0, 0, 1.3), lens=70, name="crab")           # low hero angle, cut at mid-thigh
 elif POSE == "latspread":
@@ -188,3 +185,29 @@ elif POSE == "backdbl":
     h.camera((-0.6, 5.3, 1.1), (0, 0, 1.05), lens=80, name="backdbl")
 RES = (640, 800)
 SAMPLES = 16
+
+# ---------- vein paths for the "up" camera (drawn in the SVG as strokes that fill in) ----------
+if POSE == "dbl" and os.environ.get("VEINS"):
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = RES
+    cam = bpy.data.objects["up"]
+    out = []
+    for s in (1, -1):
+        S, El, W, n = arm_joints(s)
+        for a, b, t0, t1, rad, wig in ((S, El, 0.3, 0.95, 0.1, 0.02), (El, W, 0.05, 0.8, 0.075, 0.015),
+                                       (El, W, 0.1, 0.6, 0.07, -0.02)):
+            a, b = V(a), V(b)
+            pts = []
+            for k in range(7):
+                t = t0 + (t1 - t0) * k / 6
+                p = a + (b - a) * t
+                d = (cam.location - p)
+                d = (d - (b - a).normalized() * d.dot((b - a).normalized())).normalized()
+                side = d.cross((b - a).normalized())
+                q = p + d * rad + side * wig * math.sin(k * 1.3)
+                v = world_to_camera_view(sc, cam, q)
+                pts.append((round(v.x * RES[0], 1), round((1 - v.y) * RES[1], 1)))
+            out.append(pts)
+    json.dump(out, open(os.environ["VEINS"], "w"))

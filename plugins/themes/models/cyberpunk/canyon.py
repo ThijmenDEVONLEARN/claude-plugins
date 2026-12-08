@@ -46,9 +46,9 @@ for side in (-1, 1):
         # lit window band per floor: thin emissive strips set into the face
         if y < 160:
             for z in range(5, int(ht) - 4, 3):
-                if random.random() < 0.35:
+                if random.random() < 0.3:
                     a = random.uniform(0, wy * 0.5)
-                    l = random.uniform(2, wy * 0.6)
+                    l = random.uniform(1.5, 5)
                     box((fx - side * 0.35, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
         # vertical fins
         for k in ((1,) if y < 200 else ()):

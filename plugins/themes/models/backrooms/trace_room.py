@@ -18,7 +18,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 png, out, ident = args[:3]
 share = float(args[3]) if len(args) > 3 else 0.002
 turd = int(args[4]) if len(args) > 4 else 6
-img = Image.open(png).convert("RGB").filter(ImageFilter.ModeFilter(3))  # kill AA specks
+img = Image.open(png).convert("RGB")
 a = np.asarray(img).astype(int)
 k = 900 / img.height
 hx = lambda c: "#%02x%02x%02x" % tuple(int(v) for v in c)
@@ -31,6 +31,7 @@ if "--mask-dark" in sys.argv:
     print(ident, len(d), "chars")
     sys.exit()
 
+a = np.asarray(img.filter(ImageFilter.ModeFilter(3))).astype(int)  # kill AA specks
 cols, cnt = np.unique(a.reshape(-1, 3), axis=0, return_counts=True)
 pal = cols[cnt > share * a.shape[0] * a.shape[1]]
 lum = lambda c: 0.299 * c[..., 0] + 0.587 * c[..., 1] + 0.114 * c[..., 2]

@@ -44,7 +44,7 @@ hairm = matte("hair", (0.01, 0.008, 0.018))
 
 # (z, rx, ry, cx, front gap deg); hip shifts to -X: weight on the right leg.
 # The top rings are a high stand-up collar that flares open around the jaw.
-UPPER = [(1.74, .135, .125, 0, 48), (1.66, .112, .104, 0, 40), (1.58, .104, .096, 0, 32), (1.52, .13, .105, 0, 26),
+UPPER = [(1.70, .14, .13, 0, 78), (1.64, .115, .106, 0, 58), (1.58, .104, .096, 0, 36), (1.52, .13, .105, 0, 26),
          (1.48, .19, .11, 0, 24), (1.43, .235, .13, 0, 20), (1.30, .215, .135, 0, 14), (1.12, .19, .125, -.005, 10),
          (1.00, .20, .13, -.012, 10), (0.88, .232, .148, -.02, 12)]
 SKIRT = [(0.88, .232, .148, -.02, 12), (0.70, .27, .17, -.022, 17),
@@ -74,8 +74,7 @@ if PASS != "hem":
                                    ((0, -.095, .1), .014, (.7, 1, 1.7))], "head",   # nose
                                   resolution=.006), skin)]
     # cap sits on the back and top only so the face stays open
-    hair = h.metaballs([((0, .025, .17), .1, (.95, 1.0, .75)), ((0, .06, .11), .09, (.95, .85, 1)),
-                        ((0, -.03, .2), .07, (.9, .8, .5))], "hair", resolution=.007, threshold=.5)
+    hair = h.metaballs([((0, .025, .17), .1, (.95, 1.0, .75)), ((0, .06, .11), .09, (.95, .85, 1))], "hair", resolution=.007, threshold=.5)
     head.append(h.assign(hair, hairm))
     # locks: (root, bend, tip). They grow out and then FALL, tips well below the root,
     # uneven lengths with gaps between them; the long one hangs over the near (left) eye.
@@ -83,11 +82,11 @@ if PASS != "hem":
              ((-.01, -.08, .21), (.0, -.125, .16), (-.01, -.115, .1)),      # fringe
              ((-.06, -.06, .2), (-.095, -.09, .14), (-.105, -.07, .07)),     # right temple
              ((.08, -.02, .2), (.125, -.03, .13), (.12, -.02, .05)),          # left side
-             ((.07, .06, .2), (.12, .07, .12), (.11, .09, .03)),              # back left
-             ((-.07, .06, .2), (-.12, .07, .13), (-.115, .09, .05)),          # back right
-             ((0, .09, .19), (.0, .14, .11), (.0, .13, .0))]                  # nape
+             ((.07, .06, .2), (.12, .07, .13), (.11, .09, .07)),              # back left
+             ((-.07, .06, .2), (-.12, .07, .14), (-.115, .09, .08)),          # back right
+             ((0, .09, .19), (.0, .14, .12), (.0, .13, .05))]                  # nape
     for i, (a, b, c) in enumerate(locks):
-        head.append(h.assign(h.skin_skeleton([a, b, c], [(0, 1), (1, 2)], [.04, .03, .006], f"lock{i}"), hairm))
+        head.append(h.assign(h.skin_skeleton([a, b, c], [(0, 1), (1, 2)], [.045, .034, .007], f"lock{i}"), hairm))
     piv = bpy.data.objects.new("neck", None)
     bpy.context.scene.collection.objects.link(piv)
     piv.location = (0, 0, 1.6)
