@@ -87,9 +87,8 @@ def flat(m, hexc, b, fog):
     """FLAT=1: unlit palette colour per surface (walls by facing, far bands toward fog), so the
     trace gets clean architectural planes instead of noisy light gradients."""
     N, L = m.node_tree.nodes, m.node_tree.links
-    src = b.inputs["Base Color"].links[0].from_socket if b.inputs["Base Color"].links else None
     col = N.new("ShaderNodeRGB"); col.outputs[0].default_value = (*lin(hexc), 1)
-    sock = src or col.outputs[0]
+    sock = col.outputs[0]  # no ceiling seams here: PROJ draws them as vector lines
     if m.name == "wall":  # X-facing planes in shade
         geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ")
         L.new(geo.outputs["Normal"], sep.inputs[0])
@@ -217,19 +216,19 @@ for xx, y0, y1 in [(X0 - 2.6, 1.2, 5.0), (X0 + 3.6, 2.6, 6.5), (X0 + 6.5, 7.5, 1
                    (X0 + 12.5, 19.0, 24.5), (X0 + 4.4, 20.0, 24.5), (X0 - 1.2, 25.5, 30.5)]:
     wall((xx, y0), (xx, y1))
 build()
-st = h.prim("cylinder", (X0 + 0.5, 3.2, 0.003), (0.8, 0.5, 0.003), name="stain")
-h.assign(st, STAIN)
-room.append(st)
+for sx, sy, rx, ry in [(0.5, 3.2, 0.7, 0.42), (1.05, 3.45, 0.45, 0.3), (0.05, 2.95, 0.35, 0.22), (0.8, 2.85, 0.3, 0.2)]:
+    st = h.prim("cylinder", (X0 + sx, sy, 0.003), (rx, ry, 0.003), name="stain")  # damp patch: fused blots
+    h.assign(st, STAIN)
+    room.append(st)
 
 # entity: tall thin capsule figure, long arms, no face. Stands in the far opening (y 30.5).
 ex, ey = X0 + (30.5 - CY) * 0.43 + 0.05, 30.7
 ent = []
-ent.append(h.prim("cylinder", (ex, ey, 1.05), (0.07, 0.07, 1.05), name="legs"))
-ent.append(h.prim("sphere", (ex, ey, 2.0), (0.13, 0.09, 0.55), name="torso"))
+ent.append(h.prim("sphere", (ex, ey, 1.95), (0.2, 0.12, 0.6), name="torso"))
 ent.append(h.prim("sphere", (ex, ey, 2.72), (0.085, 0.085, 0.14), name="head"))
 for sx in (-1, 1):
-    ent.append(h.prim("cylinder", (ex + sx * 0.17, ey, 1.75), (0.03, 0.03, 0.72), rot=(0, sx * 4, 0), name="arm"))
-    ent.append(h.prim("cylinder", (ex + sx * 0.06, ey, 0.55), (0.035, 0.035, 0.55), name="leg"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.3, ey, 1.6), (0.05, 0.05, 0.85), rot=(0, sx * 9, 0), name="arm"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.09, ey, 0.6), (0.06, 0.06, 0.62), rot=(0, sx * 3, 0), name="leg"))
 for o in ent:
     h.assign(o, ENT)
     o.hide_render = not ENTITY
@@ -244,7 +243,7 @@ LENS = 20
 CAMS = {
     "s1": ((0.0, 0.0, 1.55), (1.05, 8.0, 1.45)),
     "s2": ((12.0, -1.0, 1.15), (12.25, 9.0, 1.55)),
-    "s3": ((-0.5, 1.2, 1.55), (-0.1, 3.4, 4.6)),
+    "s3": ((-0.6, 0.6, 1.55), (0.5, 3.6, 3.5)),
     "s4": ((X0, CY, 1.55), (X0, 8.0, 1.6)),
     "s5": ((X0 - 0.3, CY + 0.3, 1.45), (X0 + 1.4, 6.0, 0.2)),
 }
@@ -303,5 +302,21 @@ if os.environ.get("PROJ"):
                     dx = (p1[0] - p0[0]) / nstep
                     sw = max(1, min(4, round(gap / 12)))
                     cols.setdefault(sw, []).append(f"M{p0[0]:.0f} {p0[1]:.0f}" + "l" + " ".join([f"{dx:.1f} {dy:.1f}".replace(".0 ", " ").replace("-0.", "-.").replace(" 0.", " .")] * nstep))
-        res[n] = {"vp": [round(fx), round(fy)], "wp": "".join(lines), "cv": {k: "".join(v) for k, v in cols.items()}}
+        # ceiling seams every 0.6 (x) and 1.2 (y) m within 16 m, clipped to the near plane
+        inv = cam.matrix_world.inverted()
+        def seg(p, q):
+            a, b = inv @ Vector(p), inv @ Vector(q)
+            if a.z > -0.15 and b.z > -0.15:
+                return ""
+            if a.z > -0.15:
+                a = a + (b - a) * ((a.z + 0.15) / (a.z - b.z))
+            if b.z > -0.15:
+                b = b + (a - b) * ((b.z + 0.15) / (b.z - a.z))
+            A, B = P(*(cam.matrix_world @ a)), P(*(cam.matrix_world @ b))
+            return f"M{A[0]:.0f} {A[1]:.0f}L{B[0]:.0f} {B[1]:.0f}"
+        cx, cy = cam.location.x, cam.location.y
+        x0, y0 = round(cx / 0.6) * 0.6, round(cy / 1.2) * 1.2
+        grid = [seg((x0 + i * 0.6, cy - 3, H), (x0 + i * 0.6, cy + 10, H)) for i in range(-16, 17)]
+        grid += [seg((cx - 10, y0 + j * 1.2, H), (cx + 10, y0 + j * 1.2, H)) for j in range(-2, 9)]
+        res[n] = {"grid": "".join(grid), "vp": [round(fx), round(fy)], "wp": "".join(lines), "cv": {k: "".join(v) for k, v in cols.items()}}
     json.dump(res, open(os.environ["PROJ"], "w"))

@@ -109,8 +109,8 @@ css_s = "".join(css) + """
 @keyframes rp{0%{transform:scale(.3);opacity:.25}100%{transform:scale(1.6);opacity:0}}
 .va{animation:va 11s ease-in-out infinite;opacity:.3}
 @keyframes va{0%{transform:translateY(20px);opacity:0}40%{opacity:.35}100%{transform:translateY(-90px);opacity:0}}
-.ld{transform-origin:1395px 236px;animation:ladle 36s ease-in-out infinite}
-.bl{transform-origin:1505px 360px;animation:bloom 36s ease-out infinite,bloomo 36s ease-in-out infinite;opacity:0}
+.ld{transform-origin:1286px 392px;animation:ladle 36s ease-in-out infinite}
+.bl{transform-origin:1404px 520px;animation:bloom 36s ease-out infinite,bloomo 36s ease-in-out infinite;opacity:0}
 .gw{animation:gw 5s ease-in-out infinite}
 @keyframes gw{0%,100%{opacity:.7}50%{opacity:1}}
 .hz{animation:hz 4s ease-in-out infinite}
@@ -130,11 +130,62 @@ css_s = "".join(css) + """
 """
 
 # ---------- defs ----------
-tm, sv, bm, ic = part("tm"), part("sv"), part("bm"), part("ic")
+tm, bm, ic = part("tm"), part("bm"), part("ic")
 U = lambda i, w, h: f'<use href="#{i}" width="{w}" height="{h}"/>'
-TMW, TMH, SVW, SVH, BMW, BMH = 480.9, 440, 623.2, 400, 455, 420
+TMW, TMH, BMW, BMH = 480.9, 440, 455, 420
 
-defs = f"""<defs>{tm}{sv}{bm}{ic}
+# ---------- sauna, drawn flat (tracing melted the slats): cedar boards converging to a vanishing point on the left ----------
+VP = (200, 420)
+
+
+def slat(y0, y1, x0=980, x1=1600):
+    k = (x0 - VP[0]) / (x1 - VP[0])
+    Y = lambda y: f(VP[1] + (y - VP[1]) * k)
+    return f"M{x1} {y0}V{y1}L{x0} {Y(y1)}V{Y(y0)}z"
+
+
+def slats(rows):
+    return "".join(slat(a, a + h) for a, h in rows)
+
+
+# tier: two seat-top boards, the seat lip, three riser boards (y at x=1600, 3-4 px dark gaps)
+TIERS = [380, 494, 618]
+tops1 = slats([(TIERS[0] + d, 13) for d in (0, 16)])  # behind a seated man
+tops23 = slats([(t + d, 13) for t in TIERS[1:] for d in (0, 16)])
+lip1 = slats([(TIERS[0] + 33, 20)])
+wall = slats([(y, 30) for y in range(-10, 376, 34)])
+sauna_back = (f'<g id="snb"><path d="{slat(-14, 376)}" fill="#120502"/><path d="{wall}" fill="url(#wl)"/>'
+              f'<path d="{slat(376, 470)}" fill="#160703"/><path d="{tops1}" fill="url(#wt)"/></g>')
+sauna_front = (f'<g id="snf"><path d="{slat(410, 760)}" fill="#160703"/><path d="{lip1}{slats([(t + 33, 21) for t in TIERS[1:]])}" fill="url(#wp)"/>'
+               f'<path d="{slats([(t + d, 17) for t in TIERS for d in (57, 77, 97)])}" fill="url(#wr)"/>'
+               f'<path d="{tops23}" fill="url(#wt)"/></g>')
+WG = lambda i, a, b: (f'<linearGradient id="{i}" gradientUnits="userSpaceOnUse" x1="980" x2="1600">'
+                      f'<stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>')
+stones = "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{rx * .72:.0f}"/>' for x, y, rx in [
+    (1272, 632, 22), (1318, 636, 24), (1366, 634, 23), (1414, 636, 24), (1462, 632, 22),
+    (1294, 600, 23), (1342, 604, 24), (1392, 602, 25), (1440, 600, 23),
+    (1268, 584, 18), (1318, 572, 23), (1368, 570, 25), (1418, 572, 23), (1466, 582, 18),
+    (1342, 543, 22), (1394, 540, 23), (1444, 552, 18), (1296, 552, 18), (1370, 516, 20)])
+bars = "".join(f"M{x} 556V652" for x in range(1258, 1490, 23))
+stove = f"""<ellipse cx="1370" cy="768" rx="150" ry="14" fill="#000" opacity=".5"/>
+<path fill="#0c0503" d="M1275 750h14v18h-14zM1451 750h14v18h-14z"/>
+<rect x="1262" y="648" width="216" height="106" rx="4" fill="url(#stl)" stroke="#ffb347" stroke-opacity=".35"/>
+<path class="gw" fill="#ff7a1a" d="M1300 688h140v5h-140zM1300 703h140v5h-140zM1300 718h140v5h-140z"/>
+<ellipse class="gw" cx="1370" cy="600" rx="150" ry="70" fill="url(#glow)"/>
+<g fill="url(#stn)" stroke="#ff9a3a" stroke-opacity=".45" stroke-width="1.5">{stones}</g>
+<path d="{bars}M1250 556h240M1250 652h240" stroke="#0c0503" stroke-width="5" stroke-linecap="round" opacity=".9"/>"""
+twl = ('<g id="twl"><path fill="url(#tw)" stroke="#ffb347" stroke-opacity=".5" d="M118 128C125 102 150 92 188 90c10 12 42 12 54 0 '
+       '43-2 83 2 100 22 8 28 6 58 2 80-24-14-44-20-54-12-30-12-80-8-110 2-20-10-40-6-58 8-6-20-8-40-4-62z"/>'
+       '<path fill="none" stroke="#9c6f45" stroke-width="2" stroke-linecap="round" opacity=".6" d="M150 112c-4 20-2 40 4 62M300 108c6 22 6 44 2 66M214 120c6 16 18 20 30 8"/></g>')
+
+defs = f"""<defs>{tm}{bm}{ic}{sauna_back}{sauna_front}{twl}
+{WG("wl", "#1e0a04", "#5a260c")}{WG("wt", "#5a2a10", "#f0a860")}{WG("wp", "#4a200c", "#d88a48")}{WG("wr", "#2a1006", "#8a4420")}
+<linearGradient id="stl" x2="0" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#0e0604"/></linearGradient>
+<radialGradient id="stn" cx=".4" cy=".3"><stop offset="0" stop-color="#8a7464"/><stop offset=".7" stop-color="#3a2b22"/><stop offset="1" stop-color="#1a100b"/></radialGradient>
+<linearGradient id="tw" x2="0" y2="1"><stop offset="0" stop-color="#f6e6cc"/><stop offset="1" stop-color="#c79a6c"/></linearGradient>
+<linearGradient id="fd" gradientUnits="userSpaceOnUse" x1="980" x2="1200"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="mf"><rect width="1600" height="900" fill="url(#fd)"/></mask>
+<clipPath id="cseat"><rect width="455" height="338"/></clipPath>
 <radialGradient id="vap"><stop offset="0" stop-color="#e8fbff" stop-opacity=".55"/><stop offset="1" stop-color="#e8fbff" stop-opacity="0"/></radialGradient>
 <radialGradient id="cold" cx=".25" cy=".3" r=".9"><stop offset="0" stop-color="#0f3a4f"/><stop offset=".55" stop-color="#0a2533"/><stop offset="1" stop-color="#06141c"/></radialGradient>
 <radialGradient id="heat" cx=".85" cy=".75" r=".9"><stop offset="0" stop-color="#c25a14"/><stop offset=".35" stop-color="#6e2a0b"/><stop offset=".75" stop-color="#2a0e04"/><stop offset="1" stop-color="#140602"/></radialGradient>
@@ -187,7 +238,7 @@ water_ice = ices([(50, 188), (110, 212), (395, 175), (350, 196), (140, 172)], .9
 
 s1 = f"""<g id="s1" class="sc" opacity="0"><rect width="1600" height="900" fill="url(#cold)"/>
 <g id="k1" class="cam"><g class="pl-l"><g transform="translate(-20 80) scale(1.3)"><g mask="url(#m1)">{U("tm", TMW, TMH)}</g></g>
-<g fill="url(#vap)"><ellipse class="pl" cx="460" cy="132" rx="70" ry="34"/><ellipse class="pl" style="animation-delay:-.4s" cx="525" cy="106" rx="95" ry="44"/><ellipse class="pl" style="animation-delay:-.8s" cx="595" cy="84" rx="125" ry="55"/></g></g>
+<g fill="url(#vap)"><ellipse class="pl" cx="350" cy="122" rx="45" ry="24"/><ellipse class="pl" style="animation-delay:-.4s" cx="392" cy="98" rx="65" ry="32"/><ellipse class="pl" style="animation-delay:-.8s" cx="448" cy="76" rx="90" ry="42"/></g></g>
 <g class="pl-r"><path stroke="#bfefff" stroke-width="22" stroke-dasharray="2 14" opacity=".14" d="M1530 640V160"/>
 <path class="tk" stroke="#bfefff" stroke-width="22" stroke-dasharray="2 14" opacity=".75" d="M1530 640V160"/>
 {label("30", 1514, 130, 14, op=.7)}</g></g></g>"""
@@ -201,13 +252,14 @@ s2 = f"""<g id="s2" class="sc"><rect width="1600" height="900" fill="url(#cold)"
 {water_ice}{vapor([(200, 120, 90), (300, 110, 80), (110, 160, 70), (400, 150, 70)])}</g></g>
 <g class="pl-h">{thermo('transform="translate(0 262.3) scale(1 .17)"', label("3°C", 1350, 230, 40, w=2.6) + label("02:47", 1350, 140, 22, "#8fd0e6"))}</g></g></g>"""
 
-ladle = ('<g class="ld" fill="#2a1207" stroke="#ffb347" stroke-width="1.4" stroke-opacity=".6">'
-         '<path d="M1390 232l96 84 8-9-96-84c-4-3-11 5-8 9z"/><path d="M1470 318c0-22 34-34 50-16 12 14 2 36-20 38-18 2-30-8-30-22z"/></g>')
+ladle = ('<g class="ld"><path d="M1286 392l92 88" stroke="#2a1006" stroke-width="13" stroke-linecap="round"/>'
+         '<path d="M1286 392l92 88" stroke="#c07a3e" stroke-width="8" stroke-linecap="round"/>'
+         '<path d="M1372 478c0 26 14 38 32 38s32-12 32-38z" fill="#2a1207" stroke="#ffb347" stroke-opacity=".7" stroke-width="1.5"/>'
+         '<ellipse cx="1404" cy="478" rx="32" ry="8" fill="#5a3a22" stroke="#ffd08a" stroke-opacity=".7" stroke-width="1.5"/></g>')
 s3 = f"""<g id="s3" class="sc" opacity="0"><rect width="1600" height="900" fill="url(#heat)"/>
-<g id="k3" class="cam"><g class="pl-r"><g transform="translate(990 350) scale(.95)"><g class="hz" opacity=".1">{U("sv", SVW, SVH)}</g>{U("sv", SVW, SVH)}</g>
-<ellipse class="gw" cx="1510" cy="400" rx="90" ry="40" fill="url(#glow)"/>
-{ladle}<ellipse class="bl" cx="1505" cy="300" rx="120" ry="90" fill="url(#vap)"/>
-{vapor([(1450, 330, 60), (1540, 300, 70), (1300, 380, 80)])}</g></g></g>"""
+<g id="k3" class="cam"><g class="pl-r"><g mask="url(#mf)"><use href="#snb"/><use href="#snf"/></g>
+{stove}{ladle}<ellipse class="bl" cx="1404" cy="430" rx="150" ry="110" fill="url(#vap)"/>
+{vapor([(1340, 480, 60), (1460, 470, 70), (1200, 420, 80)])}</g></g></g>"""
 
 hr = "M80 140"
 x, y = 80, 140
@@ -216,7 +268,9 @@ while x < 1500:
     hr += f"L{f(x + 30)} {f(base)}l6-4 6 4 8 0 5 10 7-40 7 46 6-16h{f(26 if x < 900 else 14)}"
     x += 30 + 38 + (26 if x < 900 else 14)
 s4 = f"""<g id="s4" class="sc" opacity="0"><rect width="1600" height="900" fill="url(#heat)"/><rect width="1600" height="900" fill="#140602" opacity=".35"/>
-<g id="k4" class="cam"><g class="pl-r"><g transform="translate(1080 210) scale(.95)">{U("bm", BMW, BMH)}</g>
+<g id="k4" class="cam"><g class="pl-r"><g mask="url(#mf)" transform="translate(0 118)"><use href="#snb"/><g class="hz" opacity=".1"><use href="#snb"/></g></g>
+<g transform="translate(1080 210) scale(.95)"><g clip-path="url(#cseat)">{U("bm", BMW, BMH)}</g><use href="#twl"/></g>
+<g mask="url(#mf)" transform="translate(0 118)"><use href="#snf"/></g>
 {vapor([(1300, 220, 80), (1200, 260, 60)])}</g>
 <path d="{hr}" {HUD} stroke="#ffb347" stroke-width="1.6" opacity=".22"/>
 <path class="hr" d="{hr}" pathLength="1" stroke-dasharray="1" {HUD} stroke="#ffd08a" stroke-width="2" opacity=".85"/>

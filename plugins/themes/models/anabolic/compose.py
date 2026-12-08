@@ -195,25 +195,25 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <rect x="1350" y="196" width="40" height="44" rx="8"/><rect x="1420" y="200" width="40" height="40" rx="8"/><rect x="1490" y="192" width="44" height="48" rx="8"/>
 <rect x="1350" y="372" width="44" height="48" rx="8"/><rect x="1428" y="380" width="38" height="40" rx="8"/><rect x="1500" y="368" width="48" height="52" rx="8"/>
 <rect x="1346" y="548" width="50" height="52" rx="8"/><rect x="1430" y="552" width="46" height="48" rx="8"/></g>
-<g class="breath"><g transform="translate(50 30)">{P["ge"]}<g clip-path="url(#gec)"><rect class="redin" width="400" height="600" fill="#b3121b" opacity="0"/></g></g></g>
+<g class="breath"><g transform="translate(50 30)">{P["ge"]}<g clip-path="url(#gec)"><rect class="redin" width="420" height="660" fill="#b3121b" fill-opacity=".5" opacity="0"/></g></g></g>
 <g class="dust" fill="#cfc6c0" opacity=".5"><circle cx="200" cy="300" r="1.5"/><circle cx="320" cy="420" r="1"/><circle cx="150" cy="520" r="1.2"/><circle cx="420" cy="260" r="1"/><circle cx="260" cy="610" r="1.4"/><circle cx="380" cy="700" r="1"/><circle cx="110" cy="380" r="1"/></g>
 <rect y="640" width="1600" height="260" fill="url(#fog)"/>
 </g></g>
 <!-- scene 2: the pump, biceps close-up, side lit -->
 <g class="s2" opacity="0"><g class="c2">
 <rect width="1600" height="900" fill="url(#side)"/>
-<g class="peak"><g transform="translate(1110 10)">{P["arm"]}<rect x="-10" y="0" width="150" height="800" fill="url(#lfade)"/>
-<g class="vein" fill="none" stroke="#ff7a66" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M352 90C362 170 392 230 398 320"/><path d="M338 160C346 220 364 262 372 316"/></g>
+<g class="peak"><g transform="translate(1110 10)">{P["arm"]}<rect x="-10" y="0" width="240" height="800" fill="url(#lfade)"/>
+<g class="vein" fill="none" stroke="#ff7a66" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M352 60C372 150 410 240 420 340"/><path d="M364 150C382 214 396 262 402 330"/><path d="M215 425C262 382 318 362 368 402"/></g>
 </g></g>
 <g class="fall" fill="#e8e2de" opacity=".35"><circle cx="1180" cy="200" r="1.5"/><circle cx="1290" cy="120" r="1"/><circle cx="1420" cy="300" r="1.3"/><circle cx="1520" cy="160" r="1"/><circle cx="1240" cy="420" r="1.2"/><circle cx="1470" cy="480" r="1"/></g>
-<rect y="620" width="1600" height="280" fill="url(#fog)"/>
+<rect y="540" width="1600" height="360" fill="url(#fog)"/>
 </g>
 <g class="cloud"><ellipse cx="0" cy="420" rx="700" ry="420" fill="url(#puff)"/></g></g>
 <!-- scene 3: the glass -->
 <g class="s3" opacity="0"><g class="c3">
 <rect width="1600" height="900" fill="url(#back)"/>
 <g class="chr" opacity="0"><use href="#props" x="-4" filter="url(#rf)"/><use href="#props" x="4" filter="url(#cf)"/></g>
-<g id="props">{PROPS}</g>
+<g id="props" transform="matrix(1.2 0 0 1.2 -216 -80)">{PROPS}</g>
 <g transform="skewX(-14)"><rect class="sweep" x="1180" y="240" width="70" height="320" fill="url(#band)"/></g>
 </g>
 <rect class="wipe" x="0" y="0" width="300" height="900" fill="url(#sleeve)"/></g>
@@ -235,9 +235,9 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <g class="s6" opacity="0"><g class="c6">
 <rect width="1600" height="900" fill="#070506"/>
 <rect width="1600" height="900" fill="url(#exit)"/><rect x="1500" y="40" width="90" height="34" rx="3" fill="#ff2a22" opacity=".75"/>
-<rect x="30" y="40" width="460" height="600" fill="url(#mirror)" stroke="#2a2627" stroke-width="6"/>
-<g class="lag" opacity=".6"><use href="#dbl" x="110" y="130" width="250" height="410"/></g>
-<g class="breath" style="transform-origin:230px 640px"><use href="#bk" x="60" y="90" width="360" height="580"/></g>
+<rect x="150" y="60" width="380" height="540" fill="url(#mirror)" stroke="#2a2627" stroke-width="6"/>
+<g class="lag" opacity=".7"><use href="#dbl" x="270" y="150" width="220" height="360"/></g>
+<g class="breath" style="transform-origin:230px 640px"><use href="#bk" x="0" y="90" width="360" height="580"/></g>
 {IRON}
 <g class="fall" fill="#e8e2de" opacity=".3"><circle cx="1200" cy="300" r="1.4"/><circle cx="1260" cy="320" r="1"/><circle cx="1350" cy="310" r="1.2"/><circle cx="1400" cy="330" r="1"/></g>
 <rect y="600" width="1600" height="300" fill="url(#fog)"/>

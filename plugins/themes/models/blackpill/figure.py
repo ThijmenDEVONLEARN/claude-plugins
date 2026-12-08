@@ -29,10 +29,10 @@ core = [((0, 0.04, 0.30), 0.16, (1.25, 0.95, 0.75)),          # pelvis on the cu
 h.assign(h.metaballs(core, "body", resolution=0.012), cloth)
 # hood: bowed head, brim reaching forward past the face, the hoodie point at the top back,
 # and a fold where it drops onto the neck
-hood = [((0, -0.27, 0.90), 0.14, (0.95, 1.15, 1.0), (-30, 0, 0)),   # skull
-        ((0, -0.39, 0.86), 0.10, (1.05, 1.0, 0.95)),                # brim over the face
-        ((0, -0.18, 1.00), 0.065, (0.7, 0.9, 1.5), (45, 0, 0)),     # pointed top-back of the hood
-        ((0, -0.17, 0.81), 0.10, (1.5, 0.9, 0.6))]                  # fold at the neck
+hood = [((0, -0.27, 0.88), 0.12, (0.95, 1.2, 1.0), (-40, 0, 0)),   # skull, bowed
+        ((0, -0.40, 0.84), 0.07, (1.0, 1.5, 0.6), (-50, 0, 0)),     # brim: the peak over the face
+        ((0, -0.20, 0.97), 0.05, (0.7, 1.0, 1.4), (50, 0, 0)),      # slight point at the top back
+        ((0, -0.17, 0.79), 0.10, (1.5, 0.9, 0.6))]                  # fold at the neck
 h.assign(h.metaballs(hood, "hood", resolution=0.008), cloth)
 
 for s in (1, -1):
@@ -47,13 +47,13 @@ h.assign(h.metaballs(limb((0.21, -0.16, 0.76), (0.19, -0.34, 0.70), 0.055, 0.048
 h.assign(h.metaballs(limb((0.19, -0.34, 0.70), (0.08, -0.50, 0.52), 0.045, 0.035)
                      + [((0.07, -0.52, 0.47), 0.035, (0.8, 1, 1.3))], "farmL", resolution=0.01), cloth)
 # right (-X, camera side): elbow on the knee, forearm forward and a little up, short cigarette
-h.assign(h.metaballs(limb((-0.21, -0.16, 0.76), (-0.19, -0.34, 0.70), 0.055, 0.048), "uarmR", resolution=0.01), cloth)
-wrist = (-0.21, -0.60, 0.76)
-h.assign(h.metaballs(limb((-0.19, -0.34, 0.70), wrist, 0.045, 0.035)
-                     + [((-0.215, -0.65, 0.76), 0.036, (0.9, 1.2, 0.8))], "farmR", resolution=0.01), cloth)
-cig = h.prim("cylinder", (-0.225, -0.70, 0.785), (0.006, 0.006, 0.022), rot=(-55, 0, 0), name="cig")
+h.assign(h.metaballs(limb((-0.21, -0.16, 0.76), (-0.23, -0.34, 0.70), 0.055, 0.048), "uarmR", resolution=0.01), cloth)
+wrist = (-0.22, -0.58, 0.66)
+h.assign(h.metaballs(limb((-0.23, -0.34, 0.70), wrist, 0.045, 0.035)
+                     + [((-0.225, -0.62, 0.62), 0.036, (0.9, 1.0, 1.3))], "farmR", resolution=0.01), cloth)
+cig = h.prim("cylinder", (-0.23, -0.665, 0.625), (0.006, 0.006, 0.022), rot=(-70, 0, 0), name="cig")
 h.assign(cig, h.mat("paper", (0.8, 0.78, 0.72), rough=0.5))
-tip = h.prim("sphere", (-0.225, -0.717, 0.798), (0.008, 0.008, 0.008), name="tip")
+tip = h.prim("sphere", (-0.23, -0.686, 0.632), (0.008, 0.008, 0.008), name="tip")
 h.assign(tip, h.mat("ember", (1, 0.3, 0.05), emit=(1, 0.35, 0.05, 30)))
 
 w = bpy.data.worlds.new("w")
@@ -63,8 +63,7 @@ w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 # weak cool light from behind-right/above: tops of arm, knee and hood a shade lighter
 h.light("AREA", (-1.6, 1.4, 1.8), (0, -0.3, 0.5), energy=60, color=(0.6, 0.7, 0.85), size=1.5, name="cool")
 
-# 3/4 from behind-right, a bit above: hood against the sky, forearm and hand clear of the body
-h.camera((-1.7, 1.6, 1.25), (-0.05, -0.25, 0.5), lens=45, name="back")
-for d in (60, 75):   # alternative angles, compared once
-    t = math.radians(d)
-    h.camera((-2.35 * math.sin(t), 2.35 * math.cos(t) - 0.25, 1.25), (-0.05, -0.25, 0.5), lens=45, name=f"a{d}")
+# 3/4 from behind-right (60 deg off the back), a bit above: hood peak in profile,
+# forearm on the knee and the hand clear of the body (compared with 45 and 75 deg)
+t = math.radians(60)
+h.camera((-2.35 * math.sin(t), 2.35 * math.cos(t) - 0.25, 1.25), (-0.05, -0.25, 0.5), lens=45, name="back")

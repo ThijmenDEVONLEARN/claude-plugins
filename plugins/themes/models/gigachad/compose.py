@@ -35,9 +35,9 @@ css = f"""
 @keyframes o3{{0%,{P(14.9)}{{opacity:0}}{P(15)},{P(23)}{{opacity:1}}{P(24.5)},100%{{opacity:0}}}}
 @keyframes oh{{0%,{P(14.9)}{{opacity:0}}{P(15)},{P(24)}{{opacity:1}}{P(25)},100%{{opacity:0}}}}
 @keyframes o4{{0%,{P(23)}{{opacity:0}}{P(24.5)},{P(29.6)}{{opacity:1}}{P(30)},100%{{opacity:0}}}}
-#c1{{transform-origin:1300px 510px;animation-name:c1;animation-timing-function:ease-in-out}}
+#c1{{transform-origin:1320px 520px;animation-name:c1;animation-timing-function:ease-in-out}}
 @keyframes c1{{0%{{transform:none}}{P(9.2)},{P(29)}{{transform:scale(1.08)}}{P(29.5)},100%{{transform:none}}}}
-#c5{{transform-origin:1268px 372px;animation-name:c5;animation-timing-function:ease-in-out}}
+#c5{{transform-origin:1280px 365px;animation-name:c5;animation-timing-function:ease-in-out}}
 @keyframes c5{{0%,{P(29.5)}{{transform:none}}{P(30)}{{transform:scale(1.6)}}100%{{transform:none}}}}
 #c2{{transform-origin:300px 450px;animation-name:c2}}
 @keyframes c2{{0%,{P(8)}{{transform:scale(1.04)}}{P(16)},100%{{transform:translate(-40px,0) scale(1.1)}}}}
@@ -101,7 +101,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 <!-- scene 4: the marble torso -->
-<g id="s4" class="a" opacity="0"><g id="c4" class="a"><g transform="translate(1040 -60) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
+<g id="s4" class="a" opacity="0"><g id="c4" class="a"><g transform="translate(1040 -100) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
 <g clip-path="url(#ct)"><rect id="w4" class="a" x="-50" y="620" width="620" height="240" fill="url(#swv)"/></g></g></g></g>
 <!-- scene 3: marble bust, halo, laurel, columns -->
 <g id="halo" class="a" opacity="0"><circle cx="1292" cy="300" r="260" fill="none" stroke="#c9992e" stroke-width="1.5" opacity=".8"/><circle cx="1292" cy="300" r="246" fill="none" stroke="#c9992e" stroke-width=".6" opacity=".35"/></g>
@@ -117,7 +117,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <use id="r2" class="a r" href="#hp-2" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-2" fill="#20d4ff" style="--d:2px"/></g></g></g>
 <rect id="bar" class="a" x="-600" width="600" height="900" fill="#050505"/>
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
-<g id="s1" class="a"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1040 190) scale(1.14)"><use href="#hq" width="542.6" height="640"/>
+<g id="s1" class="a"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1020 150) scale(1.3)"><use href="#hq" width="542.6" height="640"/>
 <g clip-path="url(#ch)"><g transform="skewX(-20)"><rect id="w1" class="a" x="-200" y="-40" width="200" height="760" fill="url(#sw)" opacity="0"/></g></g>
 <use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g>
 <!-- iris close into scene 5 -->

@@ -65,7 +65,10 @@ def ring_head(name):
         (-90 + 50, -0.018, 14, 0.02, 0.008), (-90 - 50, -0.018, 14, 0.02, 0.008),     # cheekbones
         (-90, -0.088, 22, 0.005, -0.009),                                             # mouth line
         (-90, -0.072, 18, 0.012, 0.006),                                              # upper lip
-        (-90, -0.14, 4, 0.012, -0.006)]                                               # cleft
+        (-90, -0.14, 4, 0.012, -0.006),                                               # cleft
+        (-90 + 52, -0.06, 16, 0.022, -0.011), (-90 - 52, -0.06, 16, 0.022, -0.011),   # hollow under the cheekbone
+        (-90, -0.125, 26, 0.022, 0.008),                                              # chin pushed forward
+        (-90 + 75, -0.105, 18, 0.03, 0.006), (-90 - 75, -0.105, 18, 0.03, 0.006)]     # jaw corner flare
     N = 28
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -152,7 +155,7 @@ if VIEW == "p":
     h.light("AREA", (-1.2, 0.6, Z - 0.9), (0, -0.05, Z - 0.12), 160, size=0.2, name="rimjaw")
     h.light("AREA", (1.2, 1.4, Z + 0.3), T, 60, size=0.3, name="rimback")
 else:
-    k = h.light("SPOT", (-2.6, -1.1, Z + 2.0), (0, -0.05, Z - 0.02), 2600, size=0.05, name="key")  # hard key upper left
+    k = h.light("SPOT", (-2.6, -1.1, Z + 2.0), (0, -0.05, Z - 0.02), 1100, size=0.05, name="key")  # hard key upper left
     k.data.spot_size, k.data.spot_blend = math.radians(9), 0.6    # pool on the face, body falls off
     h.light("AREA", (1.0, 1.9, Z + 0.4), T, 200, size=0.25, name="rim")        # edge on jaw/shoulder
     h.light("AREA", (-1.4, -0.8, Z - 0.9), (0, 0, Z - 0.13), 25, size=0.3, name="jawlift")
