@@ -27,8 +27,8 @@ def rot(p, c, deg):
 
 if POSE == "A":
     # fist below the chin, index straight up to the lips
-    F = [(12.4, -6.2, 1.0), (12.6, -8.6, 1.0), (12.8, -11.0, 1.0), (13.1, -13.6, 1.0)]   # index tip -> knuckle
-    fist_c, ang = (14.2, -16.0), 0
+    F = [(12.3, -6.0, 1.0), (12.5, -8.4, 1.0), (12.7, -10.8, 1.0), (13.0, -13.4, 1.0)]   # index tip -> knuckle
+    fist_c, ang = (13.9, -15.8), 0
 else:
     # index lies along the jaw border, tip just under the ear lobe, knuckle under the chin
     F = [(0.6, -7.4, 6.2), (3.2, -8.9, 6.0), (5.8, -10.3, 5.6), (8.4, -11.8, 5.0)]
@@ -38,10 +38,10 @@ finger("index", F, [1.5, 1.65, 1.8, 1.95])
 # palm + curled middle/ring/little fingers + thumb, as one fused metaball fist
 cx, cy = fist_c
 blobs = [((cx, cy, 1.5), 3.4, (1.0, 1.25, 0.85)),                      # palm
-         ((cx + 2.6, cy + 1.2, 1.8), 1.15, (1.1, 0.9, 1.0)),             # curled middle
-         ((cx + 2.9, cy - 0.8, 1.6), 1.1, (1.1, 0.9, 1.0)),              # ring
-         ((cx + 2.7, cy - 2.6, 1.3), 1.0, (1.1, 0.9, 1.0)),              # little
-         ((cx - 0.8, cy + 1.6, 3.6), 1.0, (1.6, 0.8, 0.8), (0, 0, 35)),  # thumb over the fingers
+         ((cx - 2.4, cy + 0.6, 1.8), 1.15, (1.1, 0.9, 1.0)),             # curled middle
+         ((cx - 2.6, cy - 1.3, 1.6), 1.1, (1.1, 0.9, 1.0)),              # ring
+         ((cx - 2.3, cy - 3.0, 1.3), 1.0, (1.1, 0.9, 1.0)),              # little
+         ((cx - 1.0, cy + 2.2, 3.6), 1.0, (1.6, 0.8, 0.8), (0, 0, 35)),  # thumb over the fingers
          ((cx + 3.5, cy - 8.0, 1.0), 2.3, (1.0, 2.6, 0.9), (0, 0, 28)),  # wrist / forearm, out of frame
          ((cx + 6.5, cy - 15.0, 1.0), 2.8, (1.0, 2.6, 0.9), (0, 0, 28))]
 if POSE == "B":

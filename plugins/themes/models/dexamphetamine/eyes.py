@@ -2,6 +2,7 @@
 #   $PY ../../tools/render.py eyes.py --out r
     ((0, -0.027, 0.0), 0.008, (1.1, 1.0, 2.4)),               # nose bridge, running up into the brow
     ((0, -0.031, -0.03), 0.011, (1.3, 1.0, 2.0)),              # nose, broad so its front catches the light
+    ((0, -0.031, -0.03), 0.011, (1.3, 1.0, 2.0)),              # nose, broad so its front catches the light
 # the skin layer only. The open eye (almond opening, whites, iris #0c2a2c, pupil, glints) and
 # the blink lid are drawn as SVG paths on top in the theme, so the blink can cover the iris
 # exactly. Real scale in metres; face looks along -Y at the camera (the monitor sits under it).
