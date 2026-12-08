@@ -1,9 +1,9 @@
 # Compose sketches/looksmaxxing.svg from the traced bust views.
 # usage: python3 compose.py <workdir with r/<v>.png, <v>.part, <v>.json> <out.svg>
 # Renders: VIEW=<v> LMOUT=<workdir> render.py bust.py --out <workdir>/r --samples 16   (v = front, profile, tq, before, eyes)
-# Traces (5 tones, matte plaster): trace.py r/<v>.png --layers 5 --height 600 --scale .8 --id <v> --thresholds 40,88,124,190
-#   --ramp "#0a0b0d,#23252b,#575c66,#9aa1ad,#e4ebfa" (front, profile, tq; eyes without --height);
-#   before: --layers 4 --scale .5 --thresholds 40,95,190 --ramp "#0b0c0e,#1d1f24,#3c4049,#6b707a"
+# Traces (5 tones, matte plaster): trace.py r/<v>.png --layers 5 --height 600 --scale .8 --id <v> --thresholds 40,90,128,228
+#   --ramp "#0a0a0c,#25262a,#4f5056,#8a8984,#dfe3ea" (front, profile, tq; eyes without --height);
+#   before: --layers 4 --scale .5 --thresholds 40,95,200 --ramp "#0b0b0d,#1d1e21,#3a3b3f,#66676a"
 import json, math, sys
 from PIL import Image
 
@@ -60,9 +60,9 @@ s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="R"><g class="cam" style=
 <g fill="none" stroke="{G}" stroke-width="1.6"><path class="dr" pathLength="1" d="{P(me, go, ramus_top)}"/>
 <path class="lb" d="{arc}" style="animation-delay:calc(var(--d) + .6s)"/></g>
 <g fill="{G}"><circle cx="{me[0]}" cy="{me[1]}" r="3"/><circle cx="{go[0]}" cy="{go[1]}" r="3.5"/><circle cx="{ramus_top[0]:.1f}" cy="{ramus_top[1]:.1f}" r="3"/></g>
-<path d="M{go[0] + 40} {go[1] + 6}l60 60h130" fill="none" stroke="{G}" stroke-opacity=".5" class="lb"/>
-{T(go[0] + 104, go[1] + 60, "GONIAL ANGLE 118&#176;", 13)}
-{T(go[0] + 104, go[1] + 80, "RAMUS / MANDIBLE", 10, extra='opacity=".6"')}
+<path d="M{go[0] + 30} {go[1] + 6}l36 54h120" fill="none" stroke="{G}" stroke-opacity=".5" class="lb"/>
+{T(go[0] + 70, go[1] + 54, "GONIAL ANGLE 118&#176;", 13)}
+{T(go[0] + 70, go[1] + 74, "RAMUS / MANDIBLE", 10, extra='opacity=".6"')}
 </g></g></g>'''
 
 # ---------- scene 2: front scan ----------
@@ -95,13 +95,13 @@ s2 = f'''<g id="s2" class="sc" opacity="0" style="--d:-30s"><g class="R"><g clas
 <path class="ms" d="{mesh_d}" fill="none" stroke="#a9c4e6" stroke-opacity=".45" stroke-width=".8"/>
 <g class="dt" fill="#a9c4e6">{dot_svg}</g>
 <g class="sb"><rect x="{FX - 60}" y="40" width="390" height="70" fill="url(#scan)"/><path d="M{FX - 60} 110h390" stroke="#cfe0f5" stroke-width="1.2"/></g>
-{T(FX + 300, 150, "FACE SCAN", 12, "end")}{T(FX + 300, 170, str(len(dots)) + " PTS", 10, "end", extra='opacity=".6"')}
+{T(FX + 335, 150, "FACE SCAN", 12, "end")}{T(FX + 335, 170, str(len(dots)) + " PTS", 10, "end", extra='opacity=".6"')}
 </g></g></g>'''
 
 # ---------- scene 3: eye macro / canthal tilt (own close render, left third) ----------
-S = 1.25
-ox = round(60 - (LMS["eyes"]["eyeR_out"][0] * SZ["eyes"][0] - BB["eyes"][0]) * S, 1)
-oy = 150
+S = 1.5
+ox = round(80 - (LMS["eyes"]["eyeR_out"][0] * SZ["eyes"][0] - BB["eyes"][0]) * S, 1)
+oy = 27
 E3 = lambda k: L("eyes", k, ox, oy, S)
 
 
@@ -116,8 +116,8 @@ irisR, irisL = mpt("eyeR_in", "eyeR_out"), mpt("eyeL_in", "eyeL_out")
 hz = E3("eyeR_in")[1]
 cnr = "".join(f'<circle cx="{x}" cy="{y}" r="3.2"/>' for x, y in (E3("eyeR_in"), E3("eyeR_out"), E3("eyeL_in"), E3("eyeL_out")))
 s3 = f'''<g id="s3" class="sc sw" opacity="0" style="--d:-24s" clip-path="url(#w3)"><g class="L3"><g class="cam" style="animation-name:p3">
-<g mask="url(#fadeR)"><g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#eyes"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#eyes"/></g></g>
-<g transform="translate({ox} {oy}) scale({S})"><use href="#eyes"/></g></g>
+<g mask="url(#fadeR)"><g mask="url(#em)"><g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#eyes"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#eyes"/></g></g>
+<g transform="translate({ox} {oy}) scale({S})"><use href="#eyes"/></g></g></g>
 <g class="gl"><circle cx="{irisR[0]:.1f}" cy="{irisR[1]:.1f}" r="30" fill="url(#iris)"/><circle cx="{irisL[0]:.1f}" cy="{irisL[1]:.1f}" r="30" fill="url(#iris)"/></g>
 <path d="M{lr[1][0] - 40} {hz}H{ll[1][0] + 40}" stroke="{G}" stroke-opacity=".4" stroke-dasharray="4 6"/>
 <g stroke="#d0503f" stroke-width="2.2" fill="none"><path class="dr" pathLength="1" d="{P(*lr)}"/><path class="dr" pathLength="1" d="{P(*ll)}"/></g>
@@ -199,7 +199,7 @@ css = f'''text{{font-family:monospace;fill:{G}}}
 @keyframes q1{{0%,5.5%{{opacity:0}}5.6%,11%{{opacity:1}}11.1%,100%{{opacity:0}}}}
 @keyframes q2{{0%,11%{{opacity:0}}11.1%,100%{{opacity:1}}}}
 #profile-4,#front-4,#tq-4{{animation:rim 6s ease-in-out infinite}}@keyframes rim{{0%,100%{{opacity:.85}}50%{{opacity:1}}}}
-@media (max-aspect-ratio:3/4){{.R{{transform:translateX(-430px)}}.L3{{transform:translateX(560px)}}.Lc{{transform:translate(560px,10px) scale(.8)}}.B6{{transform:translate(481px,68px) scale(.75)}}.A6{{transform:translate(-72px,68px) scale(.75)}}.dv{{display:none}}}}
+@media (max-aspect-ratio:3/4){{.R{{transform:translateX(-430px)}}.L3{{transform:translateX(510px)}}.Lc{{transform:translate(560px,10px) scale(.8)}}.B6{{transform:translate(481px,68px) scale(.75)}}.A6{{transform:translate(-72px,68px) scale(.75)}}.dv{{display:none}}}}
 #sw{{animation:sw 6s ease-in-out infinite}}@keyframes sw{{0%{{transform:translateX(1300px)}}70%,100%{{transform:translateX(2200px)}}}}'''
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <style>{css}</style>
@@ -212,6 +212,8 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <linearGradient id="fr" x1="0" x2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="fbg" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="fb" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#fbg)"/></mask>
+<radialGradient id="eg" cx="280" cy="330" r="390" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 125) scale(1 .62)"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="em" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#eg)"/></mask>
 <mask id="fadeR" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="url(#fr)"/></mask>
 <filter id="red"><feFlood flood-color="#c0473a"/><feComposite in2="SourceAlpha" operator="in"/></filter>
 <filter id="cyn"><feFlood flood-color="#4fa3b8"/><feComposite in2="SourceAlpha" operator="in"/></filter>

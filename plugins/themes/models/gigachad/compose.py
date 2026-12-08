@@ -8,6 +8,9 @@ rd = lambda n: open(f"{D}/{n}.part").read()
 # hq tones come from CSS so the same paths serve the photo (scenes 1, 5) and the marble bust (3)
 hq = re.sub(r' fill="#[0-9a-f]{6}"', "", rd("hq"))
 hp, ht = rd("hp"), rd("ht")
+# symbol sizes from the traced viewBoxes, so a re-trace needs no edits here
+VB = {k: re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', rd(k)).groups() for k in ("hq", "hp", "ht")}
+U = lambda k: f'width="{VB[k][0]}" height="{VB[k][1]}"'
 
 # laurel: two sprigs of 9 leaves along an arc over the ear (symbol units of hq)
 def sprig(x0, y0, x1, y1, bend, n=9):
@@ -102,7 +105,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 <!-- scene 4: the marble torso -->
-<g id="s4" class="a" opacity="0"><g class="pr"><g id="c4" class="a"><g transform="translate(1040 -100) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
+<g id="s4" class="a" opacity="0"><g class="pr"><g id="c4" class="a"><g transform="translate(1040 -100) scale(1.3)"><use href="#ht" {U("ht")}/>
 <g clip-path="url(#ct)"><rect id="w4" class="a" x="-50" y="620" width="620" height="240" fill="url(#swv)"/></g></g></g></g></g>
 <!-- scene 3: marble bust, halo, laurel, columns -->
 <g id="halo" class="a" opacity="0"><g class="pr"><circle cx="1292" cy="300" r="260" fill="none" stroke="#c9992e" stroke-width="1.5" opacity=".8"/><circle cx="1292" cy="300" r="246" fill="none" stroke="#c9992e" stroke-width=".6" opacity=".35"/></g></g>
@@ -110,15 +113,15 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <g><rect x="40" y="0" width="120" height="900" fill="url(#col)"/><rect x="40" y="0" width="120" height="900" fill="url(#fl)"/>
 <rect x="215" y="0" width="90" height="900" fill="url(#col)" opacity=".55"/><rect x="215" y="0" width="90" height="900" fill="url(#fl)" opacity=".5"/><rect x="0" y="0" width="340" height="900" fill="url(#foot)" opacity=".6"/></g>
 <g class="pr"><rect x="1150" y="718" width="330" height="34" fill="#8d8a83"/><rect x="1150" y="718" width="330" height="5" fill="#d6d0c4"/><rect x="1128" y="752" width="374" height="70" fill="#3a3733"/><rect x="1128" y="752" width="374" height="4" fill="#8d8a83"/>
-<g class="mb" transform="translate(1090 175) scale(.85)"><use href="#hq" width="542.6" height="640"/>
+<g class="mb" transform="translate(1090 175) scale(.85)"><use href="#hq" {U("hq")}/>
 <g clip-path="url(#ch)" fill="none" stroke="#e9e4d8" stroke-opacity=".15" stroke-width="1.2"><path d="M60 640c40-90 20-150 90-210s40-120 110-160M300 640c-20-60 30-110 10-170s50-90 40-140M420 640c10-50-30-90 0-150"/></g>
 <g id="lr" class="a">{LAUREL}</g></g></g></g></g>
 <!-- scene 2: the profile, wiped out by a black bar -->
-<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="p2"><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" width="407.5" height="520"/>
-<use id="r2" class="a r" href="#hp-2" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-2" fill="#20d4ff" style="--d:2px"/></g></g></g></g>
+<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="p2"><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" {U("hp")}/>
+<use id="r2" class="a r" href="#hp-3" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-3" fill="#20d4ff" style="--d:2px"/></g></g></g></g>
 <rect id="bar" class="a" x="-600" width="600" height="900" fill="#050505"/>
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
-<g id="s1" class="a"><g class="pr"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1020 150) scale(1.3)"><use href="#hq" width="542.6" height="640"/>
+<g id="s1" class="a"><g class="pr"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1040 110) scale(1.2)"><use href="#hq" {U("hq")}/>
 <g clip-path="url(#ch)"><g transform="skewX(-20)"><rect id="w1" class="a" x="-200" y="-40" width="200" height="760" fill="url(#sw)" opacity="0"/></g></g>
 <use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g></g>
 <!-- iris close into scene 5 -->

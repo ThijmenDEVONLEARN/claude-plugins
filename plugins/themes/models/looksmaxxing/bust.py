@@ -199,7 +199,7 @@ h.light("AREA", (-1.4, -2.0, 1.3), (0, 0, -0.03), 70, (1.0, 0.97, 0.92), 0.35, "
 cam = h.camera((0, -3, -0.07), (0, 0, -0.07), name=VIEW, ortho=0.56 if VIEW != "eyes" else 0.17)
 if VIEW == "eyes":
     cam.location = (0, -3, 0.0)
-RES = (540, 720) if VIEW != "eyes" else (600, 300)
+RES = (540, 720) if VIEW != "eyes" else (600, 420)
 
 sc = bpy.context.scene
 sc.render.resolution_x, sc.render.resolution_y = RES

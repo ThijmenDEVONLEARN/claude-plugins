@@ -65,7 +65,7 @@ def figure(p, torso=False):
     d = smin(d, ell(m, A(0, -0.036, -0.008), A(0.068, 0.062, 0.074)), 0.02)
     d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
     # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, ell(m, A(0, -0.026, 0.026), A(0.066, 0.081, 0.017)), 0.016)  # brow arc
+    d = smin(d, ell(m, A(0, -0.026, 0.027), A(0.068, 0.087, 0.019)), 0.012)  # brow arc
     d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
     d = smax(d, -ell(m, A(0.066, -0.056, -0.045), A(0.014, 0.026, 0.018)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
@@ -235,7 +235,7 @@ if VIEW == "p":
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    k = h.light("SPOT", (-1.1, -2.4, 2.2), (0, 0, -0.02), 900, size=0.03, name="key")
+    k = h.light("SPOT", (-1.1, -2.0, 2.7), (0, 0, -0.02), 900, size=0.03, name="key")
     k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black
