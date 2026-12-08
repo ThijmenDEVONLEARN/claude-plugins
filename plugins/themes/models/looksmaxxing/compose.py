@@ -40,7 +40,7 @@ r = 34
 arc = (f"M{go[0] + r * math.cos(math.radians(a1)):.1f} {go[1] + r * math.sin(math.radians(a1)):.1f}"
        f"A{r} {r} 0 0 1 {go[0] + r * math.cos(math.radians(a2)):.1f} {go[1] + r * math.sin(math.radians(a2)):.1f}")
 s1 = f'''<g id="s1" class="sc" style="--d:0s"><g class="cam" style="transform-origin:{go[0]}px {go[1]}px;animation-name:p1">
-<use href="#profile" x="{PX}" y="{PY}" mask="url(#fb)"/>
+<g mask="url(#fb)"><use href="#profile" x="{PX}" y="{PY}"/></g>
 <g fill="none" stroke="{G}" stroke-width="1.6"><path class="dr" pathLength="1" d="{P(me, go, ramus_top)}"/>
 <path class="lb" d="{arc}" style="animation-delay:calc(var(--d) + .6s)"/></g>
 <g fill="{G}"><circle cx="{me[0]}" cy="{me[1]}" r="3"/><circle cx="{go[0]}" cy="{go[1]}" r="3.5"/><circle cx="{ramus_top[0]:.1f}" cy="{ramus_top[1]:.1f}" r="3"/></g>
@@ -75,7 +75,7 @@ mesh_d = "".join(P(*[F(k) for k in m]) for m in mesh)
 cx = F("nasion")[0]
 s2 = f'''<g id="s2" class="sc" opacity="0" style="--d:-30s"><g class="cam" style="animation-name:p2">
 <g fill="none" stroke="{G}" stroke-opacity=".14" stroke-dasharray="2 9"><circle cx="{cx}" cy="330" r="200"/><circle cx="{cx}" cy="330" r="290"/></g>
-<use href="#front" x="{FX}" y="{FY}" mask="url(#fb)"/>
+<g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g>
 <path class="ms" d="{mesh_d}" fill="none" stroke="#a9c4e6" stroke-opacity=".45" stroke-width=".8"/>
 <g class="dt" fill="#a9c4e6">{dot_svg}</g>
 <g class="sb"><rect x="{FX - 60}" y="40" width="390" height="70" fill="url(#scan)"/><path d="M{FX - 60} 110h390" stroke="#cfe0f5" stroke-width="1.2"/></g>
@@ -101,8 +101,8 @@ irisR = ((E3("eyeR_in")[0] + E3("eyeR_out")[0]) / 2, (E3("eyeR_in")[1] + E3("eye
 irisL = ((E3("eyeL_in")[0] + E3("eyeL_out")[0]) / 2, (E3("eyeL_in")[1] + E3("eyeL_out")[1]) / 2 + 2)
 hz = E3("eyeR_out")[1]
 s3 = f'''<g id="s3" class="sc sw" opacity="0" style="--d:-24s" clip-path="url(#w3)"><g class="cam" style="animation-name:p3">
-<g mask="url(#fadeR)"><g transform="translate({ox} {oy}) scale({S})"><use href="#front"/></g>
-<g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#front"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#front"/></g></g></g>
+<g mask="url(#fadeR)"><g class="cg"><g filter="url(#red)" transform="translate({ox - 6} {oy}) scale({S})"><use href="#front"/></g><g filter="url(#cyn)" transform="translate({ox + 6} {oy}) scale({S})"><use href="#front"/></g></g>
+<g transform="translate({ox} {oy}) scale({S})"><use href="#front"/></g></g>
 <g class="gl"><circle cx="{irisR[0]:.1f}" cy="{irisR[1]:.1f}" r="34" fill="url(#iris)"/><circle cx="{irisL[0]:.1f}" cy="{irisL[1]:.1f}" r="34" fill="url(#iris)"/></g>
 <path d="M{lr[0][0] - 60} {hz}H{ll[1][0] + 60}" stroke="{G}" stroke-opacity=".35" stroke-dasharray="4 6"/>
 <g stroke="#c0473a" stroke-width="2" fill="none"><path class="dr" pathLength="1" d="{P(*lr)}"/><path class="dr" pathLength="1" d="{P(*ll)}"/></g>
@@ -121,7 +121,7 @@ sp = ("M0 556.2A556.2 556.2 0 0 1 556.2 0A343.8 343.8 0 0 1 900 343.8A212.5 212.
       "A131.3 131.3 0 0 1 556.2 425A81.2 81.2 0 0 1 637.5 343.8A50.1 50.1 0 0 1 687.5 393.8A31.1 31.1 0 0 1 656.4 425")
 ticks = "".join(f"M{1600 - (14 if i % 5 == 0 else 7)} {60 + i * 12}h{14 if i % 5 == 0 else 7}" for i in range(48))
 s4 = f'''<g id="s4" class="sc" opacity="0" style="--d:-18s"><g class="cam" style="transform-origin:{cx}px 330px;animation-name:p4">
-<use href="#front" x="{FX}" y="{FY}" mask="url(#fb)"/>
+<g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g>
 <g fill="none" stroke="{G}" stroke-width="1"><path d="{thirds}" stroke-opacity=".75" stroke-dasharray="6 5"/>
 <rect class="lb" x="{fw[0]}" y="{fw[1]}" width="{fw[2]:.1f}" height="{fw[3]:.1f}" stroke-opacity=".8"/>
 <path class="lb" style="animation-delay:calc(var(--d) + .8s)" d="M{mid[0] - 6} {mid[1]}h6V{mid[2]}h-6"/>
@@ -143,7 +143,7 @@ rows = "".join(
 psl = "".join(f'<text class="ps{i}" x="230" y="112" font-size="40" text-anchor="end" letter-spacing="1"{" opacity=\"0\"" if i < 2 else ""}>{v}</text>'
               for i, v in enumerate(("5.5", "6.5", "7.5")))
 s5 = f'''<g id="s5" class="sc" opacity="0" style="--d:-12s"><g class="cam" style="transform-origin:1290px 330px;animation-name:p2">
-<use href="#tq" x="{QX}" y="{QY}" mask="url(#fb)"/></g>
+<g mask="url(#fb)"><use href="#tq" x="{QX}" y="{QY}"/></g></g>
 <g fill="{G}" {mono}><path d="M70 60h290v290H70z" fill="#0a0a0b" fill-opacity=".55" stroke="{G}" stroke-opacity=".5"/>
 <path d="M70 72V60h12M348 60h12v12M360 338v12h-12M82 350H70v-12" stroke="{G}" fill="none" stroke-width="2"/>
 {T(92, 88, "RATING", 10, extra='opacity=".6"')}{T(92, 112, "PSL", 14)}{psl}{T(338, 112, "/8", 12, "end", extra='opacity=".5"')}
@@ -152,8 +152,8 @@ s5 = f'''<g id="s5" class="sc" opacity="0" style="--d:-12s"><g class="cam" style
 
 # ---------- scene 6: before / after ----------
 s6 = f'''<g id="s6" class="sc sw" opacity="0" style="--d:-6s" clip-path="url(#w6)">
-<g opacity=".6"><use href="#before" x="150" y="{FY + 20}" mask="url(#fb)"/></g>
-<g class="cam" style="transform-origin:{cx}px 300px;animation-name:p1"><use href="#front" x="{FX}" y="{FY}" mask="url(#fb)"/></g>
+<g opacity=".6"><g mask="url(#fb)"><use href="#before" x="150" y="{FY + 20}"/></g></g>
+<g class="cam" style="transform-origin:{cx}px 300px;animation-name:p1"><g mask="url(#fb)"><use href="#front" x="{FX}" y="{FY}"/></g></g>
 <path d="M800 70v50" stroke="{G}" stroke-opacity=".5"/>
 {T(282, 84, "BEFORE", 13, "middle", extra='opacity=".6"')}{T(cx, 84, "AFTER", 13, "middle")}
 {T(cx, 640, "ASCENDED", 18, "middle", "lb", 'letter-spacing="6"')}

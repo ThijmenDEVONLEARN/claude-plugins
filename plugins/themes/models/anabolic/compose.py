@@ -42,10 +42,6 @@ for n in range(1, 7):
 def cam(n, a, b):
     """camera move for scene n from transform a to b over its window, holding outside it."""
     t0 = 6 * (n - 1)
-    pts = [(t0 - 0.6, a), (t0 + 6.6, b), (t0 + 6.7 if n < 6 else 35.9, a)]
-    if n == 1:
-        pts = [(0, a), (6.6, b), (6.7, a)]
-    body = "".join(f"{pct(t % L if t < L else t)}{{transform:{v}}}" for t, v in sorted(pts))
     if n == 1:
         body = f"0%{{transform:{a}}}{pct(6.6)}{{transform:{b}}}{pct(6.7)},100%{{transform:{a}}}"
     elif n == 6:
@@ -180,6 +176,7 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="exit" cx="1560" cy="60" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff2a22" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a22" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
 <radialGradient id="leakg"><stop offset="0" stop-color="#ff4a3d" stop-opacity=".16"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
+<filter id="rf"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="cf"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
 <pattern id="grainp" width="160" height="160" patternUnits="userSpaceOnUse"><g fill="#fff">{specks}</g></pattern>
 {P["bk"]}{P["dbl"]}{P["sidechest"]}{P["rearlat"]}
 <clipPath id="gec"><use href="#ge-0"/></clipPath>
@@ -213,9 +210,8 @@ SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <!-- scene 3: the glass -->
 <g class="s3" opacity="0"><g class="c3">
 <rect width="1600" height="900" fill="url(#back)"/>
-<g class="chr" opacity="0"><g transform="translate(-3 0)" opacity=".6"><use href="#props" fill="#ff0000"/></g></g>
+<g class="chr" opacity="0"><use href="#props" x="-4" filter="url(#rf)"/><use href="#props" x="4" filter="url(#cf)"/></g>
 <g id="props">{PROPS}</g>
-<g class="chr" opacity="0"><g transform="translate(3 0)"><rect x="1180" y="250" width="250" height="230" fill="#4adfe8" fill-opacity=".08"/></g></g>
 <g transform="skewX(-14)"><rect class="sweep" x="1180" y="240" width="70" height="320" fill="url(#band)"/></g>
 </g>
 <rect class="wipe" x="0" y="0" width="300" height="900" fill="url(#sleeve)"/></g>
