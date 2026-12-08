@@ -79,7 +79,7 @@ def M(name, hexc, rough=0.9, emit=0.0, grid=None, fog=True):
         L.new(b.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
         L.new(ms.outputs[0], out.inputs["Surface"])
     if FLAT:
-        flat(m, hexc, b, fog)
+        flat(m, hexc, b, name != "entity")  # panels fog too: no white specks far away
     return m
 
 

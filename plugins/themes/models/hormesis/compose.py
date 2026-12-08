@@ -153,39 +153,45 @@ TIERS = [380, 494, 618]
 tops1 = slats([(TIERS[0] + d, 13) for d in (0, 16)])  # behind a seated man
 tops23 = slats([(t + d, 13) for t in TIERS[1:] for d in (0, 16)])
 lip1 = slats([(TIERS[0] + 33, 20)])
-wall = slats([(y, 30) for y in range(-10, 376, 34)])
+wall = slats([(y, 32) for y in range(-10, 376, 34)])
 sauna_back = (f'<g id="snb"><path d="{slat(-14, 376)}" fill="#120502"/><path d="{wall}" fill="url(#wl)"/>'
               f'<path d="{slat(376, 470)}" fill="#160703"/><path d="{tops1}" fill="url(#wt)"/></g>')
 sauna_front = (f'<g id="snf"><path d="{slat(410, 760)}" fill="#160703"/><path d="{lip1}{slats([(t + 33, 21) for t in TIERS[1:]])}" fill="url(#wp)"/>'
                f'<path d="{slats([(t + d, 17) for t in TIERS for d in (57, 77, 97)])}" fill="url(#wr)"/>'
+               f'<path d="{slats([(t + 54, 12) for t in TIERS])}" fill="#000" opacity=".45"/>'
                f'<path d="{tops23}" fill="url(#wt)"/></g>')
 WG = lambda i, a, b: (f'<linearGradient id="{i}" gradientUnits="userSpaceOnUse" x1="980" x2="1600">'
                       f'<stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>')
-stones = "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{rx * .72:.0f}"/>' for x, y, rx in [
-    (1272, 632, 22), (1318, 636, 24), (1366, 634, 23), (1414, 636, 24), (1462, 632, 22),
-    (1294, 600, 23), (1342, 604, 24), (1392, 602, 25), (1440, 600, 23),
-    (1268, 584, 18), (1318, 572, 23), (1368, 570, 25), (1418, 572, 23), (1466, 582, 18),
-    (1342, 543, 22), (1394, 540, 23), (1444, 552, 18), (1296, 552, 18), (1370, 516, 20)])
-bars = "".join(f"M{x} 556V652" for x in range(1258, 1490, 23))
+# heap of rounded stones, each a little rotated and squashed so the pile looks natural; glow shows in the gaps
+ST = [(x, y, r * 1.3) for x, y, r in [(1270, 634, 21), (1314, 638, 19), (1360, 633, 23), (1408, 638, 20), (1456, 633, 22),
+      (1292, 604, 20), (1338, 600, 21), (1386, 606, 19), (1432, 600, 22), (1474, 608, 14),
+      (1266, 578, 16), (1312, 570, 20), (1360, 568, 18), (1406, 574, 21), (1452, 572, 17),
+      (1334, 540, 19), (1382, 538, 20), (1430, 546, 16), (1290, 546, 15), (1360, 512, 17), (1404, 516, 14)]]
+stones = "".join(f'<ellipse transform="rotate({(i * 37) % 50 - 25} {x} {y})" cx="{x}" cy="{y}" rx="{r:.0f}" ry="{r * (.6 + (i * 7 % 5) * .05):.0f}"/>'
+                 for i, (x, y, r) in enumerate(ST))
+bars = "".join(f"M{x} 556V652" for x in range(1258, 1490, 33))
 stove = f"""<ellipse cx="1370" cy="768" rx="150" ry="14" fill="#000" opacity=".5"/>
 <path fill="#0c0503" d="M1275 750h14v18h-14zM1451 750h14v18h-14z"/>
 <rect x="1262" y="648" width="216" height="106" rx="4" fill="url(#stl)" stroke="#ffb347" stroke-opacity=".35"/>
 <path class="gw" fill="#ff7a1a" d="M1300 688h140v5h-140zM1300 703h140v5h-140zM1300 718h140v5h-140z"/>
-<ellipse class="gw" cx="1370" cy="600" rx="150" ry="70" fill="url(#glow)"/>
-<g fill="url(#stn)" stroke="#ff9a3a" stroke-opacity=".45" stroke-width="1.5">{stones}</g>
+<path class="gw" d="M1254 652V556c30-50 200-60 232 0v96z" fill="url(#hot)"/>
+<g fill="url(#stn)" stroke="#ffb347" stroke-opacity=".55" stroke-width="1.5">{stones}</g>
 <path d="{bars}M1250 556h240M1250 652h240" stroke="#0c0503" stroke-width="5" stroke-linecap="round" opacity=".9"/>"""
-twl = ('<g id="twl"><path fill="url(#tw)" stroke="#ffb347" stroke-opacity=".5" d="M118 128C125 102 150 92 188 90c10 12 42 12 54 0 '
-       '43-2 83 2 100 22 8 28 6 58 2 80-24-14-44-20-54-12-30-12-80-8-110 2-20-10-40-6-58 8-6-20-8-40-4-62z"/>'
-       '<path fill="none" stroke="#9c6f45" stroke-width="2" stroke-linecap="round" opacity=".6" d="M150 112c-4 20-2 40 4 62M300 108c6 22 6 44 2 66M214 120c6 16 18 20 30 8"/></g>')
+twl = ('<g id="twl"><path fill="url(#tw)" stroke="#ffb347" stroke-opacity=".5" d="M128 132C138 104 164 94 192 90c8 10 42 12 52 0 '
+       '34 2 70 10 88 32-6 30-30 58-62 72-24 10-58 10-82 0-30-14-50-48-56-72z"/>'
+       '<path fill="none" stroke="#7a4e2c" stroke-width="2" stroke-linecap="round" opacity=".5" d="M170 110c-4 30 6 56 22 76M290 108c4 30-4 56-20 78M200 112c12 16 32 18 46 2"/>'
+       '<path fill="#6a2a0c" d="M176 52c-7-2-9 20 0 22zM252 52c7-2 9 20 0 22z"/>'
+       '<path fill="#1a0803" d="M180 46c-2-30 18-44 36-44s36 14 34 44c-10-8-22-10-34-10s-26 2-36 10z"/></g>')
 
 defs = f"""<defs>{tm}{bm}{ic}{sauna_back}{sauna_front}{twl}
-{WG("wl", "#1e0a04", "#5a260c")}{WG("wt", "#5a2a10", "#f0a860")}{WG("wp", "#4a200c", "#d88a48")}{WG("wr", "#2a1006", "#8a4420")}
+{WG("wl", "#1a0803", "#4a1e0a")}{WG("wt", "#6a3214", "#ffc27a")}{WG("wp", "#4a200c", "#c8783c")}{WG("wr", "#200b04", "#6a3218")}
 <linearGradient id="stl" x2="0" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#0e0604"/></linearGradient>
-<radialGradient id="stn" cx=".4" cy=".3"><stop offset="0" stop-color="#8a7464"/><stop offset=".7" stop-color="#3a2b22"/><stop offset="1" stop-color="#1a100b"/></radialGradient>
-<linearGradient id="tw" x2="0" y2="1"><stop offset="0" stop-color="#f6e6cc"/><stop offset="1" stop-color="#c79a6c"/></linearGradient>
+<radialGradient id="stn" cx=".4" cy=".35"><stop offset="0" stop-color="#9a8272"/><stop offset=".6" stop-color="#4a3a30"/><stop offset="1" stop-color="#24160f"/></radialGradient>
+<radialGradient id="hot" cy=".7"><stop offset="0" stop-color="#ffc060"/><stop offset=".5" stop-color="#e8600e"/><stop offset="1" stop-color="#5a1804"/></radialGradient>
+<linearGradient id="tw" x2="0" y2="1"><stop offset="0" stop-color="#ecd6b2"/><stop offset="1" stop-color="#9a6a40"/></linearGradient>
 <linearGradient id="fd" gradientUnits="userSpaceOnUse" x1="980" x2="1200"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <mask id="mf"><rect width="1600" height="900" fill="url(#fd)"/></mask>
-<clipPath id="cseat"><rect width="455" height="338"/></clipPath>
+<clipPath id="cseat"><rect width="455" height="322"/></clipPath>
 <radialGradient id="vap"><stop offset="0" stop-color="#e8fbff" stop-opacity=".55"/><stop offset="1" stop-color="#e8fbff" stop-opacity="0"/></radialGradient>
 <radialGradient id="cold" cx=".25" cy=".3" r=".9"><stop offset="0" stop-color="#0f3a4f"/><stop offset=".55" stop-color="#0a2533"/><stop offset="1" stop-color="#06141c"/></radialGradient>
 <radialGradient id="heat" cx=".85" cy=".75" r=".9"><stop offset="0" stop-color="#c25a14"/><stop offset=".35" stop-color="#6e2a0b"/><stop offset=".75" stop-color="#2a0e04"/><stop offset="1" stop-color="#140602"/></radialGradient>
@@ -268,9 +274,9 @@ while x < 1500:
     hr += f"L{f(x + 30)} {f(base)}l6-4 6 4 8 0 5 10 7-40 7 46 6-16h{f(26 if x < 900 else 14)}"
     x += 30 + 38 + (26 if x < 900 else 14)
 s4 = f"""<g id="s4" class="sc" opacity="0"><rect width="1600" height="900" fill="url(#heat)"/><rect width="1600" height="900" fill="#140602" opacity=".35"/>
-<g id="k4" class="cam"><g class="pl-r"><g mask="url(#mf)" transform="translate(0 118)"><use href="#snb"/><g class="hz" opacity=".1"><use href="#snb"/></g></g>
+<g id="k4" class="cam"><g class="pl-r"><g mask="url(#mf)" transform="translate(0 103)"><use href="#snb"/><g class="hz" opacity=".1"><use href="#snb"/></g></g>
 <g transform="translate(1080 210) scale(.95)"><g clip-path="url(#cseat)">{U("bm", BMW, BMH)}</g><use href="#twl"/></g>
-<g mask="url(#mf)" transform="translate(0 118)"><use href="#snf"/></g>
+<g mask="url(#mf)" transform="translate(0 103)"><use href="#snf"/></g>
 {vapor([(1300, 220, 80), (1200, 260, 60)])}</g>
 <path d="{hr}" {HUD} stroke="#ffb347" stroke-width="1.6" opacity=".22"/>
 <path class="hr" d="{hr}" pathLength="1" stroke-dasharray="1" {HUD} stroke="#ffd08a" stroke-width="2" opacity=".85"/>

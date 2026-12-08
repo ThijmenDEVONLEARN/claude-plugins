@@ -42,14 +42,14 @@ for side in (-1, 1):
         fx = side * ST
         # balcony slabs every few floors on the street face
         for z in range(8, int(ht) - 4, 9):
-            box((fx - side * 0.0, y + wy / 2, z), (1.6, wy - 2.5, 0.6), wall)
+            box((fx, y + wy / 2, z), (0.6, wy - 2.5, 0.5), wall)
         # lit window band per floor: thin emissive strips set into the face
         if y < 260:
             for z in range(5, int(ht) - 4, 3):
-                if random.random() < 0.22:
+                if random.random() < 0.35:
                     a = random.uniform(0, wy * 0.5)
                     l = random.uniform(2, wy * 0.6)
-                    box((fx - side * 0.15, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
+                    box((fx - side * 0.35, y + 1 + a + l / 2, z), (0.1, l, 1.0), winm, "w")
         # vertical fins
         for k in range(1, 3):
             box((fx - side * 0.6, y + k * wy / 3, ht / 2), (1.2, 0.5, ht), wall)
@@ -68,7 +68,7 @@ for yb, zb in ((60, 34), (130, 52), (210, 26), (300, 70)):
 box((0, 200, -0.5), (2 * ST, 500, 1), road)
 
 flat_render()
-cam = h.camera((0, -18, 92), (0, 100, 92 - 100 * math.tan(math.radians(13))), lens=24, name="canyon")
+cam = h.camera((0, -18, 92), (0, 100, 92 - 100 * math.tan(math.radians(20))), lens=24, name="canyon")
 RES = (1280, 720)
 SAMPLES = 4
 bpy.context.view_layer.update()

@@ -63,6 +63,7 @@ css = f"""
 .m{{animation-name:m;animation-timing-function:linear}}
 @keyframes m{{0%{{transform:none;opacity:0}}10%,85%{{opacity:1}}100%{{transform:translate(12px,-320px);opacity:0}}}}
 #hq-0{{fill:var(--a,#0b0a09)}}#hq-1{{fill:var(--b,#3a3733)}}#hq-2{{fill:var(--c,#8d8a83)}}#hq-3{{fill:var(--e,#e9e4d8)}}
+@media (max-aspect-ratio:3/4){{.pr{{transform:translate(-540px,-40px)}}#p2{{transform:translate(560px,0)}}}}
 .mb{{--a:#2a2825;--b:#77736b;--c:#bdb7ab;--e:#f3eee4}}
 """
 css = re.sub(r"\n", "", css)
@@ -101,25 +102,25 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 </defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
 <!-- scene 4: the marble torso -->
-<g id="s4" class="a" opacity="0"><g id="c4" class="a"><g transform="translate(1040 -100) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
-<g clip-path="url(#ct)"><rect id="w4" class="a" x="-50" y="620" width="620" height="240" fill="url(#swv)"/></g></g></g></g>
+<g id="s4" class="a" opacity="0"><g class="pr"><g id="c4" class="a"><g transform="translate(1040 -100) scale(1.3)"><use href="#ht" width="518.5" height="620"/>
+<g clip-path="url(#ct)"><rect id="w4" class="a" x="-50" y="620" width="620" height="240" fill="url(#swv)"/></g></g></g></g></g>
 <!-- scene 3: marble bust, halo, laurel, columns -->
-<g id="halo" class="a" opacity="0"><circle cx="1292" cy="300" r="260" fill="none" stroke="#c9992e" stroke-width="1.5" opacity=".8"/><circle cx="1292" cy="300" r="246" fill="none" stroke="#c9992e" stroke-width=".6" opacity=".35"/></g>
+<g id="halo" class="a" opacity="0"><g class="pr"><circle cx="1292" cy="300" r="260" fill="none" stroke="#c9992e" stroke-width="1.5" opacity=".8"/><circle cx="1292" cy="300" r="246" fill="none" stroke="#c9992e" stroke-width=".6" opacity=".35"/></g></g>
 <g id="s3" class="a" opacity="0"><g id="c3" class="a">
 <g><rect x="40" y="0" width="120" height="900" fill="url(#col)"/><rect x="40" y="0" width="120" height="900" fill="url(#fl)"/>
 <rect x="215" y="0" width="90" height="900" fill="url(#col)" opacity=".55"/><rect x="215" y="0" width="90" height="900" fill="url(#fl)" opacity=".5"/><rect x="0" y="0" width="340" height="900" fill="url(#foot)" opacity=".6"/></g>
-<rect x="1150" y="718" width="330" height="34" fill="#8d8a83"/><rect x="1150" y="718" width="330" height="5" fill="#d6d0c4"/><rect x="1128" y="752" width="374" height="70" fill="#3a3733"/><rect x="1128" y="752" width="374" height="4" fill="#8d8a83"/>
+<g class="pr"><rect x="1150" y="718" width="330" height="34" fill="#8d8a83"/><rect x="1150" y="718" width="330" height="5" fill="#d6d0c4"/><rect x="1128" y="752" width="374" height="70" fill="#3a3733"/><rect x="1128" y="752" width="374" height="4" fill="#8d8a83"/>
 <g class="mb" transform="translate(1090 175) scale(.85)"><use href="#hq" width="542.6" height="640"/>
 <g clip-path="url(#ch)" fill="none" stroke="#e9e4d8" stroke-opacity=".15" stroke-width="1.2"><path d="M60 640c40-90 20-150 90-210s40-120 110-160M300 640c-20-60 30-110 10-170s50-90 40-140M420 640c10-50-30-90 0-150"/></g>
-<g id="lr" class="a">{LAUREL}</g></g></g></g>
+<g id="lr" class="a">{LAUREL}</g></g></g></g></g>
 <!-- scene 2: the profile, wiped out by a black bar -->
-<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" width="407.5" height="520"/>
-<use id="r2" class="a r" href="#hp-2" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-2" fill="#20d4ff" style="--d:2px"/></g></g></g>
+<g id="s2" class="a" opacity="0" clip-path="url(#cw)"><rect width="1600" height="900" fill="url(#sky)"/><g id="p2"><g id="c2" class="a"><g transform="translate(50 130) scale(1.1)"><use href="#hp" width="407.5" height="520"/>
+<use id="r2" class="a r" href="#hp-2" fill="#ff3b30" style="--d:-2px"/><use id="k2" class="a k" href="#hp-2" fill="#20d4ff" style="--d:2px"/></g></g></g></g>
 <rect id="bar" class="a" x="-600" width="600" height="900" fill="#050505"/>
 <!-- scene 1 and 5: the portrait; scene 5 is the same art pushed in on the eye -->
-<g id="s1" class="a"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1020 150) scale(1.3)"><use href="#hq" width="542.6" height="640"/>
+<g id="s1" class="a"><g class="pr"><g id="c5" class="a"><g id="c1" class="a"><g transform="translate(1020 150) scale(1.3)"><use href="#hq" width="542.6" height="640"/>
 <g clip-path="url(#ch)"><g transform="skewX(-20)"><rect id="w1" class="a" x="-200" y="-40" width="200" height="760" fill="url(#sw)" opacity="0"/></g></g>
-<use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g>
+<use id="r5" class="a r" href="#hq-3" fill="#ff3b30" style="--d:-2px;--e:#ff3b30"/><use id="k5" class="a k" href="#hq-3" fill="#20d4ff" style="--d:2px;--e:#20d4ff"/></g></g></g></g></g>
 <!-- iris close into scene 5 -->
 <circle id="iris" class="a" cx="1300" cy="420" r="1700" fill="none" stroke="#050505" stroke-width="2800"/>
 <!-- global: foot fade, vignette, dust, grain -->

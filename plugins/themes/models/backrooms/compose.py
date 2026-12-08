@@ -120,6 +120,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <radialGradient id="vg" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#1a1604" stop-opacity="0"/><stop offset=".8" stop-color="#1a1604" stop-opacity=".45"/><stop offset="1" stop-color="#1a1604" stop-opacity=".75"/></radialGradient>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity="0"/><stop offset=".5" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
 <marker id="v" viewBox="0 0 8 5" markerWidth="8" markerHeight="5" refX="4" refY="2.5" orient="0" markerUnits="strokeWidth"><path d="M1.5 4L4 1.5L6.5 4" fill="none" stroke="#6b5e28" stroke-opacity=".45" stroke-width=".9"/></marker>
+<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1604" stop-opacity="0"/><stop offset="1" stop-color="#1a1604" stop-opacity=".28"/></linearGradient>
 <clipPath id="tk"><rect id="tc" x="-100" y="15" width="1800" height="10"/></clipPath>
 </defs>
 <rect width="1600" height="900" fill="#c9b552"/>
@@ -128,6 +129,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserv
 <rect id="tb" x="0" y="0" width="1600" height="40" fill="url(#bg)" opacity=".08"/>
 <g opacity=".07"><rect id="gr" x="-40" y="-40" width="1680" height="980" fill="url(#pg)"/></g>
 <rect width="1600" height="900" fill="url(#ps)" opacity=".05"/>
+<rect y="430" width="1600" height="470" fill="url(#fl)"/>
 <rect width="1600" height="900" fill="url(#vg)"/>
 <rect id="dk" width="1600" height="900" fill="#0d0b04"/>
 <g id="hl">{hud(left)}</g>
