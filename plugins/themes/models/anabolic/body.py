@@ -196,6 +196,7 @@ if POSE == "dbl" and os.environ.get("VEINS"):
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = RES
+    bpy.context.view_layer.update()
     cam = bpy.data.objects["up"]
     out = []
     for s in (1, -1):

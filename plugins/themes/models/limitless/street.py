@@ -22,7 +22,7 @@ def P(X, d, Z):
 
 
 def n(v):   # integers: nested copies only shrink, so rounding never shows
-    return str(int(round(v))) if abs(v - round(v)) > 0.05 or True else ""
+    return str(int(round(v)))
 
 
 def poly(pts):

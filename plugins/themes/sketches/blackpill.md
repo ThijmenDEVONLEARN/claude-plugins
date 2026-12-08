@@ -1,11 +1,11 @@
 # blackpill
 Concept: "3:07 AM, it's over." A doomerwave edit: a panel block at night, a hooded figure smoking under a sodium lamp, one glossy black capsule on wet asphalt (an object, never a dose), a night bus window, a puddle. Blue-black night plus sodium orange, melancholy rather than threatening.
 Backdrop: blackpill.svg, a 36 s seamless loop of 5 scenes (Blender models traced to vector, see models/blackpill/):
-1. block (0-7 s): 9-storey panel block, low angle, 5 lit windows, one goes out; push-in, red/cyan split on the way out
-2. lamp (6-14 s, the resting scene): cobra-head lamp, orange cone with rain in it, hooded figure on the curb with smoke, faint "it's over" on a wall; dolly left to right; cone breathes over 5 s
-3. capsule (13-21 s): macro of the black capsule, orange bokeh, rain ripples, one cold specular sweep; rotate and push-in, VHS line wipe out
+1. block (0-7 s): 9-storey panel block, low angle, 5 lit windows, one goes out, standing behind a dark row of garages on the wet ground; push-in, red/cyan split on the way out
+2. lamp (6-14 s, the resting scene): cobra-head lamp, orange cone with rain in it, hooded figure on the curb (all blue-black, one thin orange rim on the hood and lamp-side shoulder, elbow on the knee, short cigarette) with smoke, faint sprayed stencil "it's over" on a wall; dolly left to right; cone breathes over 5 s
+3. capsule (13-21 s): macro of the black capsule, orange bokeh, rain ripples, one cold specular sweep (a narrow soft stripe clipped to the capsule); rotate and push-in, VHS line wipe out
 4. night bus (20-28 s): window frame, sliding city light streaks, faint mirrored reflection of the hooded figure, drops on the glass, small sway
-5. puddle (27-36 s): lamp upside down in a puddle, legs walking out of frame right, pull-out, a warm window glows up in the puddle into scene 1
+5. puddle (27-36 s): lamp upside down in a puddle, one stride pose of trouser legs and sneakers gliding out of frame right (only the trailing heel catches orange), pull-out, a warm window glows up in the puddle into scene 1
 Overlays: 3 depths of rain, grain (2 steps/s, opacity 0.06), vignette. Light mode lifts the sky to a grey dawn and dims the cone. Phone (aspect <= 3/4) moves each subject into the upper part of the visible column.
 
 makeColors roles: accent #c9822f, danger #a23a32, success #6f8a6a, warning #b8923f, pro #7a8296
