@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<style>
+.ring{stroke-dasharray:691;stroke-dashoffset:200;animation:ring 60s linear infinite alternate}
+@keyframes ring{from{stroke-dashoffset:60}to{stroke-dashoffset:520}}
+.hand{transform-origin:215px 175px;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+.steam{animation:rise 6s ease-in-out infinite;opacity:.5}
+.s2{animation-delay:-3s}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}40%{opacity:.5}100%{transform:translateY(-26px);opacity:0}}
+.tick{stroke-dasharray:30;stroke-dashoffset:0;animation:tick 24s ease-in-out infinite}
+.t2{animation-delay:6s}.t3{animation-delay:12s}
+@keyframes tick{0%,8%{stroke-dashoffset:30}16%,88%{stroke-dashoffset:0}96%,100%{stroke-dashoffset:30}}
+.tab{animation:shut 30s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+.b2{animation-delay:-6s}.b3{animation-delay:-12s}.b4{animation-delay:-18s}
+@keyframes shut{0%,15%{opacity:.8;transform:scaleX(1)}30%,100%{opacity:0;transform:scaleX(.2)}}
+.cursor{animation:blink 2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.code{animation:scroll 20s linear infinite}
+@keyframes scroll{to{transform:translateY(-60px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<radialGradient id="v" cx="50%" cy="50%" r="70%"><stop offset="0.35" stop-color="#05070d" stop-opacity="0"/><stop offset="1" stop-color="#020308" stop-opacity="0.95"/></radialGradient>
+<radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7fe3ff" stop-opacity="0.35"/><stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/></radialGradient>
+<clipPath id="scr"><rect x="150" y="440" width="300" height="190" rx="6"/></clipPath>
+</defs>
+<rect width="1600" height="900" fill="#0a0e18"/>
+<g class="glow"><ellipse cx="300" cy="540" rx="340" ry="260" fill="url(#g)"/></g>
+<rect y="700" width="1600" height="200" fill="#0d121d"/>
+<rect y="696" width="1600" height="4" fill="#1b2538"/>
+<g>
+<rect x="140" y="430" width="320" height="210" rx="10" fill="#131b2b" stroke="#2b3a56" stroke-width="3"/>
+<rect x="150" y="440" width="300" height="190" rx="6" fill="#0b1626"/>
+<g clip-path="url(#scr)"><g class="code" fill="#5fd4f4" opacity="0.8">
+<rect x="170" y="460" width="120" height="6" rx="3"/><rect x="190" y="480" width="170" height="6" rx="3"/><rect x="190" y="500" width="90" height="6" rx="3"/><rect x="170" y="520" width="200" height="6" rx="3"/><rect x="190" y="540" width="140" height="6" rx="3"/><rect x="190" y="560" width="110" height="6" rx="3"/><rect x="170" y="580" width="160" height="6" rx="3"/><rect x="170" y="600" width="80" height="6" rx="3"/><rect x="190" y="620" width="150" height="6" rx="3"/><rect x="170" y="640" width="190" height="6" rx="3"/><rect x="190" y="660" width="100" height="6" rx="3"/><rect x="170" y="680" width="130" height="6" rx="3"/>
+</g></g>
+<rect class="cursor" x="330" y="580" width="8" height="14" fill="#e8f7ff"/>
+<rect x="285" y="640" width="30" height="50" fill="#1b2538"/><rect x="240" y="686" width="120" height="10" rx="4" fill="#1b2538"/>
+</g>
+<g fill="none" stroke="#9aa9c7" stroke-width="10" stroke-linecap="round"><path d="M500 690 Q500 600 570 600 Q640 600 640 690"/></g>
+<rect x="484" y="650" width="30" height="48" rx="12" fill="#2b3a56"/><rect x="626" y="650" width="30" height="48" rx="12" fill="#2b3a56"/>
+<g><path d="M700 640 h70 v40 q0 20 -20 20 h-30 q-20 0 -20 -20z" fill="#e9dcc8" opacity="0.9"/><path d="M770 652 q24 4 0 28" fill="none" stroke="#e9dcc8" stroke-width="6"/>
+<path class="steam" d="M720 630 q-8 -14 0 -28" fill="none" stroke="#c9d6ee" stroke-width="3" stroke-linecap="round"/><path class="steam s2" d="M745 630 q8 -14 0 -28" fill="none" stroke="#c9d6ee" stroke-width="3" stroke-linecap="round"/></g>
+<g>
+<circle cx="215" cy="175" r="70" fill="#0f1626" stroke="#2b3a56" stroke-width="4"/>
+<g stroke="#6f819f" stroke-width="3"><path d="M215 118v12M215 220v12M158 175h12M260 175h12"/></g>
+<path d="M215 175 L215 128" stroke="#e6edf9" stroke-width="5" stroke-linecap="round" transform="rotate(90 215 175)"/>
+<g class="hand"><path d="M215 175 L215 120" stroke="#ffb23f" stroke-width="3" stroke-linecap="round"/></g>
+<circle cx="215" cy="175" r="5" fill="#ffb23f"/>
+</g>
+<g>
+<circle cx="1360" cy="240" r="110" fill="none" stroke="#1b2538" stroke-width="14"/>
+<circle class="ring" cx="1360" cy="240" r="110" fill="none" stroke="#ffb23f" stroke-width="14" stroke-linecap="round" transform="rotate(-90 1360 240)"/>
+<rect x="1318" y="226" width="84" height="8" rx="4" fill="#e6edf9" opacity="0.8"/><rect x="1332" y="248" width="56" height="8" rx="4" fill="#6f819f"/>
+</g>
+<g transform="translate(1150 450)">
+<rect width="350" height="230" rx="14" fill="#0f1626" stroke="#2b3a56" stroke-width="3"/>
+<g fill="none" stroke="#2b3a56" stroke-width="3"><rect x="30" y="35" width="30" height="30" rx="6"/><rect x="30" y="95" width="30" height="30" rx="6"/><rect x="30" y="155" width="30" height="30" rx="6"/></g>
+<g fill="#6f819f"><rect x="85" y="46" width="200" height="8" rx="4"/><rect x="85" y="106" width="150" height="8" rx="4"/><rect x="85" y="166" width="230" height="8" rx="4"/></g>
+<g fill="none" stroke="#7be0a4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path class="tick" d="M36 50 l9 10 l15 -22"/><path class="tick t2" d="M36 110 l9 10 l15 -22"/><path class="tick t3" d="M36 170 l9 10 l15 -22"/></g>
+</g>
+<g transform="translate(560 40)" fill="#1b2538" stroke="#2b3a56" stroke-width="2">
+<rect class="tab" x="0" y="0" width="120" height="30" rx="8"/><rect class="tab b2" x="130" y="0" width="120" height="30" rx="8"/><rect class="tab b3" x="260" y="0" width="120" height="30" rx="8"/><rect class="tab b4" x="390" y="0" width="120" height="30" rx="8"/>
+<rect x="520" y="0" width="140" height="30" rx="8" fill="#243553" stroke="#5fd4f4"/>
+</g>
+<rect width="1600" height="900" fill="url(#v)"/>
+</svg>
