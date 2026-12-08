@@ -224,11 +224,12 @@ for sx, sy, rx, ry in [(0.5, 3.2, 0.75, 0.42), (1.0, 3.35, 0.5, 0.28), (0.1, 3.0
 # entity: tall thin capsule figure, long arms, no face. Stands in the far opening (y 30.5).
 ex, ey = X0 + (30.5 - CY) * 0.43 + 0.05, 30.7
 ent = []
-ent.append(h.prim("sphere", (ex, ey, 1.95), (0.2, 0.12, 0.6), name="torso"))
-ent.append(h.prim("sphere", (ex, ey, 2.72), (0.085, 0.085, 0.14), name="head"))
+ent.append(h.prim("cylinder", (ex, ey, 1.8), (0.15, 0.1, 0.55), name="torso"))
+ent.append(h.prim("cylinder", (ex, ey, 2.45), (0.035, 0.035, 0.12), name="neck"))
+ent.append(h.prim("sphere", (ex, ey, 2.66), (0.1, 0.1, 0.14), name="head"))
 for sx in (-1, 1):
-    ent.append(h.prim("cylinder", (ex + sx * 0.3, ey, 1.55), (0.045, 0.045, 0.85), rot=(0, -sx * 7, 0), name="arm"))
-    ent.append(h.prim("cylinder", (ex + sx * 0.09, ey, 0.6), (0.06, 0.06, 0.62), rot=(0, -sx * 3, 0), name="leg"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.23, ey, 1.6), (0.04, 0.04, 0.72), rot=(0, -sx * 7, 0), name="arm"))
+    ent.append(h.prim("cylinder", (ex + sx * 0.08, ey, 0.64), (0.055, 0.055, 0.64), rot=(0, -sx * 3, 0), name="leg"))
 for o in ent:
     h.assign(o, ENT)
     o.hide_render = not ENTITY
@@ -316,7 +317,8 @@ if os.environ.get("PROJ"):
             return f"M{A[0]:.0f} {A[1]:.0f}L{B[0]:.0f} {B[1]:.0f}"
         cx, cy = cam.location.x, cam.location.y
         x0, y0 = round(cx / 0.6) * 0.6, round(cy / 1.2) * 1.2
-        grid = [seg((x0 + i * 0.6, cy - 3, H), (x0 + i * 0.6, cy + 10, H)) for i in range(-16, 17)]
-        grid += [seg((cx - 10, y0 + j * 1.2, H), (cx + 10, y0 + j * 1.2, H)) for j in range(-2, 9)]
+        far = {"s1": 7.0, "s2": 10.5, "s3": 10.0, "s4": 7.0, "s5": 7.0}[n]  # stop at the first cross wall
+        grid = [seg((x0 + i * 0.6, cy - 3, H), (x0 + i * 0.6, cy + far, H)) for i in range(-16, 17)]
+        grid += [seg((cx - 10, y0 + j * 1.2, H), (cx + 10, y0 + j * 1.2, H)) for j in range(-2, 9) if y0 + j * 1.2 <= cy + far]
         res[n] = {"grid": "".join(grid), "vp": [round(fx), round(fy)], "wp": "".join(lines), "cv": {k: "".join(v) for k, v in cols.items()}}
     json.dump(res, open(os.environ["PROJ"], "w"))

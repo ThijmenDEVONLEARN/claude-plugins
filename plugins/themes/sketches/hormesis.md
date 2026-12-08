@@ -1,12 +1,12 @@
 # hormesis
 Concept: "contrast protocol", stress that makes you stronger. A 36 s edit through one contrast-therapy round: breathe, plunge, heat, data, red light, reset. The grade swings steel-teal cold, ember heat, maroon red light, back to cold. Thin HUD (thermometer, timer, HR line, protocol stats) makes it a biohacker routine, not a winter scene.
-Scene: hormesis.svg (49.2k chars). Figures traced from Blender (models/hormesis/: tub.py, benchman.py, stove.py, ice.py, body.py; compose.py builds the SVG).
+Scene: hormesis.svg (47.1k chars). Figures traced from Blender (models/hormesis/: tub.py, benchman.py, ice.py, body.py; compose.py builds the SVG). The sauna (cedar slats converging to a left vanishing point, cage heater with a stone heap and glow, wooden ladle) and the bench man's towel, ears and hair are drawn flat in compose.py, because tracing melted the slats. stove.py is the old traced sauna and is no longer used.
 
 ## Loop (36 s, shared clock, crossfades, camera moves on `.cam` groups)
 1. 0-7 s Breath: man in the tub close-up, exhale plume on 6 s, 30-tick breath counter fills. Push-in.
 2. 5-14 s Plunge (resting state): man in black ice tub from behind, bobbing ice cubes, ripples, vapor, thermometer "3 °C", timer "02:47". Pan left; red/cyan glitch copies for 0.6 s on entry. Warm/cold seam band sweeps across at 12.5-14.5 s.
 3. 13-20 s Heat: slatted cedar bench and stone heater, ladle tilts at 15 s, steam bloom, stove glow. Tilt-up.
-4. 19-26 s Data: man on the bench with towel, HR line draws 62 to 128 BPM, stat card "57 / 11" (min heat / min cold). Handheld drift.
+4. 19-26 s Data: man on the top tier of the scene-3 sauna (tier lip in front of his hips), towel on his shoulders, HR line draws 62 to 128 BPM, stat card "57 / 11" (min heat / min cold). Handheld drift.
 5. 25-33 s Red light: 6x18 LED panel fills from the bottom once, man tinted red, "660 NM", bloom breathes 8 s. Push-in, 3 s fade back to cold.
 6. 30-36 s Reset: top-down tub with ice, thermometer drops 90 °C to 3 °C, pull-back into scene 1.
 Always on: vapor particles, slow light sweep (12 s), grain pattern, vignette, corner brackets. Phone (aspect <= 3/4): side subjects shift into the centre strip, HUD drops below the tub.
