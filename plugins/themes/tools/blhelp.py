@@ -155,7 +155,7 @@ def metaballs(balls, name="meta", resolution=0.04, threshold=0.6, to_mesh=True, 
         if len(b) > 2 and b[2]:
             el.type = "ELLIPSOID"
             sx, sy, sz = b[2]
-            el.size_x, el.size_y, el.size_z = r * sx, r * sy, r * sz
+            el.size_x, el.size_y, el.size_z = sx, sy, sz  # scales the radius
         if len(b) > 3 and b[3]:
             from mathutils import Euler
             el.rotation = Euler([math.radians(v) for v in b[3]]).to_quaternion()

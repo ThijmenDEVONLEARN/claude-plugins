@@ -60,6 +60,6 @@ h.assign(trunk, h.mat("trunks", (0.02, 0.02, 0.025), rough=0.25, spec=0.8))
 
 # lights: chrome-white key high front-left, red rims behind both shoulders, faint fill
 h.studio(rim_color=(1.0, 0.06, 0.04), key_color=(0.85, 0.9, 1.0))
-h.camera((0, -7.5, 0.95), (0, 0, 0.98), lens=55, name="front")
-h.orbit_cameras((0, 0, 0.98), dist=7.5, height=0.95, angles=(25,), lens=55)
+h.camera((0, -5.2, 0.95), (0, 0, 0.98), lens=55, name="front")
+h.orbit_cameras((0, 0, 0.98), dist=5.2, height=0.95, angles=(25,), lens=55)
 RES = (640, 800)
