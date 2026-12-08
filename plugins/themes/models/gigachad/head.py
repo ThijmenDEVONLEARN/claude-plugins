@@ -65,8 +65,8 @@ def figure(p, torso=False):
     d = smin(d, ell(m, A(0, -0.038, -0.012), A(0.062, 0.06, 0.07)), 0.02)
     d = smin(d, ell(m, A(0, -0.07, -0.062), A(0.038, 0.04, 0.034)), 0.012)
     # heavy brow shelf and high cheekbones with hollows under them
-    d = smin(d, cap(m, (0, -0.097, 0.024), (0.054, -0.08, 0.025), 0.0135), 0.01)
-    d = smin(d, ell(m, A(0.061, -0.052, -0.004), A(0.017, 0.03, 0.012)), 0.008)
+    d = smin(d, ell(m, A(0, -0.088, 0.024), A(0.066, 0.02, 0.012)), 0.014)
+    d = smin(d, ell(m, A(0.058, -0.05, -0.006), A(0.018, 0.034, 0.012)), 0.014)
     d = smax(d, -ell(m, A(0.066, -0.056, -0.05), A(0.016, 0.028, 0.022)), 0.012)
     # jaw: a convex block of planes, square gonial angle, flat chin front
     jaw = np.maximum.reduce([
@@ -99,19 +99,19 @@ def figure(p, torso=False):
     neck = smin(neck, cap(m, (0.058, 0.035, -0.07), (0.016, -0.048, -0.22), 0.018), 0.012)  # sternomastoid
     d = smin(d, neck, 0.008)
     # traps like a roof, delts, arms broken off like an antique torso
-    body = cap(m, (0.03, 0.055, -0.12), (0.2, 0.04, -0.24), 0.05)
+    body = cap(m, (0.0, 0.05, -0.15), (0.19, 0.035, -0.25), 0.035)
     body = smin(body, ell(m, A(0, 0.025, -0.42), A(0.175, 0.115, 0.2)), 0.03)         # ribcage
     body = smin(body, ell(m, A(0, 0.005, -0.6), A(0.138, 0.088, 0.2)), 0.03)          # abdomen
     body = smin(body, ell(m, A(0.13, 0.045, -0.41), A(0.07, 0.065, 0.13)), 0.02)      # lats
     delt = ell(m, A(0.235, 0.0, -0.29), A(0.072, 0.082, 0.085))
     arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.47 - 0.15 * (x - 0.25)))
-    body = smin(body, smin(delt, arm, 0.01), 0.012)
+    body = smin(body, smin(delt, arm, 0.01), 0.02)
     # pec plates with a flat lower edge meeting on a sternum line
-    pec = ell(m, A(0.078, -0.066, -0.33), A(0.092, 0.052, 0.072))
+    pec = ell(m, A(0.078, -0.055, -0.325), A(0.095, 0.045, 0.075))
     pec = smax(pec, -(z + 0.395 - 0.3 * x), 0.004)
-    body = smin(body, pec, 0.005)
+    body = smin(body, pec, 0.02)
     body = smax(body, -cap(m, (0, -0.15, -0.27), (0, -0.15, -0.40), 0.007), 0.004)
-    body = smin(body, cap(m, (0.016, -0.072, -0.232), (0.165, -0.035, -0.252), 0.0105), 0.006)  # clavicle
+    body = smin(body, cap(m, (0.016, -0.072, -0.232), (0.165, -0.035, -0.252), 0.007), 0.012)  # clavicle
     # 2x4 abs as rounded blocks, obliques, serratus
     for zz, yy, w in ((-0.448, -0.086, 0.03), (-0.513, -0.083, 0.029), (-0.578, -0.08, 0.028), (-0.643, -0.075, 0.027)):
         body = smin(body, box(m, (0.035, yy, zz), (w, 0.014, 0.027), 0.009), 0.003)
@@ -119,7 +119,7 @@ def figure(p, torso=False):
     body = smin(body, ell(m, A(0.112, -0.03, -0.6), A(0.038, 0.055, 0.1)), 0.008)
     for i in range(3):
         body = smin(body, ell(m, A(0.15 - 0.01 * i, -0.04, -0.43 - 0.045 * i), A(0.022, 0.03, 0.014)), 0.005)
-    d = smin(d, body, 0.01)
+    d = smin(d, body, 0.03)
     if torso:  # cut flat at the waist, set on a plinth
         d = np.maximum(d, -(z + 0.715))
         d = np.minimum(d, box(p, (0, 0.01, -0.77), (0.19, 0.14, 0.045), 0.004))
@@ -173,7 +173,7 @@ def surface_nets(F, org, st):
 
 torso = VIEW == "t"
 lo, hi, st = ((A(-0.34, -0.2, -0.83), A(0.34, 0.2, 0.17), 0.004) if torso else
-              (A(-0.34, -0.17, -0.5), A(0.34, 0.2, 0.17), 0.0028))
+              (A(-0.34, -0.17, -0.42), A(0.34, 0.2, 0.17), 0.0025))
 axes = [np.arange(lo[i], hi[i], st, dtype=np.float32) for i in range(3)]
 X, Y, Zg = np.meshgrid(*axes, indexing="ij")
 P = np.stack([X.ravel(), Y.ravel(), Zg.ravel()], 1)
@@ -237,7 +237,7 @@ if VIEW == "p":
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
     sun((-1.0, -0.75, 1.05), 3.6, "key")
-    sun((1.0, 0.9, 0.45), 2.2, "rim")          # edge on the back of the jaw, neck and shoulder
+    sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.18, "fill")       # keeps the shadow side one tone above black
 if torso:
     h.camera((0, -3, -0.42), (0, 0, -0.42), name="t", ortho=0.82)
@@ -246,5 +246,5 @@ elif VIEW == "p":
     h.camera((0.02, -3, -0.11), (0.02, 0, -0.11), name="p", ortho=0.56)
     RES = (560, 720)
 else:
-    h.camera((0.0, -3, -0.15), (0.0, 0, -0.15), name="q", ortho=0.66)
+    h.camera((0.0, -3, -0.1), (0.0, 0, -0.1), name="q", ortho=0.5)
     RES = (600, 760)
