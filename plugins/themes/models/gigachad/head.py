@@ -104,7 +104,7 @@ def figure(p, torso=False):
     body = smin(body, ell(m, A(0, 0.005, -0.6), A(0.138, 0.088, 0.2)), 0.03)          # abdomen
     body = smin(body, ell(m, A(0.13, 0.045, -0.41), A(0.07, 0.065, 0.13)), 0.02)      # lats
     delt = ell(m, A(0.235, 0.0, -0.29), A(0.072, 0.082, 0.085))
-    arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.43 - 0.2 * (x - 0.25)))
+    arm = np.maximum(cap(m, (0.25, 0.01, -0.3), (0.275, 0.02, -0.6), 0.064), -(z + 0.37 - 0.5 * (x - 0.25)))
     body = smin(body, smin(delt, arm, 0.01), 0.02)
     # pec plates with a flat lower edge meeting on a sternum line
     pec = ell(m, A(0.08, -0.046, -0.33), A(0.11, 0.042, 0.1))
@@ -171,13 +171,13 @@ def surface_nets(F, org, st):
 
 torso = VIEW == "t"
 lo, hi, st = ((A(-0.34, -0.2, -0.83), A(0.34, 0.2, 0.17), 0.004) if torso else
-              (A(-0.34, -0.17, -0.42), A(0.34, 0.2, 0.17), 0.0025))
+              (A(-0.34, -0.17, -0.42), A(0.34, 0.2, 0.17), 0.002))
 axes = [np.arange(lo[i], hi[i], st, dtype=np.float32) for i in range(3)]
-X, Y, Zg = np.meshgrid(*axes, indexing="ij")
-P = np.stack([X.ravel(), Y.ravel(), Zg.ravel()], 1)
-F = figure(P, torso)
-F = np.maximum(F, (lo[2] + 2 * st) - P[:, 2])   # close the mesh at the bottom of the grid
-F = F.reshape(X.shape)
+Y, Zg = np.meshgrid(axes[1], axes[2], indexing="ij")
+F = np.empty([len(a) for a in axes], np.float32)
+for i, xv in enumerate(axes[0]):                # one x slab at a time keeps memory small
+    P = np.stack([np.full(Y.size, xv, np.float32), Y.ravel(), Zg.ravel()], 1)
+    F[i] = np.maximum(figure(P, torso), (lo[2] + 2 * st) - P[:, 2]).reshape(Y.shape)  # closed bottom
 V, Fc = surface_nets(F, lo, st)
 
 me = bpy.data.meshes.new("chad")
@@ -185,7 +185,8 @@ me.from_pydata(V.tolist(), [], Fc.tolist())
 bm = bmesh.new()
 bm.from_mesh(me)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+for _ in range(2):
+    bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 # buzz cut: skull above a hairline with a sharp square corner at the temple; stands 2 mm proud
 def hairy(co):
     yy, zz = co.y, co.z
@@ -230,14 +231,16 @@ def sun(direction, strength, name, angle=1.5):
 
 # classic B&W hard key from the upper side in front of the face; jaw edge and cheekbone catch it
 if VIEW == "p":
-    sun((-1.0, -0.35, 0.9), 3.2, "key")        # face side only, the rest falls to black
+    sun((-1.0, 0.2, 0.75), 3.4, "key")         # grazes from just behind the face plane: brow, nose, lips, chin edges
     sun((0.3, 1.0, 0.35), 1.6, "rim")
     sun((-0.4, 0.2, -1.0), 1.2, "jawrim")      # from below: lights the jaw line and under the chin
 else:
-    sun((-0.75, -1.0, 1.0), 3.6, "key")
+    k = h.light("SPOT", (-1.1, -2.4, 2.2), (0, 0, -0.02), 900, size=0.03, name="key")
+    k.data.spot_size, k.data.spot_blend = math.radians(10), 0.5   # pool on the head, chest falls off
     sun((1.0, 0.9, 0.45), 1.4, "rim")          # edge on the back of the jaw, neck and shoulder
     sun((0.8, -1.0, -0.1), 0.12, "fill")       # keeps the shadow side one tone above black
 if torso:
+    sun((-0.75, -1.0, 1.0), 3.6, "tkey")
     h.camera((0, -3, -0.46), (0, 0, -0.46), name="t", ortho=0.75)
     RES = (600, 800)
 elif VIEW == "p":

@@ -66,7 +66,7 @@ def head(p):
     m = p.copy()
     m[:, 0] = np.abs(p[:, 0])                     # mirror: model the figure's left half
     d = ell(m, A(0, 0.014, 0.034), A(0.077, 0.096, 0.088))           # cranium
-    d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.063, 0.058, 0.068)), 0.02)  # face mass
+    d = smin(d, ell(m, A(0, -0.04, -0.012), A(0.068, 0.058, 0.068)), 0.035)  # face mass
     d = smin(d, ell(m, A(0, -0.065, -0.05), A(0.034, 0.036, 0.03)), 0.012)  # maxilla / muzzle
     q = m * A(1, 1, 0) - A(0, 0.022, 0) + A(0, 0.08, 0) * np.minimum(m[:, 2:3], 0)   # neck leans forward
     neck = ell(q / (1 - 0.6 * np.minimum(m[:, 2:3] + 0.1, 0)), A(0, 0, 0), A(0.05 if not SOFT else 0.047, 0.056, 1))
@@ -182,6 +182,11 @@ LM = {
     "hairline": (0, -0.09, 0.08), "top": (0, 0.01, 0.13),
 }
 LM = {k: snap(v) for k, v in LM.items()}
+ax = np.array([cos, sin])                         # eye corners = ends of the dark almond along the tilt axis
+for side, sx in (("L", 1), ("R", -1)):
+    e = pts[(ew > 0.5) & (pts[:, 0] * sx > 0)]
+    t = (e[:, 0] * sx) * ax[0] + e[:, 2] * ax[1]
+    LM[f"eye{side}_out"], LM[f"eye{side}_in"] = tuple(e[t.argmax()]), tuple(e[t.argmin()])
 
 # lights: black world, hard cold rims from behind both sides (one low for the jaw line), key front-left
 h.studio(world=(0, 0, 0), strength=0)

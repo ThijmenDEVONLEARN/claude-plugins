@@ -120,15 +120,15 @@ for s in (1, -1):
                      E(S + out * 0.02 + V((0, -0.07, -0.02)), 0.08),
                      E(S + out * 0.02 + V((0, 0.07, -0.01)), 0.08),
                      on(S, El, 0.28, 0.075, (1, 1), 1.4)])
-    add(f"bi{s}", [on(S, El, 0.56, 0.088, (1, 1), 1.55, n * 0.045),
-                   on(S, El, 0.63, 0.064, (1, 1), 1.1, n * 0.08)])          # peak
+    add(f"bi{s}", [on(S, El, 0.56, 0.096, (1, 1), 1.5, n * 0.05),
+                   on(S, El, 0.62, 0.074, (1, 1), 1.0, n * 0.1)])           # peak
     add(f"tri{s}", [on(S, El, 0.45, 0.08, (1, 1), 1.8, -n * 0.05),
                     on(S, El, 0.38, 0.062, (1, 1), 1.6, -n * 0.07 + out * 0.03)])
     fd = (W - El).normalized()
     if POSE in ("dbl", "backdbl"):  # fists curl in toward the head
         fd = (fd + V((-0.9 * s, 0, 0))).normalized()
     add(f"fore{s}", [E(El, 0.055),
-                     on(El, W, 0.24, 0.085, (1.1, 0.95), 1.55, n * 0.022),   # brachioradialis
+                     on(El, W, 0.24, 0.094, (1.1, 0.95), 1.55, n * 0.022),   # brachioradialis
                      on(El, W, 0.3, 0.07, (1, 1), 1.6, -n * 0.025),          # flexors
                      on(El, W, 0.65, 0.058, (1, 1), 1.8),
                      E(W, 0.048),
@@ -184,7 +184,7 @@ for da, z, e in ((0.8, 2.0, 2600), (-0.8, 2.0, 2200), (0.85, 0.5, 1500), (-0.85,
 # ---------- cameras ----------
 if POSE == "dbl":
     h.camera((0, -5.4, 1.0), (0, 0, 1.0), lens=80, name="dbl")
-    h.camera((0.9, -3.4, 1.55), (0.1, 0, 1.5), lens=62, name="up")         # upper body, elbow height, from his left
+    h.camera((0.25, -3.6, 1.55), (0, 0, 1.45), lens=55, name="up")         # upper body, elbow height, near front
 elif POSE == "crab":
     h.camera((0.3, -4.4, 1.12), (0, 0, 1.22), lens=70, name="crab")           # low hero angle, cut at mid-thigh
 elif POSE == "latspread":
