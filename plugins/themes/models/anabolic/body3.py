@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector as V
 
 POSE = os.environ.get("POSE", "dbl")
 PART = {"curlU": "upper", "curlF": "fore", "curlD": "db",  # curl split: upper arm / forearm+fist / dumbbell
-        "dlL": "legs", "dlT": "torso", "dlA": "arms", "dlB": "bar"}.get(POSE)  # deadlift rig pieces (lockout)
+        "dlL": "legs", "dlT": "torso", "dlA": "arms", "dlB": "bar", "dlF": "barF"}.get(POSE)  # deadlift rig pieces (lockout)
 if PART:
     POSE = "curl" if POSE.startswith("curl") else "dl"
 PASS = os.environ.get("PASS", "shade")
@@ -93,7 +93,7 @@ def leg_joints(s):
         K, A = V((0.23, -0.07, 0.50)), V((0.30, -0.04, 0.07))
     if POSE == "dldown":
         H, K, A = V((0.105 * s, 0.14, 0.72)), V((0.21 * s, -0.13, 0.45)), V((0.18 * s, 0.02, 0.07))
-    if POSE == "dlup":
+    if POSE in ("dlup", "dl"):
         H, K, A = V((0.105 * s, 0.0, 0.92)), V((0.2 * s, -0.04, 0.49)), V((0.18 * s, 0.02, 0.07))
     return H, K, A
 
@@ -107,9 +107,9 @@ add("core", [E((0, 0.03, 1.30), 0.195, (1.18, 0.82, 1.1)),
     + [E((0.075 * s, 0.14, 1.36), 0.06, (1.0, 0.55, 1.3), (0, 20 * s, 0)) for s in (1, -1)])
 if HINGE and POSE == "dldown":  # neck stays upright on the hinged shoulders (head looks forward)
     nb0 = W((0, 0.03, 1.55))
-    GROUPS.append(("neck", [E(nb0, 0.095, (1.25, 1.0, 1.0)), E(nb0 + V((0, -0.03, 0.08)), 0.082, (1.15, 1.0, 1.0))], None))
-else:
-    add("neck", [E((0, 0.03, 1.57), 0.09, (1.25, 1.0, 1.0)), E((0, 0.02, 1.64), 0.078, (1.15, 1.0, 1.0))])
+    GROUPS.append(("neck", [E(nb0, 0.085, (1.1, 1.0, 1.0)), E(nb0 + V((0, -0.03, 0.08)), 0.072, (1.05, 1.0, 1.0))], None))
+else:  # neck as wide as the A1 head's neck (84/108 of the head width) so the head sits on it without a step
+    add("neck", [E((0, 0.03, 1.57), 0.085, (1.1, 1.0, 1.0)), E((0, 0.02, 1.64), 0.072, (1.05, 1.0, 1.0))])
 for s in (1, -1):  # 8-pack: every block its own object so the grid becomes ink
     for i, (z, y) in enumerate(((1.205, -0.1), (1.125, -0.082), (1.045, -0.076), (0.965, -0.086))):
         add(f"ab{s}{i}", [E((0.054 * s, y, z), 0.06 if i < 3 else 0.052, (1.0, 0.6, 0.7))])
@@ -152,7 +152,7 @@ for s in (1, -1):
     if POSE == "bed":
         add(f"fist{s}", [E(Wr + fd * 0.09, 0.075, (1.05, 0.55, 1.45), rot_to(fd))], False)
     else:
-        knk = [E(Wr + fd * (0.1 + 0.0) + V((0, -0.06, 0)) + V((k * 0.03 - 0.045, 0, 0)), 0.03) for k in range(4)] if POSE == "curl" and s < 0 else []
+        knk = [E(Wr + fd * (0.1 + 0.0) + V((0, -0.06, 0)) + V((k * 0.03 - 0.045, 0, 0)), 0.03) for k in range(4)] if (POSE == "curl" and s < 0) or POSE == "dl" else []
         add(f"fist{s}", [E(Wr + fd * 0.078, 0.082, (1.0, 0.95, 1.12), rot_to(fd))] + knk, False)
 
 # ---------- legs ----------
@@ -203,21 +203,22 @@ if DL:  # bent barbell, three plates a side, centred on the grips
         x0, x1 = -1.1 + 2.2 * i / segs, -1.1 + 2.2 * (i + 1) / segs
         xm = (x0 + x1) / 2
         z = -sag * (xm / 1.1) ** 2 * (1 if abs(xm) > 0.3 else 0.3)
-        c = h.prim("cylinder", (g.x + xm, g.y, g.z + z), (0.022, 0.022, (x1 - x0) / 2 + 0.004), (0, 90, 0), name=f"bar{i}")
+        c = h.prim("cylinder", (g.x + xm, g.y, g.z + z), (0.022, 0.022, (x1 - x0) / 2 + 0.004), (0, 90, 0),
+                   name=f"bar{'F' if xm < -0.3 else 'N'}{i}")  # far end goes behind the legs in the rig
         OBJS.append((c, "prop"))
     for s in (1, -1):
         for k, (r, th) in enumerate(((0.225, 0.022), (0.225, 0.022), (0.19, 0.02))):
-            x = s * (0.62 + k * 0.05)
+            x = s * ((0.8 if POSE == "dl" else 0.62) + k * 0.05)  # rig: plates wide so the near fist stays clear
             z = -sag * (x / 1.1) ** 2
             p = h.prim("cylinder", (g.x + x, g.y, g.z + z), (r, r, th), (0, 90, 0), name=f"plate{s}{k}")
             OBJS.append((p, "prop"))
-        c = h.prim("cylinder", (g.x + s * 0.55, g.y, g.z - sag * 0.25), (0.035, 0.035, 0.02), (0, 90, 0), name=f"collar{s}")
+        c = h.prim("cylinder", (g.x + s * (0.73 if POSE == "dl" else 0.55), g.y, g.z - sag * 0.25), (0.035, 0.035, 0.02), (0, 90, 0), name=f"collar{s}")
         OBJS.append((c, "prop"))
 if POSE == "curl":
     S, El, Wr, fd = ARMS[-1]
     g = Wr + fd * 0.078
     BAR = g
-    ax = V((math.cos(math.radians(38)), -math.sin(math.radians(38)), 0))  # handle turned 38 deg so the fist shows between the plates
+    ax = V((1, 0, 0))  # supinated grip: handle across the body
     rq = rot_to(ax)
     c = h.prim("cylinder", g[:], (0.018, 0.018, 0.13), rq, name="dbh")
     OBJS.append((c, "prop"))
@@ -226,16 +227,21 @@ if POSE == "curl":
             p = h.prim("cylinder", (g + ax * s * (0.12 + k * 0.035))[:], (r, r, 0.018), rq, name=f"dbp{s}{k}")
             OBJS.append((p, "prop"))
 
+HOLD = ("quad", "tear", "add", "ham", "shin", "glute", "core", "neck", "ab", "trap", "lat", "pec", "serr", "delt", "trunks")
 PIECES = {  # rig pieces by object-name prefix
-    "upper": ("delt-1", "bi-1", "tri-1", "pec-1", "lat-1", "trap-1", "serr-1", "neck", "core"),
+    "upper": ("delt", "bi", "tri", "pec", "lat", "trap", "serr", "neck", "core", "ab", "fore1", "fist1"),  # all but the working forearm
     "fore": ("fore-1", "fist-1"), "db": ("db",),
     "legs": ("quad", "tear", "add", "ham", "shin"),
     "torso": ("core", "neck", "ab", "trap", "lat", "pec", "serr", "delt", "glute", "trunks"),
-    "arms": ("bi", "tri", "fore", "fist"), "bar": ("bar", "plate", "collar")}
+    "arms": ("bi", "tri", "fore", "fist"), "bar": ("barN", "plate1", "collar1"), "barF": ("barF", "plate-1", "collar-1")}
 if PART:
     keep = [(o, k) for o, k in OBJS if o.name.startswith(PIECES[PART])]
     for o, k in OBJS:
-        if (o, k) not in keep:
+        if (o, k) in keep:
+            continue
+        if PART == "arms" and o.name.startswith(HOLD):
+            o.is_holdout = True  # body hides the far arm but is not drawn
+        else:
             bpy.data.objects.remove(o)
     OBJS = keep
 
@@ -244,12 +250,12 @@ CAMS = {"dbl": ((0, -4.8, 1.15), (0, 0, 1.24), 66),
         "crab": ((0.3, -4.4, 1.12), (0, 0, 1.22), 70),
         "dlup": ((1.9, -4.3, 1.0), (0, -0.08, 0.84), 50),
         "dldown": ((1.9, -4.3, 1.0), (0, -0.08, 0.84), 50),
-        "curl": ((-2.7, -0.42, 1.25), (-0.3, -0.1, 1.15), 58),
-        "dl": ((4.3, -0.8, 1.0), (0, -0.06, 0.95), 46),
+        "curl": ((-2.6, -3.7, 1.3), (-0.18, 0, 1.12), 62),  # 3/4 front from the working arm's side
+        "dl": ((4.07, -2.35, 1.05), (0.1, -0.06, 0.98), 70),  # 3/4 side (60 deg)
         "bed": ((0, -6.0, 1.05), (0, 0, 1.05), 80)}
 loc, tgt, lens = CAMS[POSE]
 cam = h.camera(loc, tgt, lens=lens, name=POSE)
-RES = (720, 900) if POSE != "dlup" and POSE != "dldown" else (900, 900)
+RES = (900, 900) if DL else (720, 900)
 
 # ---------- materials / light ----------
 w = bpy.data.worlds.new("w"); bpy.context.scene.world = w
@@ -309,7 +315,7 @@ if os.environ.get("ANCH"):
     if BAR is not None:
         an["bar_centre"] = px(BAR)
     an["shoulder_l"], an["shoulder_r"] = px(ARMS[1][0]), px(ARMS[-1][0])
-    an["elbow_r"], an["wrist_r"] = px(ARMS[-1][1]), px(ARMS[-1][2])
+    an["elbow_r"], an["wrist_r"], an["wrist_l"] = px(ARMS[-1][1]), px(ARMS[-1][2]), px(ARMS[1][2])
     an["waist"] = px(W((0, -0.1, 0.92)))
     an["thigh"] = px(W((0, -0.1, 0.72)))
     an["knee"] = px((leg_joints(1)[1] + leg_joints(-1)[1]) / 2)

@@ -79,7 +79,7 @@ class Frame:
     def path(self, m, turd=6, opttol=0.6, alphamax=1.0, ss=None):
         """potrace a full-res mask at symbol scale (ss: supersample for thin lines)."""
         ss = self.sc * (ss / SC) if ss else self.sc
-        c = mimg(m[self.y0:self.y1, self.x0:self.x1])
+        c = mimg(m[self.y0:self.y1, self.x0:self.x1 + getattr(self, "bleed", 0)])  # bleed: crop line falls outside the viewBox
         c = c.resize((max(1, round(c.width * ss)), max(1, round(c.height * ss))), Image.LANCZOS)
         b = np.asarray(c) > 127
         if not b.any():
@@ -268,6 +268,7 @@ def vein_use(vid, dd):
 
 
 ANCH = {}
+NECKC = {}
 
 
 def sil(sid, dd):
@@ -275,7 +276,7 @@ def sil(sid, dd):
     return f'<use href="#{sid}-s" class="sh" transform="translate(1.3 1.6)"/><g class="sb"><path id="{sid}-s" d="{dd}"/></g>'
 
 
-def body_symbol(sid, d, frame, vein_spec, seed=1, line_keep=None, lines=True):
+def body_symbol(sid, d, frame, vein_spec, seed=1, line_keep=None, lines=True, minlen=12, neck=False):
     rng = random.Random(seed)
     a = d["a"]
     fig = a & (d["kind"] >= 0) & (d["kind"] < 2)
@@ -290,7 +291,7 @@ def body_symbol(sid, d, frame, vein_spec, seed=1, line_keep=None, lines=True):
         out += P("s2", frame.path(erode(tr, 3) & (d["lum"] > np.quantile(d["lum"][tr], 0.85)), turd=6))
     keep = fig if line_keep is None else (fig & line_keep)
     if lines:
-        out += ink_strokes(d, keep, frame)
+        out += ink_strokes(d, keep, frame, minlen)
     vd = veins_json(d, frame, skin) if vein_spec == "json" else ""
     for prefixes, kw in ([] if vein_spec == "json" else vein_spec):
         for nm in d["names"]:
@@ -298,17 +299,52 @@ def body_symbol(sid, d, frame, vein_spec, seed=1, line_keep=None, lines=True):
                 vd += veins_in(region(d, [nm]) & skin, frame, rng, **kw)
     if vd:
         out += vein_use(f"{sid}-v", vd)
+    if neck:
+        out += neck_patch(sid, d, frame)
     return out, vd
+
+
+def neck_patch(sid, d, fr):
+    """open the neck stub for A1's chad_head_small (neck 84 wide at y150, open flesh band y202..220, traps out at (0,202)).
+    Head scale k = neck_w/84 so the necks line up; head_box = <use x y width height> for it. A flat cap (no top edge) hides
+    the stub's rounded top and a soft lens of light flesh sits under the head's flat bottom band, so no seam shows when the
+    head's skin is the body's --sk1."""
+    a, nt, nb = d["a"], d["anch"]["neck_top"], d["anch"]["neck_base"]
+    cx = int(round(nt[0]))
+    ytop = int(np.nonzero(a[:, cx])[0].min())
+    ym = int(ytop + 0.35 * (nb[1] - ytop))
+    row = a[ym]
+    xl = xr = cx
+    while row[xl - 1]:
+        xl -= 1
+    while row[xr + 1]:
+        xr += 1
+    (xL, yT), (xR, yM) = fr.pt((xl, ytop)), fr.pt((xr, ym))
+    w = xR - xL
+    c = (xL + xR) / 2
+    k = w / 84
+    x0, y0 = c - 100 * k, yM - 150 * k
+    Y = lambda v: num(round(y0 + v * k, 1))
+    X = lambda v: num(round(x0 + v * k, 1))
+    o = (f'<path class="nk" d="M{num(round(xL - .7, 1))} {num(yT - 3)}H{num(round(xR + 3, 1))}V{num(yM)}H{num(round(xL - .7, 1))}z'
+         f'M{X(-2)} {Y(222)}L{X(40)} {Y(184)}H{X(160)}L{X(202)} {Y(222)}Q{X(100)} {Y(262)} {X(-2)} {Y(222)}z"/>')
+    # cover drawn AFTER the head: hides the stroked bottom band of chad_head_base (y202..220) in body flesh
+    NECKC[sid] = (f'<path class="nk" d="M{X(-3)} {Y(203)}H{X(203)}V{Y(222)}Q{X(100)} {Y(240)} {X(-3)} {Y(222)}z"/>'
+                  f'<path class="l1" d="M{X(85)} {Y(201)}L{X(94)} {Y(214)}M{X(115)} {Y(201)}L{X(106)} {Y(214)}"/>')
+    ANCH.setdefault("_neck", {})[sid] = {"head_neck": [round(c, 1), yM], "neck_w": round(w, 1),
+                                         "head_box": [round(x0, 1), round(y0, 1), round(200 * k, 1), round(220 * k, 1)]}
+    return o
 
 
 def anchors(sid, d, frame, keys):
     pts = {k: frame.pt(d["anch"][k]) for k in keys if k in d["anch"]}
-    ANCH[sid] = {"viewBox": f"0 0 {num(frame.w)} {num(frame.h)}"} | {k: p for k, p in pts.items() if 0 <= p[0] <= frame.w and 0 <= p[1] <= frame.h}
+    ANCH[sid] = ({"viewBox": f"0 0 {num(frame.w)} {num(frame.h)}"} | {k: p for k, p in pts.items() if 0 <= p[0] <= frame.w and 0 <= p[1] <= frame.h}
+                 | ANCH.get("_neck", {}).get(sid, {}))
 
 
 
 STYLE = (".ik,.sh{fill:var(--ink,#0d0a0a)}.sh{stroke:var(--ink,#0d0a0a);stroke-width:2.6;stroke-linejoin:round}"
-         ".sb{fill:var(--sk0,#8c5a45);stroke:var(--ink,#0d0a0a);stroke-width:1.2}.s1{fill:var(--sk1,#e2b391)}.s2{fill:var(--rim,#ffd27a)}"
+         ".nk{fill:var(--sk1,#e2b391)}.sb{fill:var(--sk0,#8c5a45);stroke:var(--ink,#0d0a0a);stroke-width:1.2}.s1{fill:var(--sk1,#e2b391)}.s2{fill:var(--rim,#ffd27a)}"
          ".l1,.l2,.l3,.vo,.vi{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1,.l2,.l3{stroke:var(--ink,#0d0a0a)}.l1{stroke-width:1.1}.l2{stroke-width:1.8}.l3{stroke-width:2.6}"
          ".vo{stroke:var(--vein,#2b0f1e);stroke-width:1}.vi{stroke:var(--veinhi,#ffcbb8);stroke-width:.35}"
          ".ts{fill:var(--shirt,#17151c);stroke:var(--ink,#0d0a0a);stroke-width:1}.tsh{fill:var(--ink,#0d0a0a);stroke:var(--ink,#0d0a0a);stroke-width:2.2}"
@@ -323,6 +359,9 @@ STYLE = (".ik,.sh{fill:var(--ink,#0d0a0a)}.sh{stroke:var(--ink,#0d0a0a);stroke-w
          ".ivt{fill:none;stroke:var(--ivtube,#b8d6da);stroke-width:1.3}"
          ".mnb{fill:var(--monitor,#2c3236);stroke:var(--ink,#0d0a0a);stroke-width:1.6}.mns{fill:var(--screen,#05110b);stroke:var(--ink,#0d0a0a);stroke-width:1}"
          ".mnk{fill:var(--metal,#9aa6ad)}.mnl{stroke:var(--screenhi,#1d3a2a);stroke-width:1}"
+         ".hdf,.hdi{fill:none;stroke-linecap:round}.hdf{stroke:var(--ink,#0d0a0a)}.hdi{stroke:var(--sk0,#8c5a45)}"
+         ".pdt{fill:var(--podtop,#3a332c);stroke:var(--ink,#0d0a0a);stroke-width:1.6}.pdf{fill:var(--pod,#211c18);stroke:var(--ink,#0d0a0a);stroke-width:1.6}"
+         ".pdl{fill:none;stroke:var(--podhi,#5e5244);stroke-width:1.2}"
          ".pb{fill:var(--iron,#2a2c33);stroke:var(--ink,#0d0a0a);stroke-width:1.2;stroke-linejoin:round}.m1{fill:var(--ironhi,#8d96a3)}")
 
 
@@ -346,6 +385,7 @@ def write(syms, only):
     for r in RAW:
         k = r.split('"')[1]
         open(f"parts/{k}.part", "w").write(r)
+    ANCH.pop("_neck", None)
     json.dump(ANCH, open(f"parts/anchors-{'_'.join(only)}.json", "w"), indent=1)
 
 
@@ -357,58 +397,73 @@ if __name__ == "__main__":
     if "dbl" in only:
         d = load("dbl")
         fr = Frame(d["a"], ymax=d["anch"]["knee"][1], sc=0.29)
-        syms["body_fdb"] = (fr, body_symbol("body_fdb", d, fr, "json")[0])
+        syms["body_fdb"] = (fr, body_symbol("body_fdb", d, fr, "json", neck=True, minlen=22)[0])
         anchors("body_fdb", d, fr, AK)
         ANCH["body_fdb_shirt"] = dict(ANCH["body_fdb"], note="body_fdb + shirt overlay, same frame")
         syms["body_fdb_shirt"] = (fr, '<use href="#body_fdb"/>' + extras.shirt(d, fr, d["anch"]))
-        RAW.append(extras.SHREDS)
-        ANCH["shirt_shreds"] = {"viewBox": extras.SHREDS_VB, "note": "4 torn pieces #shred0..3, each its own path to fly off"}
+        syms["shirt_shreds"] = (fr, extras.shreds(d, fr, d["anch"]))
+        ANCH["shirt_shreds"] = {"viewBox": ANCH["body_fdb"]["viewBox"], "note": "same frame as body_fdb_shirt; strips #shred0..4 together cover the shirt",
+                                "fly": extras.FLY}
+        RAW.append(extras.PODIUM)
+        ANCH["podium"] = {"viewBox": extras.PODIUM_VB, "top_front": [[0, 16], [240, 16]],
+                          "note": "scale to 1.15x body width, put y=16 about 6 units above the body's bottom edge, draw after the body"}
     if "crab" in only:
         d = load("crab")
         fr = Frame(d["a"], ymax=d["anch"]["knee"][1], sc=0.29)
-        syms["body_mm"] = (fr, body_symbol("body_mm", d, fr, "json", seed=2)[0])
+        syms["body_mm"] = (fr, body_symbol("body_mm", d, fr, "json", seed=2, neck=True, minlen=22)[0])
         anchors("body_mm", d, fr, AK)
-    if "dl" in only:
-        dd = {p: load(p) for p in ("dldown", "dlup")}
-        fr = Frame(dd["dldown"]["a"] | dd["dlup"]["a"], sc=0.22)
-        for p, sid, bid in (("dldown", "body_deadlift", "barbell_down"), ("dlup", "body_deadlift_up", "barbell_up")):
-            syms[sid] = (fr, body_symbol(sid, dd[p], fr, "json", seed=3)[0])
-            syms[bid] = (fr, prop_symbol(dd[p], fr))
-            anchors(sid, dd[p], fr, AK + ["bar_centre"])
-    if "curl" in only:
-        du, df = load("curlU"), load("curlF")
+    if "dl" in only:  # one rig: legs / torso (+head) / arms / bar near + far, all in one frame
+        P5 = {"dlF": "dl_bar_far", "dlL": "dl_legs", "dlT": "dl_torso", "dlB": "dl_bar", "dlA": "dl_arms"}
+        dd = {p: load(p) for p in P5}
+        fr = Frame(np.any([v["a"] for v in dd.values()], 0), sc=0.26)
+        for p, sid in P5.items():
+            if p in ("dlF", "dlB"):
+                syms[sid] = (fr, prop_symbol(dd[p], fr))
+            else:
+                syms[sid] = (fr, body_symbol(sid, dd[p], fr, "json", seed=3, minlen=45, neck=p == "dlT")[0])
+            anchors(sid, dd[p], fr, ["hip", "ankle", "knee", "shoulder_l", "shoulder_mid", "grip_l", "grip_r", "bar_centre", "neck_top", "crown", "front"])
+        ANCH["dl_rig"] = extras.dl_rig(ANCH["dl_torso"], fr.sc * dd["dlT"]["anch"]["ppm"])
+    if "curl" in only:  # side view, arm hanging = bottom of the curl; forearm and dumbbell are separate pieces
+        du, df, db = load("curlU"), load("curlF"), load("curlD")
         el = du["anch"]["elbow_r"]
-        L = math.hypot(*(np.array(df["anch"]["grip_r"]) - el)) + 60  # forearm sweep radius (render px)
-        sweep = np.zeros_like(du["a"])
-        yy, xx = np.mgrid[0:sweep.shape[0], 0:sweep.shape[1]]
-        sweep |= (np.hypot(xx - el[0], yy - el[1]) < L) & (xx > el[0] - 20) & (yy < el[1] + L)
-        sh_ = du["anch"]["shoulder_r"]
-        box = (xx > el[0] - 0.75 * L) & (xx < el[0] + L) & (yy > sh_[1] - 0.45 * L) & (yy < el[1] + L)
-        fr = Frame((du["a"] | df["a"] | sweep) & box, sc=0.36)
-        up, vu = body_symbol("curl_upper", du, fr, "json", seed=4)
-        fo, vf = body_symbol("curl_forearm", df, fr, "json", seed=6)
-        syms["curl_upper"] = (fr, up)
-        syms["curl_forearm"] = (fr, fo[:fo.index('<g class="vo">')] + prop_symbol(df, fr) + fo[fo.index('<g class="vo">'):])
-        anchors("curl_upper", du, fr, ["elbow_r", "shoulder_r"])
-        anchors("curl_forearm", df, fr, ["elbow_r", "grip_r", "bar_centre"])
-        ANCH["curl_forearm"]["note"] = "rotate about elbow_r: 0 = arm hanging (bottom of the curl), about -100deg = top"
+        L = math.hypot(*(np.array(df["anch"]["grip_r"]) - el)) + 70  # forearm sweep radius (render px)
+        fwd = 1 if du["anch"]["front"][0] > du["anch"]["hip"][0] else -1
+        yy, xx = np.mgrid[0:du["a"].shape[0], 0:du["a"].shape[1]]
+        sweep = (np.hypot(xx - el[0], yy - el[1]) < L) & ((xx - el[0]) * fwd > -30)
+        top = du["anch"]["neck_top"][1]
+        xm = du["anch"]["neck_top"][0] + 0.1 * du["anch"]["ppm"] * (1 if el[0] < du["anch"]["neck_top"][0] else -1)
+        # shortcut: assumes the working arm is on the image left (xmax crop); true for the current camera
+        fr = Frame((du["a"] | df["a"] | db["a"] | sweep) & (yy > top) & (yy < el[1] + L), sc=0.3, xmax=xm)
+        fr.bleed = 16
+        syms["curl_upper"] = (fr, body_symbol("curl_upper", du, fr, "json", seed=4, minlen=40)[0])
+        syms["curl_forearm"] = (fr, body_symbol("curl_forearm", df, fr, "json", seed=6, minlen=20)[0] + extras.fist_lines(df, fr))
+        syms["curl_db"] = (fr, prop_symbol(db, fr))
+        anchors("curl_upper", du, fr, ["elbow_r", "shoulder_r", "neck_top"])
+        anchors("curl_forearm", df, fr, ["elbow_r", "grip_r"])
+        anchors("curl_db", db, fr, ["bar_centre"])
+        sg = -fwd
+        ANCH["curl_forearm"]["note"] = (f"rotate(a, elbow_r): a=0 arm hangs (bottom), a={-105 * fwd} forearm level/at the chest, "
+                                         f"a={-130 * fwd} dumbbell at the shoulder (full curl). Range 0..{-130 * fwd}")
+        ANCH["curl_db"]["note"] = ("never rotate: translate by (R(a)*(bar_centre-elbow_r) - (bar_centre-elbow_r)) so it stays level in the fist; "
+                                   "layer order curl_upper, curl_db, curl_forearm")
     if "bed" in only:
         d = load("bed")
         fr = Frame(d["a"], pad=10)
         sh, bot, cut = extras.sheet_and_frame(d, fr, d["anch"])
-        arms = region(d, ["bi", "tri", "fore", "fist"])
-        d["a"][int(cut):] &= arms[int(cut):]
-        body = body_symbol("body_bed", d, fr, "json", seed=5)[0]
+        arms = region(d, ["bi", "tri", "fore"])
+        d["a"][int(cut):] &= arms[int(cut):]  # cut edge sits under the sheet, which is drawn on top
+        d["a"] &= ~region(d, ["fist"])  # the stump-hands: replaced by drawn open hands
+        body = body_symbol("body_bed", d, fr, "json", seed=5, neck=True, minlen=22)[0] + sh + extras.hands(d, fr, d["anch"])
         top, ivw = 46, 44  # room for the pillow/head, and for the IV stand left of the bed
         bw = fr.w / 0.82
         ox = ivw + (bw - fr.w) / 2
-        anchors("body_bed", d, fr, AK + ["elbow_r", "wrist_r"])
+        anchors("body_bed", d, fr, AK + ["elbow_r", "wrist_r", "wrist_l"])
         for k, v in ANCH["body_bed"].items():
-            if k != "viewBox":
+            if isinstance(v, list):
                 v[0], v[1] = round(v[0] + ox, 1), round(v[1] + top, 1)
         fr.w, fr.h = round(ivw + bw + 4, 1), round(top + bot + 12, 1)
         ANCH["body_bed"]["viewBox"] = f"0 0 {num(fr.w)} {num(fr.h)}"
-        syms["body_bed"] = (fr, f'<g transform="translate({num(round(ox, 1))} {top})">' + sh + body + "</g>")
+        syms["body_bed"] = (fr, f'<g transform="translate({num(round(ox, 1))} {top})">' + body + "</g>")
         a = ANCH["body_bed"]
         syms["bed"] = (fr, extras.bed(ivw, bw, fr.h, a["neck_base"][0], a["neck_base"][1]))
         syms["iv"] = (fr, extras.iv(ivw, top, a))
@@ -416,6 +471,14 @@ if __name__ == "__main__":
         ANCH["iv"] = {"viewBox": a["viewBox"], "note": "IV stand beside the bed, tube taped to the right forearm; same frame as bed"}
         RAW.append(extras.MON)
         ANCH["monitor"] = {"viewBox": "0 0 96 82", "screen": [9, 8, 66, 50]}
+    for sid, nid in (("body_fdb", "neck_fdb"), ("body_mm", "neck_mm"), ("dl_torso", "neck_dl"), ("body_bed", "neck_bed")):
+        if sid in NECKC:
+            fr_ = syms[sid][0]
+            g = NECKC[sid]
+            if sid == "body_bed":
+                g = syms[sid][1][:syms[sid][1].index(">") + 1] + g + "</g>"  # same translate as the body
+            syms[nid] = (fr_, g)
+            ANCH[nid] = {"viewBox": ANCH[sid]["viewBox"], "note": f"same frame as {sid}; draw right after the head"}
     write(syms, only)
     for k, (fr, v) in syms.items():
         print(k, len(v), fr.w, fr.h)

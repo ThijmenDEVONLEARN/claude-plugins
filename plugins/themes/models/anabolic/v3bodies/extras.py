@@ -47,9 +47,7 @@ def text_path(txt, cx, cy, size, bend=0.0):
     return d
 
 
-def shirt(d, fr, an):
-    """tight black tee: round neckline, matte cloth, stretch folds, sleeves torn at the biceps, TEST IS BEST."""
-    from make import smooth_d
+def shirt_mask(d, an):
     skin = d["a"] & (d["kind"] == 0)
     torso = region(d, ["core", "ab", "trap", "lat", "pec", "serr", "delt"]) & skin
     H, W = skin.shape
@@ -70,12 +68,17 @@ def shirt(d, fr, an):
     cyn = nb[1] + ry * 0.12 - ry
     m &= ~(((xx - nb[0]) / rx) ** 2 + ((yy - cyn) / ry) ** 2 < 1) & ~(yy < cyn) & ~neck  # wide round neckline
     m &= yy < an["waist"][1] - 18
-    m = blurm(m, 1.5)
-    lum = d["lum"]
-    hi = blurm(blurm(erode(m, 5) & (lum >= np.quantile(lum[m], 0.82)), 4), 3)  # matte: a few soft sheens only
+    return blurm(m, 1.5), cyn, rx, ry
+
+
+def shirt(d, fr, an):
+    """tight black tee: round neckline, matte cloth, pull folds, sleeves torn at the biceps, TEST IS BEST."""
+    from make import smooth_d
+    skin = d["a"] & (d["kind"] == 0)
+    m, cyn, rx, ry = shirt_mask(d, an)
+    nb = an["neck_base"]
     o = f'<use href="#body_fdb_shirt-s" class="tsh" transform="translate(1.2 1.4)"/><g class="ts"><path id="body_fdb_shirt-s" d="{fr.path(m, turd=20, opttol=1.0)}"/></g>'
-    o += P("ts1", fr.path(hi, turd=60, opttol=1.4, alphamax=1.3))
-    o += ink_strokes(d, erode(m, 4), fr, minlen=40).replace('class="l', 'class="tl')
+    o += ink_strokes(d, erode(m, 4), fr, minlen=110).replace('class="l', 'class="tl')
     # collar rib: arc under the neck
     c = fr.pt((nb[0], cyn))
     rxu, ryu = rx * fr.sc, ry * fr.sc
@@ -101,26 +104,120 @@ def shirt(d, fr, an):
     pec = region(d, ["pec"]) & skin
     ys, xs = np.nonzero(pec)
     y0 = fr.pt((0, np.quantile(ys, 0.3)))[1] + size * 0.3
-    o += P("tx", text_path("TEST IS", cx, y0, size, 0.003) + text_path("BEST", cx, y0 + size * 1.45, size * 1.25, 0.003))
+    o += '<path id="shtx" class="tx" d="%s"/>' % (text_path("TEST IS", cx, y0, size, 0.003) + text_path("BEST", cx, y0 + size * 1.45, size * 1.25, 0.003))
     return o
 
 
-def _jag(cx, cy, w, h, n, seed):
-    import random
-    rng = random.Random(seed)
-    pts = []
-    for i in range(n):
-        t = 2 * math.pi * i / n
-        r = 1 if i % 2 == 0 else rng.uniform(0.55, 0.8)
-        pts.append((cx + w / 2 * r * math.cos(t), cy + h / 2 * r * math.sin(t)))
-    return poly(pts)
+FLY = {}
 
 
-SHREDS_VB = "0 0 80 40"
-SHREDS = ('<symbol id="shirt_shreds" viewBox="0 0 80 40">'
-          + "".join(f'<path id="shred{i}" class="ts" d="{_jag(cx, cy, w, h, n, i)}"/>'
-                    for i, (cx, cy, w, h, n) in enumerate(((12, 12, 20, 11, 9), (34, 22, 15, 20, 11), (56, 12, 22, 10, 9), (70, 30, 12, 13, 7))))
-          + "</symbol>")
+def shreds(d, fr, an):
+    """the shirt torn into 5 long ragged strips (same frame as body_fdb_shirt), each a <g id=shredN> with its print."""
+    m = shirt_mask(d, an)[0]
+    pec = region(d, ["pec"])
+    ys, xs = np.nonzero(pec)
+    c = (an["neck_base"][0], np.quantile(ys, 0.6))
+    H, W = m.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.hypot(xx - c[0], yy - c[1])
+    ang = np.degrees(np.arctan2(yy - c[1], xx - c[0]))
+    ang = (ang + 100) % 360  # 0 = straight up-left of the collar seam
+    cuts = [0, 75, 150, 210, 285, 360]  # strip borders, degrees from the collar
+    o = ""
+    for i in range(5):
+        jag = 9 * np.sin(r / 9 + i) + 6 * np.sign(np.sin(r / 4.5 + 2 * i))  # ragged tear line
+        lo = cuts[i] + (jag if i else 0)
+        hi = cuts[i + 1] + (9 * np.sin(r / 9 + i + 1) + 6 * np.sign(np.sin(r / 4.5 + 2 * i + 2)) if i < 4 else 0)
+        sm = m & (ang >= lo) & (ang < hi)
+        o += (f'<g id="shred{i}"><path id="shp{i}" class="ts" d="{fr.path(sm, turd=20, opttol=1.6, alphamax=0.9)}"/>'
+              f'<clipPath id="shc{i}"><use href="#shp{i}"/></clipPath><use href="#shtx" clip-path="url(#shc{i})"/></g>')
+        a = math.radians((cuts[i] + cuts[i + 1]) / 2 - 100)
+        sy, sx = np.nonzero(sm)
+        FLY[f"shred{i}"] = {"from": fr.pt((sx.mean(), sy.mean())), "fly": [round(140 * math.cos(a)), round(140 * math.sin(a) - 40)],
+                            "spin": (-1) ** i * (25 + 10 * i)}
+    return o
+
+
+PODIUM_VB = "0 0 240 70"
+PODIUM = ('<symbol id="podium" fill-rule="evenodd" viewBox="0 0 240 70">'
+          '<path class="pdt" d="M10 3H230L240 16H0z"/><path class="pdf" d="M0 16H240V70H0z"/>'
+          '<path class="pdl" d="M4 21H236M60 16V70M180 16V70"/></symbol>')
+
+
+def dl_rig(a, ppu):
+    """keyframes for the deadlift rig, symbol units. a: dl_torso anchors, ppu: units per metre."""
+    hip, ank, sh, kn, bar = (np.array(a[k], float) for k in ("hip", "ankle", "shoulder_mid", "knee", "bar_centre"))
+    face = -1 if a["front"][0] < hip[0] else 1  # image direction the figure faces
+
+    def rot(p, deg, c):
+        t = math.radians(deg)
+        v = p - c
+        return c + np.array([v[0] * math.cos(t) - v[1] * math.sin(t), v[0] * math.sin(t) + v[1] * math.cos(t)])
+
+    def pose(th):
+        legs = -face * th * 0.3  # legs lean so the hips travel back
+        tor = face * th  # torso hinges forward (svg degrees, + = clockwise)
+        h2 = rot(hip, legs, ank)
+        s2 = h2 + rot(sh, tor, hip) - hip
+        return legs, tor, h2 - hip, s2 - sh, rot(kn, legs, ank)
+    # bottom: bar just below the knees
+    th = next(t for t in np.arange(10, 90, 0.5) if bar[1] + pose(t)[3][1] > pose(t)[4][1] - 0.02 * ppu)  # bar at the knees
+    keys = []
+    for t in (0, 0.25, 0.5, 0.75, 1.0):
+        legs, tor, dh, ds, _ = pose(th * t)
+        keys.append({"t": t, "dl_legs": f"rotate({legs:.1f} {num(ank[0])} {num(ank[1])})",
+                     "dl_torso": f"translate({dh[0]:.1f} {dh[1]:.1f}) rotate({tor:.1f} {num(hip[0])} {num(hip[1])})",
+                     "dl_arms+dl_bar+dl_bar_far": f"translate({ds[0]:.1f} {ds[1]:.1f})",
+                     "head_counter_rotate": round(-tor * 0.7, 1)})
+    return {"hip_pivot": [round(hip[0], 1), round(hip[1], 1)], "ankle_pivot": [round(ank[0], 1), round(ank[1], 1)],
+            "lockout_deg": 0, "bottom_torso_deg": round(face * th, 1), "bottom_legs_deg": round(-face * th * 0.3, 1),
+            "layers": ["dl_bar_far", "dl_legs", "dl_torso", "head (inside the torso transform)", "dl_bar", "dl_arms"],
+            "keys": keys}
+
+
+def fist_lines(d, fr):
+    """finger creases + thumb on the curl fist (side view), in the forearm frame."""
+    from make import smooth_d
+    an = d["anch"]
+    g, w = np.array(an["grip_r"]), np.array(an["wrist_r"])
+    u = (g - w) / np.linalg.norm(g - w)
+    f = np.array([-u[1], u[0]]) * (1 if an["front"][0] > an["hip"][0] else -1)
+    if np.dot(f, [1 if an["front"][0] > an["hip"][0] else -1, 0]) < 0:
+        f = -f
+    rr = 0.08 * an["ppm"]
+    P_ = lambda a_, b_: fr.pt(g + u * a_ * rr + f * b_ * rr)
+    o = "".join(smooth_d([P_(k, 0.95), P_(k + 0.08, 0.62), P_(k * 0.7, 0.3)], every=1) for k in (-0.3, 0.12, 0.5))
+    o += smooth_d([P_(-0.75, 0.7), P_(-0.3, 0.55), P_(-0.05, 0.15)], every=1)  # thumb over the index finger
+    return f'<path class="l2" d="{o}"/>'
+
+
+def hands(d, fr, an):
+    """open hands palm-down on the sheet at the grip anchors (overhead hospital view)."""
+    from make import smooth_d
+    ppm = an["ppm"]
+    out = ""
+    for gk, wk in (("grip_l", "wrist_l"), ("grip_r", "wrist_r")):
+        w, g = np.array(an[wk]), np.array(an[gk])
+        u = (g - w) / np.linalg.norm(g - w)
+        v = np.array([-u[1], u[0]])
+        if np.dot(v, np.array(an["neck_base"]) - w) < 0:
+            v = -v  # v points to the body: the thumb side
+        L = lambda x, y: fr.pt(w + u * x * ppm + v * y * ppm)
+        palm = [(-.01, -.042), (.05, -.05), (.1, -.048), (.112, -.03), (.115, -.008), (.113, .014), (.108, .034), (.095, .047),
+                (.05, .05), (-.01, .043)]
+        thumb = [(.015, .04), (.06, .075), (.085, .085), (.092, .074), (.07, .05), (.05, .035)]
+        fingers = ""
+        for k, (y0, ln) in enumerate(((-.036, .065), (-.014, .08), (.008, .078), (.028, .066))):
+            fingers += smooth_d([L(.09, y0), L(.09 + ln * .5, y0 - .002 * k), L(.09 + ln, y0 - .003)], every=1)
+        fingers += smooth_d([L(*p) for p in thumb[:4]], every=1)
+        k_ = ppm * fr.sc
+        out += (f'<g class="hdf" style="stroke-width:{k_ * .026:.1f}"><path id="hf{gk}" d="{fingers}"/></g>'
+                f'<use href="#hf{gk}" class="hdi" style="stroke-width:{k_ * .026 - 2.2:.1f}"/>'
+                f'<path class="sb" d="{smooth_d([L(*p) for p in palm], every=1)}z"/>'
+                f'<path class="l1" d="{smooth_d([L(.03, .03), L(.06, .012), L(.08, -.01)], every=1)}"/>')
+    return out
+
+
 
 
 def sheet_and_frame(d, fr, an):
@@ -128,9 +225,9 @@ def sheet_and_frame(d, fr, an):
     nb, wa = an["neck_base"], an["waist"]
     ppm = (wa[1] - nb[1]) / 0.68 * fr.sc  # units per metre
     cx = fr.pt(nb)[0]
-    top = fr.pt(wa)[1] - 0.05 * ppm
+    top = fr.pt(wa)[1] - 0.1 * ppm  # over the hips: hides the cut where the body ends
     bot = top + 1.0 * ppm
-    hw = 0.4 * ppm
+    hw = 0.36 * ppm
     # outline: wavy top fold edge, draped sides, bottom past the feet
     pts = []
     for i in range(9):
