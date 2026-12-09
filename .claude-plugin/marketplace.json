@@ -17,6 +17,11 @@
         "repo": "ThijmenDEVONLEARN/claude-agent-map"
       },
       "description": "Live kaart van alle agents in de sessie. Laat het orkest-team zien terwijl het werkt."
+    },
+    {
+      "name": "anabolic",
+      "source": "./plugins/anabolic",
+      "description": "Gym-noir thema voor de Claude desktop app: bijna zwart met bloedrood en amber, een bewegende achtergrond en zacht ijzergeluid."
     }
   ]
 }
