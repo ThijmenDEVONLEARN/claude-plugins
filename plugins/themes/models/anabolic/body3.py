@@ -71,7 +71,7 @@ def arm_joints(s):
         fd = V((0, 0, -1))
     elif POSE == "curl":
         if s < 0:  # working arm: elbow pinned at the side, forearm up and forward
-            E_, Wr, n = V((-0.44, -0.02, 1.14)), V((-0.46, -0.33, 1.34)), V((0, -1, 0.8))
+            E_, Wr, n = V((-0.5, -0.03, 1.2)), V((-0.66, -0.12, 1.47)), V((0.5, -0.6, 0.6))
         else:
             E_, Wr, n = V((0.45, 0.03, 1.18)), V((0.52, -0.02, 0.9)), V((0, -1, 0.1))
     return S, E_, Wr, n.normalized(), (fd.normalized() if fd else (Wr - E_).normalized())
@@ -93,15 +93,14 @@ def leg_joints(s):
 # ---------- torso ----------
 add("core", [E((0, 0.03, 1.30), 0.195, (1.18, 0.82, 1.1)),
              E((0, 0.02, 1.06), 0.12 * WAIST, (1.05, 0.82, 1.2)),
-             E((0, 0.01, 0.90), 0.15, (1.2, 0.85, 0.8)),
-             E((0, -0.05, 1.10), 0.06, (1.4, 0.8, 2.2))]
+             E((0, 0.01, 0.90), 0.15, (1.2, 0.85, 0.8))]
     + [E((0.11 * s, -0.05, 1.03), 0.06, (0.8, 0.8, 1.4), (0, 12 * s, 0)) for s in (1, -1)]
     + [E((0.055 * s, 0.13, 1.08), 0.05, (0.9, 0.8, 3.0)) for s in (1, -1)]
     + [E((0.075 * s, 0.14, 1.36), 0.06, (1.0, 0.55, 1.3), (0, 20 * s, 0)) for s in (1, -1)])
 add("neck", [E((0, 0.03, 1.57), 0.085, (1.25, 1.0, 1.0)), E((0, 0.02, 1.64), 0.07, (1.1, 1.0, 1.0))])
 for s in (1, -1):  # 8-pack: every block its own object so the grid becomes ink
-    for i, z in enumerate((1.19, 1.11, 1.03, 0.955)):
-        add(f"ab{s}{i}", [E((0.05 * s, -0.082, z), 0.054 if i < 3 else 0.046, (1.0, 0.42, 0.78))])
+    for i, (z, y) in enumerate(((1.205, -0.1), (1.125, -0.082), (1.045, -0.076), (0.965, -0.086))):
+        add(f"ab{s}{i}", [E((0.054 * s, y, z), 0.06 if i < 3 else 0.052, (1.0, 0.6, 0.7))])
 
 N = V((0, 0.03, 1.68))  # traps climb to the ears
 for s in (1, -1):
@@ -126,16 +125,16 @@ for s in (1, -1):
                      E(S + out * 0.02 + V((0, -0.07, -0.02)), 0.085),
                      E(S + out * 0.02 + V((0, 0.07, -0.01)), 0.085),
                      on(S, El, 0.28, 0.08, (1, 1), 1.4)], False)
-    add(f"bi{s}", [on(S, El, 0.56, 0.115, (1, 1), 1.5, n * 0.058),
-                   on(S, El, 0.6, 0.098, (1, 1), 0.95, n * 0.125)], False)
+    add(f"bi{s}", [on(S, El, 0.56, 0.118, (1, 1), 1.5, n * 0.06),
+                   on(S, El, 0.62, 0.105, (1, 1), 0.9, n * 0.14)], False)  # peak, mountain high
     add(f"tri{s}", [on(S, El, 0.45, 0.085, (1, 1), 1.8, -n * 0.05),
                     on(S, El, 0.38, 0.066, (1, 1), 1.6, -n * 0.07 + out * 0.03)], False)
     add(f"fore{s}", [E(El, 0.058),
-                     on(El, Wr, 0.24, 0.1, (1.1, 0.95), 1.55, n * 0.022),
-                     on(El, Wr, 0.3, 0.074, (1, 1), 1.6, -n * 0.025),
-                     on(El, Wr, 0.65, 0.06, (1, 1), 1.8),
-                     E(Wr, 0.05)], False)
-    add(f"fist{s}", [E(Wr + fd * 0.072, 0.068, (1.0, 0.95, 1.15), rot_to(fd))], False)
+                     on(El, Wr, 0.26, 0.112, (1.1, 0.95), 1.55, n * 0.025),
+                     on(El, Wr, 0.3, 0.082, (1, 1), 1.6, -n * 0.03),
+                     on(El, Wr, 0.66, 0.068, (1, 1), 1.8),
+                     E(Wr, 0.058)], False)
+    add(f"fist{s}", [E(Wr + fd * 0.078, 0.082, (1.0, 0.95, 1.12), rot_to(fd))], False)
 
 # ---------- legs ----------
 for s in (1, -1):
@@ -166,7 +165,7 @@ for name, blobs, M in GROUPS:
     if M:
         ob.matrix_world = M @ ob.matrix_world
     OBJS.append((ob, "body"))
-if POSE not in ("curl",):
+if POSE not in ("curl", "bed"):
     tr = h.prim("cylinder", (0, 0.04, 0.875), (0.225, 0.2, 0.068), name="trunks")
     bpy.context.view_layer.update()  # matrix_world is stale until the depsgraph updates
     if HINGE:
@@ -177,7 +176,7 @@ if POSE not in ("curl",):
 
 BAR = None
 if DL:  # bent barbell, three plates a side, centred on the grips
-    g = (ARMS[1][2] + ARMS[1][3] * 0.072 + ARMS[-1][2] + ARMS[-1][3] * 0.072) / 2
+    g = (ARMS[1][2] + ARMS[1][3] * 0.078 + ARMS[-1][2] + ARMS[-1][3] * 0.078) / 2
     BAR = g
     sag = 0.06 if POSE == "dlup" else 0.035  # the bar bends under the load
     segs = 14
@@ -185,7 +184,7 @@ if DL:  # bent barbell, three plates a side, centred on the grips
         x0, x1 = -1.1 + 2.2 * i / segs, -1.1 + 2.2 * (i + 1) / segs
         xm = (x0 + x1) / 2
         z = -sag * (xm / 1.1) ** 2 * (1 if abs(xm) > 0.3 else 0.3)
-        c = h.prim("cylinder", (g.x + xm, g.y, g.z + z), (0.016, 0.016, (x1 - x0) / 2 + 0.004), (0, 90, 0), name=f"bar{i}")
+        c = h.prim("cylinder", (g.x + xm, g.y, g.z + z), (0.022, 0.022, (x1 - x0) / 2 + 0.004), (0, 90, 0), name=f"bar{i}")
         OBJS.append((c, "prop"))
     for s in (1, -1):
         for k, (r, th) in enumerate(((0.225, 0.034), (0.225, 0.034), (0.2, 0.03))):
@@ -197,7 +196,7 @@ if DL:  # bent barbell, three plates a side, centred on the grips
         OBJS.append((c, "prop"))
 if POSE == "curl":
     S, El, Wr, fd = ARMS[-1]
-    g = Wr + fd * 0.072
+    g = Wr + fd * 0.078
     BAR = g
     ax = (Wr - El).cross(V((0, 0, 1))).normalized()  # handle across the fist
     rq = rot_to(ax)
@@ -213,7 +212,7 @@ CAMS = {"dbl": ((0, -4.8, 1.15), (0, 0, 1.24), 66),
         "crab": ((0.3, -4.4, 1.12), (0, 0, 1.22), 70),
         "dlup": ((3.3, -3.6, 1.0), (0, -0.05, 0.8), 52),
         "dldown": ((3.3, -3.6, 1.0), (0, -0.05, 0.8), 52),
-        "curl": ((-2.6, -0.75, 1.42), (-0.42, -0.14, 1.28), 64),
+        "curl": ((-0.75, -2.6, 1.4), (-0.48, 0, 1.33), 60),
         "bed": ((0, -6.0, 1.05), (0, 0, 1.05), 80)}
 loc, tgt, lens = CAMS[POSE]
 cam = h.camera(loc, tgt, lens=lens, name=POSE)
@@ -273,10 +272,75 @@ if os.environ.get("ANCH"):
     an = {"neck_base": px(W((0, 0.0, 1.6))), "neck_top": px(W((0, -0.01, 1.7)))}
     for s, nm in ((1, "grip_l"), (-1, "grip_r")):
         S, El, Wr, fd = ARMS[s]
-        an[nm] = px(Wr + fd * 0.072)
+        an[nm] = px(Wr + fd * 0.078)
     if BAR is not None:
         an["bar_centre"] = px(BAR)
     an["shoulder_l"], an["shoulder_r"] = px(ARMS[1][0]), px(ARMS[-1][0])
     an["elbow_r"], an["wrist_r"] = px(ARMS[-1][1]), px(ARMS[-1][2])
     an["waist"] = px(W((0, -0.1, 0.92)))
+    an["thigh"] = px(W((0, -0.1, 0.72)))
     json.dump(an, open(os.environ["ANCH"], "w"))
+
+# ---------- vein guide curves (render px), clipped to their muscles in the trace step ----------
+if os.environ.get("VEINS"):
+    import random
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = RES
+    bpy.context.view_layer.update()
+    rng = random.Random(7)
+    cpos = cam.location.copy()
+
+    def px(p):
+        v = world_to_camera_view(sc, cam, V(p))
+        return [round(v.x * RES[0], 1), round((1 - v.y) * RES[1], 1)]
+
+    def frame_at(a, b, p):  # unit vectors: toward camera (perp to bone) and sideways
+        t = (b - a).normalized()
+        d = cpos - p
+        d = (d - t * d.dot(t)).normalized()
+        return d, d.cross(t)
+
+    def bone_vein(a, b, t0, t1, rad, side0, amp, ph, n=14):
+        a, b = V(a), V(b)
+        pts = []
+        for k in range(n + 1):
+            t = t0 + (t1 - t0) * k / n
+            p = a + (b - a) * t
+            d, sd = frame_at(a, b, p)
+            ang = side0 + amp * math.sin(k * 0.55 + ph)  # angle around the bone, 0 = facing the camera
+            pts.append(p + (d * math.cos(ang) + sd * math.sin(ang)) * rad(t))
+        return pts
+
+    out = []
+    for s in (1, -1):
+        S, El, Wr, fd = ARMS[s]
+        tag = [f"delt{s}", f"bi{s}", f"fore{s}", f"tri{s}"]
+        bir = lambda t: 0.1 + 0.06 * math.sin(math.pi * min(max((t - 0.2) / 0.8, 0), 1))
+        fr_ = lambda t: 0.095 - 0.045 * t
+        for side0 in (0.3 * s, -0.45 * s):
+            ph = rng.uniform(0, 6)
+            up = bone_vein(S, El, 0.3, 1.0, bir, side0, 0.2, ph)
+            lo = bone_vein(El, Wr, 0.02, 0.92, fr_, side0 * 0.8, 0.25, ph + 1)
+            out.append({"pts": [px(p) for p in up + lo], "on": tag})
+            for _ in range(1):  # branches peel off and fan out
+                if rng.random() < 0.8:
+                    seg, a_, b_, rf = (up, S, El, bir) if rng.random() < 0.5 else (lo, El, Wr, fr_)
+                    k0 = rng.randint(2, 8)
+                    t0 = (0.3 + 0.7 * k0 / 14) if seg is up else (0.02 + 0.9 * k0 / 14)
+                    sgn = rng.choice((-1, 1))
+                    br = bone_vein(a_, b_, t0, min(t0 + 0.45, 1.0), rf, side0 + sgn * 0.6, 0.12, ph, 7)
+                    br = [seg[k0]] + [p + (seg[k0] - br[0]) * (1 - j / 7) for j, p in enumerate(br)][1:]
+                    br = [br[0]] + [br[j] + (br[j] - br[0]) * 0 for j in range(1, len(br))]
+                    out.append({"pts": [px(p) for p in br], "on": tag})
+        # delt: two veins over the cap toward the biceps
+        for off in (-0.05, 0.04):
+            a_ = S + V((0.03 * s, -0.12, 0.08 + off))
+            b_ = S + V((0.1 * s, -0.1, -0.12 + off))
+            pts = [a_ + (b_ - a_) * (k / 8) + V((0, 0, 0.012 * math.sin(k * 1.3 + off * 40))) for k in range(9)]
+            out.append({"pts": [px(p) for p in pts], "on": [f"delt{s}"]})
+        # lower abs: from the oblique down toward the trunks
+        a_ = W((0.15 * s, -0.12, 1.04)); b_ = W((0.06 * s, -0.16, 0.9))
+        pts = [a_ + (b_ - a_) * (k / 8) + V((0.008 * math.sin(k * 1.7), 0, 0)) for k in range(9)]
+        out.append({"pts": [px(p) for p in pts], "on": ["core", "ab"]})
+    json.dump(out, open(os.environ["VEINS"], "w"))
