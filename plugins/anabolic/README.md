@@ -22,7 +22,7 @@ Kopieer de nieuwe SVG over `hooks/scene.svg`, verder niets:
 cp plugins/themes/sketches/anabolic.svg plugins/anabolic/hooks/scene.svg
 ```
 
-Start daarna een nieuwe sessie (of `/reload-plugins`). Houd je aan de regels in `plugins/themes/briefs/anabolic-edit-v3.md` sectie 5 (onder 131.072 tekens, geen `<image>` of `<text>`).
+Start daarna een nieuwe sessie (of `/reload-plugins`). Houd je aan de regels in `plugins/themes/briefs/anabolic-edit-v3.md` sectie 5: hoogstens 100.000 tekens (streef naar onder 80.000), geen `<image>` of `<text>`. Los daarvan laat de desktop app een scène leeg als zijn herschreven versie (uitgeschreven tags en CSS) langer is dan 131.072 tekens; die grens van de engine haal je met de 100.000 van de brief normaal niet.
 
 ## Controleren
 

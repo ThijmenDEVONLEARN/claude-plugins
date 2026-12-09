@@ -7,12 +7,13 @@ const { theme, problems } = makeColors({
   label: 'Anabolic',
   only: 'dark',
   codeTheme: { dark: 'monokai' },
-  roles: { accent: '#c8161f', danger: '#ff3b30', success: '#5d9c4a', warning: '#e0a020', pro: '#7fd8ff' },
+  // fillShade 500 and surface-1 #151112 clear every makeColors contrast line.
+  roles: { accent: '#c8161f', danger: { seed: '#ff3b30', fillShade: 500 }, success: '#5d9c4a', warning: '#e0a020', pro: { seed: '#7fd8ff', fillShade: 500 } },
   dark: {
     gray: {
       anchors: {
         'surface-0': '#0a0808',
-        'surface-1': '#130f10',
+        'surface-1': '#151112',
         'surface-2': '#1c1617',
         'surface-3': '#231c1d',
         'text-primary': '#f5f1ef',
