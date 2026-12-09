@@ -12,11 +12,12 @@ import os
 from mathutils import Matrix, Vector as V
 
 POSE = os.environ.get("POSE", "dbl")
-PART = {"curlU": "upper", "curlF": "fore"}.get(POSE)  # curl split: upper arm / forearm+dumbbell
+PART = {"curlU": "upper", "curlF": "fore", "curlD": "db",  # curl split: upper arm / forearm+fist / dumbbell
+        "dlL": "legs", "dlT": "torso", "dlA": "arms", "dlB": "bar"}.get(POSE)  # deadlift rig pieces (lockout)
 if PART:
-    POSE = "curl"
+    POSE = "curl" if POSE.startswith("curl") else "dl"
 PASS = os.environ.get("PASS", "shade")
-DL = POSE in ("dlup", "dldown")
+DL = POSE in ("dlup", "dldown", "dl")
 WAIST = 1.05
 TRAP = 1.6 if POSE in ("crab", "dbl") else 1.4
 LAT = 1.45
@@ -72,10 +73,13 @@ def arm_joints(s):
     elif POSE == "dldown":
         E_, Wr, n = V((0.36 * s, -0.24, 0.86)), V((0.36 * s, -0.27, 0.57)), V((0, -1, 0))
         fd = V((0, 0, -1))
+    elif POSE == "dl":  # lockout, arms hanging straight, hands outside the thighs, bar in front of them
+        E_, Wr, n = V((0.33 * s, -0.08, 1.18)), V((0.35 * s, -0.15, 0.9)), V((0, -1, 0))
+        fd = V((0, -0.05, -1))
     elif POSE == "curl":
-        if s < 0:  # working arm: elbow pinned at the side, forearm up and forward
-            E_, Wr, n = V((-0.35, -0.05, 1.17)), V((-0.36, -0.14, 0.9)), V((0, -1, 0.15))
-            fd = V((0, -0.15, -1))
+        if s < 0:  # working arm hangs straight down (bottom of the curl); the editor rotates the forearm up
+            E_, Wr, n = V((-0.33, -0.06, 1.17)), V((-0.335, -0.08, 0.89)), V((0, -1, 0.1))
+            fd = V((0, -0.02, -1))
         else:
             E_, Wr, n = V((0.45, 0.03, 1.18)), V((0.52, -0.02, 0.9)), V((0, -1, 0.1))
     return S, E_, Wr, n.normalized(), (fd.normalized() if fd else (Wr - E_).normalized())
@@ -193,7 +197,7 @@ BAR = None
 if DL:  # bent barbell, three plates a side, centred on the grips
     g = (ARMS[1][2] + ARMS[1][3] * 0.078 + ARMS[-1][2] + ARMS[-1][3] * 0.078) / 2
     BAR = g
-    sag = 0.06 if POSE == "dlup" else 0.035  # the bar bends under the load
+    sag = 0.06 if POSE in ("dlup", "dl") else 0.035  # the bar bends under the load
     segs = 14
     for i in range(segs):
         x0, x1 = -1.1 + 2.2 * i / segs, -1.1 + 2.2 * (i + 1) / segs
@@ -213,7 +217,7 @@ if POSE == "curl":
     S, El, Wr, fd = ARMS[-1]
     g = Wr + fd * 0.078
     BAR = g
-    ax = (Wr - El).cross(V((0, 0, 1))).normalized()  # handle across the fist
+    ax = V((math.cos(math.radians(38)), -math.sin(math.radians(38)), 0))  # handle turned 38 deg so the fist shows between the plates
     rq = rot_to(ax)
     c = h.prim("cylinder", g[:], (0.018, 0.018, 0.13), rq, name="dbh")
     OBJS.append((c, "prop"))
@@ -222,10 +226,14 @@ if POSE == "curl":
             p = h.prim("cylinder", (g + ax * s * (0.12 + k * 0.035))[:], (r, r, 0.018), rq, name=f"dbp{s}{k}")
             OBJS.append((p, "prop"))
 
-if PART:  # split render: upper = body without the working forearm, fore = forearm + fist + dumbbell only
-    isfore = lambda ob, kind: kind == "prop" or ob.name.startswith(("fore-1", "fist-1"))
-    near = ("delt-1", "bi-1", "tri-1", "pec-1", "lat-1", "trap-1", "serr-1")  # close-up: the arm and its side of the chest
-    keep = [(o, k) for o, k in OBJS if isfore(o, k) == (PART == "fore") and (PART == "fore" or o.name.startswith(near))]
+PIECES = {  # rig pieces by object-name prefix
+    "upper": ("delt-1", "bi-1", "tri-1", "pec-1", "lat-1", "trap-1", "serr-1", "neck", "core"),
+    "fore": ("fore-1", "fist-1"), "db": ("db",),
+    "legs": ("quad", "tear", "add", "ham", "shin"),
+    "torso": ("core", "neck", "ab", "trap", "lat", "pec", "serr", "delt", "glute", "trunks"),
+    "arms": ("bi", "tri", "fore", "fist"), "bar": ("bar", "plate", "collar")}
+if PART:
+    keep = [(o, k) for o, k in OBJS if o.name.startswith(PIECES[PART])]
     for o, k in OBJS:
         if (o, k) not in keep:
             bpy.data.objects.remove(o)
@@ -236,7 +244,8 @@ CAMS = {"dbl": ((0, -4.8, 1.15), (0, 0, 1.24), 66),
         "crab": ((0.3, -4.4, 1.12), (0, 0, 1.22), 70),
         "dlup": ((1.9, -4.3, 1.0), (0, -0.08, 0.84), 50),
         "dldown": ((1.9, -4.3, 1.0), (0, -0.08, 0.84), 50),
-        "curl": ((-2.45, -1.25, 1.2), (-0.3, -0.08, 1.1), 66),
+        "curl": ((-2.7, -0.42, 1.25), (-0.3, -0.1, 1.15), 58),
+        "dl": ((4.3, -0.8, 1.0), (0, -0.06, 0.95), 46),
         "bed": ((0, -6.0, 1.05), (0, 0, 1.05), 80)}
 loc, tgt, lens = CAMS[POSE]
 cam = h.camera(loc, tgt, lens=lens, name=POSE)
@@ -305,6 +314,12 @@ if os.environ.get("ANCH"):
     an["thigh"] = px(W((0, -0.1, 0.72)))
     an["knee"] = px((leg_joints(1)[1] + leg_joints(-1)[1]) / 2)
     an["elbow_r"] = px(ARMS[-1][1])
+    an["hip"] = px(W((0, 0.0, 0.92)))
+    an["ankle"] = px((leg_joints(1)[2] + leg_joints(-1)[2]) / 2)
+    an["shoulder_mid"] = px((ARMS[1][0] + ARMS[-1][0]) / 2)
+    an["front"] = px(W((0, -0.3, 0.92)))  # with hip: which image direction is the figure's front
+    an["ppm"] = round(abs(px((0, 0, 1.0))[1] - px((0, 0, 0.0))[1]), 2)  # render px per metre (vertical)
+    an["crown"] = px(W((0, -0.01, 1.93)))
     json.dump(an, open(os.environ["ANCH"], "w"))
 
 # ---------- vein guide curves (render px), clipped to their muscles in the trace step ----------
