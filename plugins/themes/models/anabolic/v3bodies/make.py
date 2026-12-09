@@ -135,9 +135,9 @@ def tones(d, skin, frame, q=(0.6, 0.97)):
     v = lum[skin]
     ql, qr = (np.quantile(v, x) for x in q)
     inner = erode(skin, 3)
-    light = blurm(blurm(inner & (lum >= ql), 3.5), 2.5)
+    light = blurm(blurm(inner & (lum >= ql), 5), 3.5)
     rim = blurm(inner & (lum >= qr), 1.5)
-    return [("s1", frame.path(light, turd=60, opttol=1.4, alphamax=1.3)),
+    return [("s1", frame.path(light, turd=140, opttol=1.6, alphamax=1.33)),
             ("s2", frame.path(rim, turd=25, opttol=1.3, alphamax=1.3))]
 
 
@@ -264,7 +264,7 @@ def P(cls, dd):
 
 def vein_use(vid, dd):
     """vein drawn once as a path, shown twice: dark tube then a thin light core (the rim)."""
-    return f'<g class="vo"><path id="{vid}" d="{dd}"/></g><use href="#{vid}" class="vi" transform="translate(-.3 -.4)"/>'
+    return f'<g class="vo"><path id="{vid}" d="{dd}"/></g><use href="#{vid}" class="vi" transform="translate(-.35 -.35)"/>'
 
 
 ANCH = {}
@@ -310,15 +310,16 @@ def anchors(sid, d, frame, keys):
 STYLE = (".ik,.sh{fill:var(--ink,#0d0a0a)}.sh{stroke:var(--ink,#0d0a0a);stroke-width:2.6;stroke-linejoin:round}"
          ".sb{fill:var(--sk0,#8c5a45);stroke:var(--ink,#0d0a0a);stroke-width:1.2}.s1{fill:var(--sk1,#e2b391)}.s2{fill:var(--rim,#ffd27a)}"
          ".l1,.l2,.l3,.vo,.vi{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1,.l2,.l3{stroke:var(--ink,#0d0a0a)}.l1{stroke-width:1.1}.l2{stroke-width:1.8}.l3{stroke-width:2.6}"
-         ".vo,.vi{fill:none;stroke-linecap:round;stroke-linejoin:round}.vo{stroke:var(--vein,#3b1b16);stroke-width:2.2}"
-         ".vi{stroke:var(--veinhi,#f7d2ac);stroke-width:.8}"
+         ".vo{stroke:var(--vein,#2b0f1e);stroke-width:1}.vi{stroke:var(--veinhi,#ffcbb8);stroke-width:.35}"
          ".ts{fill:var(--shirt,#17151c);stroke:var(--ink,#0d0a0a);stroke-width:1}.tsh{fill:var(--ink,#0d0a0a);stroke:var(--ink,#0d0a0a);stroke-width:2.2}"
-         ".ts1{fill:var(--shirthi,#3b3744)}.tl1,.tl2,.tl3{fill:none;stroke:var(--shirtln,#08070a);stroke-width:.9;stroke-linecap:round}"
+         ".ts1{fill:var(--shirthi,#2c2933)}.tl1,.tl2,.tl3{fill:none;stroke:var(--shirtln,#08070a);stroke-width:.9;stroke-linecap:round}"
          ".tx{fill:var(--print,#efe6da);stroke:var(--ink,#0d0a0a);stroke-width:.5}"
          ".bs{fill:var(--sheet,#e4ebe7);stroke:var(--ink,#0d0a0a);stroke-width:1.6}.bf{fill:none;stroke:var(--sheetln,#8fa39c);stroke-width:1.3;stroke-linecap:round}"
          ".bdf{fill:var(--bedframe,#59646a);stroke:var(--ink,#0d0a0a);stroke-width:1.6}.bdm{fill:var(--mattress,#c9d4cf);stroke:var(--ink,#0d0a0a);stroke-width:1.2}"
          ".bdr{fill:var(--metal,#9aa6ad);stroke:var(--ink,#0d0a0a);stroke-width:1}.bdp{fill:var(--sheet,#e4ebe7);stroke:var(--ink,#0d0a0a);stroke-width:1.3}"
          ".ivb{fill:var(--ivbag,#dfeef0);stroke:var(--ink,#0d0a0a);stroke-width:1.2;fill-opacity:.85}.ivf{fill:var(--ivfluid,#9fd8e0)}"
+         ".tc{fill:none;stroke:var(--shirthi,#3b3744);stroke-width:1.4}.tf{fill:none;stroke:var(--shirthi,#3b3744);stroke-width:.8;stroke-linecap:round}"
+         ".bsh{fill:var(--sheetsh,#b8c6c0)}.ivp{fill:none;stroke:var(--metal,#9aa6ad);stroke-width:2.2;stroke-linecap:round}.ivtp{fill:var(--sheet,#e4ebe7);stroke:var(--ink,#0d0a0a);stroke-width:.6}"
          ".ivt{fill:none;stroke:var(--ivtube,#b8d6da);stroke-width:1.3}"
          ".mnb{fill:var(--monitor,#2c3236);stroke:var(--ink,#0d0a0a);stroke-width:1.6}.mns{fill:var(--screen,#05110b);stroke:var(--ink,#0d0a0a);stroke-width:1}"
          ".mnk{fill:var(--metal,#9aa6ad)}.mnl{stroke:var(--screenhi,#1d3a2a);stroke-width:1}"
@@ -349,59 +350,71 @@ def write(syms, only):
 
 
 if __name__ == "__main__":
+    import extras
     syms = {}
     only = sys.argv[1:] or ["dbl", "crab", "dl", "curl", "bed"]
-    AK = ["neck_base", "neck_top", "grip_l", "grip_r", "shoulder_l", "shoulder_r", "waist"]
+    AK = ["neck_base", "neck_top", "grip_l", "grip_r", "shoulder_l", "shoulder_r", "waist", "knee"]
     if "dbl" in only:
         d = load("dbl")
-        fr = Frame(d["a"], ymax=d["anch"]["thigh"][1], sc=0.31)
+        fr = Frame(d["a"], ymax=d["anch"]["knee"][1], sc=0.29)
         syms["body_fdb"] = (fr, body_symbol("body_fdb", d, fr, "json")[0])
         anchors("body_fdb", d, fr, AK)
-        import extras
         ANCH["body_fdb_shirt"] = dict(ANCH["body_fdb"], note="body_fdb + shirt overlay, same frame")
         syms["body_fdb_shirt"] = (fr, '<use href="#body_fdb"/>' + extras.shirt(d, fr, d["anch"]))
+        RAW.append(extras.SHREDS)
+        ANCH["shirt_shreds"] = {"viewBox": extras.SHREDS_VB, "note": "4 torn pieces #shred0..3, each its own path to fly off"}
     if "crab" in only:
         d = load("crab")
-        fr = Frame(d["a"], ymax=d["anch"]["thigh"][1], sc=0.31)
+        fr = Frame(d["a"], ymax=d["anch"]["knee"][1], sc=0.29)
         syms["body_mm"] = (fr, body_symbol("body_mm", d, fr, "json", seed=2)[0])
         anchors("body_mm", d, fr, AK)
     if "dl" in only:
         dd = {p: load(p) for p in ("dldown", "dlup")}
-        fr = Frame(dd["dldown"]["a"] | dd["dlup"]["a"], sc=0.25)
+        fr = Frame(dd["dldown"]["a"] | dd["dlup"]["a"], sc=0.22)
         for p, sid, bid in (("dldown", "body_deadlift", "barbell_down"), ("dlup", "body_deadlift_up", "barbell_up")):
             syms[sid] = (fr, body_symbol(sid, dd[p], fr, "json", seed=3)[0])
             syms[bid] = (fr, prop_symbol(dd[p], fr))
             anchors(sid, dd[p], fr, AK + ["bar_centre"])
     if "curl" in only:
-        d = load("curl")
-        fr = Frame(d["a"], xmax=d["anch"]["neck_base"][0] - 25, sc=0.38)
-        body, vd = body_symbol("body_curl", d, fr, "json", seed=4)
-        cut = body.index('<g class="vo">')
-        syms["body_curl"] = (fr, body[:cut] + prop_symbol(d, fr))
-        syms["veins_curl"] = (fr, vein_use("veins_curl-v", vd))
-        anchors("body_curl", d, fr, AK + ["bar_centre", "elbow_r", "wrist_r"])
+        du, df = load("curlU"), load("curlF")
+        el = du["anch"]["elbow_r"]
+        L = math.hypot(*(np.array(df["anch"]["grip_r"]) - el)) + 60  # forearm sweep radius (render px)
+        sweep = np.zeros_like(du["a"])
+        yy, xx = np.mgrid[0:sweep.shape[0], 0:sweep.shape[1]]
+        sweep |= (np.hypot(xx - el[0], yy - el[1]) < L) & (xx > el[0] - 20) & (yy < el[1] + L)
+        sh_ = du["anch"]["shoulder_r"]
+        box = (xx > el[0] - 0.75 * L) & (xx < el[0] + L) & (yy > sh_[1] - 0.45 * L) & (yy < el[1] + L)
+        fr = Frame((du["a"] | df["a"] | sweep) & box, sc=0.36)
+        up, vu = body_symbol("curl_upper", du, fr, "json", seed=4)
+        fo, vf = body_symbol("curl_forearm", df, fr, "json", seed=6)
+        syms["curl_upper"] = (fr, up)
+        syms["curl_forearm"] = (fr, fo[:fo.index('<g class="vo">')] + prop_symbol(df, fr) + fo[fo.index('<g class="vo">'):])
+        anchors("curl_upper", du, fr, ["elbow_r", "shoulder_r"])
+        anchors("curl_forearm", df, fr, ["elbow_r", "grip_r", "bar_centre"])
+        ANCH["curl_forearm"]["note"] = "rotate about elbow_r: 0 = arm hanging (bottom of the curl), about -100deg = top"
     if "bed" in only:
         d = load("bed")
-        import extras
-        fr = Frame(d["a"], pad=40)
+        fr = Frame(d["a"], pad=10)
         sh, bot, cut = extras.sheet_and_frame(d, fr, d["anch"])
         arms = region(d, ["bi", "tri", "fore", "fist"])
         d["a"][int(cut):] &= arms[int(cut):]
         body = body_symbol("body_bed", d, fr, "json", seed=5)[0]
-        top = 60
-        fr.h = round(top + bot + 14, 1)
-        syms["body_bed"] = (fr, f'<g transform="translate(0 {top})">' + sh + body + "</g>")
-        anchors("body_bed", d, fr, AK)
+        top, ivw = 46, 44  # room for the pillow/head, and for the IV stand left of the bed
+        bw = fr.w / 0.82
+        ox = ivw + (bw - fr.w) / 2
+        anchors("body_bed", d, fr, AK + ["elbow_r", "wrist_r"])
         for k, v in ANCH["body_bed"].items():
             if k != "viewBox":
-                v[1] = round(v[1] + top, 1)
+                v[0], v[1] = round(v[0] + ox, 1), round(v[1] + top, 1)
+        fr.w, fr.h = round(ivw + bw + 4, 1), round(top + bot + 12, 1)
         ANCH["body_bed"]["viewBox"] = f"0 0 {num(fr.w)} {num(fr.h)}"
-        nb = ANCH["body_bed"]["neck_base"]
-        syms["bed"] = (fr, extras.bed(fr.w, fr.h, nb[0], nb[1]))
-        ANCH["bed"] = {"viewBox": ANCH["body_bed"]["viewBox"], "note": "same frame as body_bed: stack bed, body_bed"}
-        RAW.append(extras.IV)
+        syms["body_bed"] = (fr, f'<g transform="translate({num(round(ox, 1))} {top})">' + sh + body + "</g>")
+        a = ANCH["body_bed"]
+        syms["bed"] = (fr, extras.bed(ivw, bw, fr.h, a["neck_base"][0], a["neck_base"][1]))
+        syms["iv"] = (fr, extras.iv(ivw, top, a))
+        ANCH["bed"] = {"viewBox": a["viewBox"], "note": "same frame as body_bed and iv: stack bed, body_bed, iv"}
+        ANCH["iv"] = {"viewBox": a["viewBox"], "note": "IV stand beside the bed, tube taped to the right forearm; same frame as bed"}
         RAW.append(extras.MON)
-        ANCH["iv"] = {"viewBox": "0 0 60 70", "tube_end": [58, 51]}
         ANCH["monitor"] = {"viewBox": "0 0 96 82", "screen": [9, 8, 66, 50]}
     write(syms, only)
     for k, (fr, v) in syms.items():

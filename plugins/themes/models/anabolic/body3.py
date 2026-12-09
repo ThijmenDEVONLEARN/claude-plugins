@@ -224,7 +224,8 @@ if POSE == "curl":
 
 if PART:  # split render: upper = body without the working forearm, fore = forearm + fist + dumbbell only
     isfore = lambda ob, kind: kind == "prop" or ob.name.startswith(("fore-1", "fist-1"))
-    keep = [(o, k) for o, k in OBJS if isfore(o, k) == (PART == "fore")]
+    near = ("delt-1", "bi-1", "tri-1", "pec-1", "lat-1", "trap-1", "serr-1")  # close-up: the arm and its side of the chest
+    keep = [(o, k) for o, k in OBJS if isfore(o, k) == (PART == "fore") and (PART == "fore" or o.name.startswith(near))]
     for o, k in OBJS:
         if (o, k) not in keep:
             bpy.data.objects.remove(o)
