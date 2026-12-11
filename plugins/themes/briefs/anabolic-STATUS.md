@@ -4,7 +4,7 @@
 
 ## History (paused version below)
 
-Branch: `theme`. 16 of the 17 themes are approved. Gigachad is waiting for the user's choice. The user offered 3 options: leave it, do another round, or turn it into a dark silhouette.
+Branch: `theme`. 16 of the 17 themes are approved. Gigachad is waiting for the user's choice. I offered the user 3 options: leave it, do another round, or turn it into a dark silhouette.
 
 ## Where we are
 - **Round 2 of the edit** is in `plugins/themes/sketches/anabolic.svg` and in `plugins/anabolic/hooks/scene.svg`. Both files are identical, 94,853 chars.
