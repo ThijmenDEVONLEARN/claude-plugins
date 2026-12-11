@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector as V
 
 POSE = os.environ.get("POSE", "dbl")
 PART = {"curlU": "upper", "curlF": "fore", "curlD": "db",  # curl split: upper arm / forearm+fist / dumbbell
-        "dlL": "legs", "dlT": "torso", "dlA": "arms", "dlB": "bar", "dlF": "barF"}.get(POSE)  # deadlift rig pieces (lockout)
+        "dlL": "legs", "dlT": "torso", "dlA": "arms", "dlB": "bar", "dlF": "barF", "dlT0": "torso0", "dlL0": "legs0"}.get(POSE)  # deadlift rig pieces (lockout)
 if PART:
     POSE = "curl" if POSE.startswith("curl") else "dl"
 PASS = os.environ.get("PASS", "shade")
@@ -231,8 +231,10 @@ HOLD = ("quad", "tear", "add", "ham", "shin", "glute", "core", "neck", "ab", "tr
 PIECES = {  # rig pieces by object-name prefix
     "upper": ("delt", "bi", "tri", "pec", "lat", "trap", "serr", "neck", "core", "ab", "fore1", "fist1"),  # all but the working forearm
     "fore": ("fore-1", "fist-1"), "db": ("db",),
-    "legs": ("quad", "tear", "add", "ham", "shin"),
+    "legs": ("quad", "tear", "add", "ham", "shin", "trunks"),  # the shorts' leg part stays on the thighs; make.py clips both parts to their own flesh
     "torso": ("core", "neck", "ab", "trap", "lat", "pec", "serr", "delt", "glute", "trunks"),
+    "legs0": ("quad", "tear", "add", "ham", "shin"),
+    "torso0": ("core", "neck", "ab", "trap", "lat", "pec", "serr", "delt", "glute"),  # flesh only: clip mask for the torso's shorts
     "arms": ("bi", "tri", "fore", "fist"), "bar": ("barN", "plate1", "collar1"), "barF": ("barF", "plate-1", "collar-1")}
 if PART:
     keep = [(o, k) for o, k in OBJS if o.name.startswith(PIECES[PART])]

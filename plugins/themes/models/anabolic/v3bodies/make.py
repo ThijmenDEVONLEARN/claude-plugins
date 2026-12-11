@@ -300,11 +300,11 @@ def body_symbol(sid, d, frame, vein_spec, seed=1, line_keep=None, lines=True, mi
     if vd:
         out += vein_use(f"{sid}-v", vd)
     if neck:
-        out += neck_patch(sid, d, frame)
+        out += neck_patch(sid, d, frame, cap=neck != "anch")
     return out, vd
 
 
-def neck_patch(sid, d, fr):
+def neck_patch(sid, d, fr, cap=True):
     """open the neck stub for A1's chad_head_small (neck 84 wide at y150, open flesh band y202..220, traps out at (0,202)).
     Head scale k = neck_w/84 so the necks line up; head_box = <use x y width height> for it. A flat cap (no top edge) hides
     the stub's rounded top and a soft lens of light flesh sits under the head's flat bottom band, so no seam shows when the
@@ -333,6 +333,10 @@ def neck_patch(sid, d, fr):
                   f'<path class="l1" d="M{X(85)} {Y(201)}L{X(94)} {Y(214)}M{X(115)} {Y(201)}L{X(106)} {Y(214)}"/>')
     ANCH.setdefault("_neck", {})[sid] = {"head_neck": [round(c, 1), yM], "neck_w": round(w, 1),
                                          "head_box": [round(x0, 1), round(y0, 1), round(200 * k, 1), round(220 * k, 1)]}
+    if not cap:  # rotating head (deadlift): clip the head to face + a V of neck between the SCM lines, edges on its own ink
+        pts = [(20, -20), (180, -20), (180, 140), (142, 150), (136, 168), (106, 214), (94, 214), (64, 168), (58, 150), (20, 140)]
+        ANCH["_neck"][sid]["head_clip"] = "M" + "L".join(f"{X(x)} {Y(y)}" for x, y in pts) + "Z"
+        return ""
     return o
 
 
@@ -344,6 +348,7 @@ def anchors(sid, d, frame, keys):
 
 
 STYLE = (".ik,.sh{fill:var(--ink,#0d0a0a)}.sh{stroke:var(--ink,#0d0a0a);stroke-width:2.6;stroke-linejoin:round}"
+         ".sb.sa{fill:var(--skarm,#a5704f)}.ao{fill:none;stroke:var(--ink,#0d0a0a);stroke-width:1.5}"
          ".nk{fill:var(--sk1,#e2b391)}.sb{fill:var(--sk0,#8c5a45);stroke:var(--ink,#0d0a0a);stroke-width:1.2}.s1{fill:var(--sk1,#e2b391)}.s2{fill:var(--rim,#ffd27a)}"
          ".l1,.l2,.l3,.vo,.vi{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1,.l2,.l3{stroke:var(--ink,#0d0a0a)}.l1{stroke-width:1.1}.l2{stroke-width:1.8}.l3{stroke-width:2.6}"
          ".vo{stroke:var(--vein,#2b0f1e);stroke-width:1}.vi{stroke:var(--veinhi,#ffcbb8);stroke-width:.35}"
@@ -416,11 +421,17 @@ if __name__ == "__main__":
         P5 = {"dlF": "dl_bar_far", "dlL": "dl_legs", "dlT": "dl_torso", "dlB": "dl_bar", "dlA": "dl_arms"}
         dd = {p: load(p) for p in P5}
         fr = Frame(np.any([v["a"] for v in dd.values()], 0), sc=0.26)
+        t0 = load("dlT0")["a"]
+        dd["dlT"]["a"] &= dilate(t0, 1)  # shorts kept only where they lie on that piece's own flesh: no flag when it hinges
+        dd["dlL"]["a"] &= dilate(load("dlL0")["a"], 1)
         for p, sid in P5.items():
             if p in ("dlF", "dlB"):
                 syms[sid] = (fr, prop_symbol(dd[p], fr))
             else:
-                syms[sid] = (fr, body_symbol(sid, dd[p], fr, "json", seed=3, minlen=45, neck=p == "dlT")[0])
+                b = body_symbol(sid, dd[p], fr, "json", seed=3, minlen=45, neck="anch" if p == "dlT" else False)[0]
+                if p == "dlA":  # own tone + a full contour so the forearms read apart from the chest
+                    b = b.replace('<g class="sb">', '<g class="sb sa">') + f'<use href="#{sid}-s" class="ao"/>'
+                syms[sid] = (fr, b)
             anchors(sid, dd[p], fr, ["hip", "ankle", "knee", "shoulder_l", "shoulder_mid", "grip_l", "grip_r", "bar_centre", "neck_top", "crown", "front"])
         ANCH["dl_rig"] = extras.dl_rig(ANCH["dl_torso"], fr.sc * dd["dlT"]["anch"]["ppm"])
     if "curl" in only:  # side view, arm hanging = bottom of the curl; forearm and dumbbell are separate pieces
@@ -471,7 +482,7 @@ if __name__ == "__main__":
         ANCH["iv"] = {"viewBox": a["viewBox"], "note": "IV stand beside the bed, tube taped to the right forearm; same frame as bed"}
         RAW.append(extras.MON)
         ANCH["monitor"] = {"viewBox": "0 0 96 82", "screen": [9, 8, 66, 50]}
-    for sid, nid in (("body_fdb", "neck_fdb"), ("body_mm", "neck_mm"), ("dl_torso", "neck_dl"), ("body_bed", "neck_bed")):
+    for sid, nid in (("body_fdb", "neck_fdb"), ("body_mm", "neck_mm"), ("body_bed", "neck_bed")):
         if sid in NECKC:
             fr_ = syms[sid][0]
             g = NECKC[sid]

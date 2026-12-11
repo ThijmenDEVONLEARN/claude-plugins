@@ -1,7 +1,7 @@
 # A2 bodies: chad symbol library (anabolic v3, round 3)
 
-`lib.svg` holds one `<defs>`: a `<style>` with classes and CSS variables, then 21 `<symbol>`s. Copy the `<style>` along with
-the symbols: every fill and stroke comes from a class. Total **44,955 chars**. All anchors (symbol units) are in
+`lib.svg` holds one `<defs>`: a `<style>` with classes and CSS variables, then 20 `<symbol>`s. Copy the `<style>` along with
+the symbols: every fill and stroke comes from a class. Total **45,013 chars**. All anchors (symbol units) are in
 `anchors.json`; the table lists the ones that matter. Preview: `preview.png` (A1's chad_head_small placed by `head_box`).
 
 Pipeline: `plugins/themes/models/anabolic/body3.py` (Blender metaball pose; deadlift and curl rendered as separate pieces)
@@ -17,9 +17,8 @@ width. The body's neck stub has no top edge any more: a flat flesh cap plus a li
 bottom band falls.
 
 The hard rectangle under the chin is **the stroke of A1's head bottom band** (chad_head_base, first path, the 3.5 stroke runs
-along y=220 and x=0/200 from y=202). To hide it, draw **`neck_fdb` / `neck_mm` / `neck_dl` / `neck_bed` right after the
-head**. Each uses the same frame as its body: the same `<use>` x/y/width/height, and inside the torso transform for the
-deadlift. It paints body flesh (`--sk1`) over y 203–222 of the head plus a short SCM run-out. This only blends if the
+along y=220 and x=0/200 from y=202). To hide it, draw **`neck_fdb` / `neck_mm` / `neck_bed` right after the
+head**. Each uses the same frame as its body (the same `<use>` x/y/width/height). The deadlift has no cover; see the rig section. It paints body flesh (`--sk1`) over y 203–222 of the head plus a short SCM run-out. This only blends if the
 head's flesh (#efe6dc) is recoloured to the body's `--sk1`, as the scene already does. Cleaner fix on A1's side: leave the
 bottom edge unstroked.
 
@@ -35,8 +34,8 @@ the stub.
 | shirt_shreds | same frame as fdb | 5 long ragged strips `#shred0..4` that together cover the shirt, print clipped in. Each is a `<g>`: `<use href="#shredN">`. Fly vectors are in anchors.json `fly` (from = centroid, fly = dx,dy in units, spin = deg). shred0 up-right (65,-164), shred1 right (137,-10), shred2 down (24,98), shred3 left (-118,35), shred4 up-left (-103,-135). Swap body_fdb_shirt for body_fdb at the moment of the rip. | 4325 |
 | podium | 0 0 240 70 | Block to hide the knee crop: width = 1.15 × body width, its front top edge (y=16) about 6 units above the body's bottom edge, drawn after the body. Colours `--pod --podtop --podhi`. | 204 |
 | body_mm | 0 0 130.5 155.7 | neck_base 66.7,27.7 · shoulders 95.4,44.4 / 37.6,44.7 · fists 67,105.3 · waist 65.9,106.4 · head_box 23.9,-52.9,86.4,95.1 · bottom = knees (use podium) | 6464 |
-| neck_fdb / neck_mm / neck_dl / neck_bed | frame of their body | seam cover, see above | ~200 each |
-| dl_bar_far, dl_legs, dl_torso, dl_bar, dl_arms | 0 0 126.9 182 (all five) | Deadlift rig, 3/4 side view (60°), lockout pose. **hip 68,88.1 · ankle 69.7,169.9** · knee 64.7,129.8 · shoulder_mid 68,34.7 · bar_centre 54.9,97.9 · grips 72.4,99.4 / 39.6,96.5 · figure faces left · dl_torso head_box 44.7,-32.2,56.4,62.1. Draw with `overflow:visible` (pieces swing out of the box). | 935 / 1512 / 3134 / 1698 / 1873 |
+| neck_fdb / neck_mm / neck_bed | frame of their body | seam cover, see above | ~200 each |
+| dl_bar_far, dl_legs, dl_torso, dl_bar, dl_arms | 0 0 126.9 182 (all five) | Deadlift rig, 3/4 side view (60°), lockout pose. **hip 68,88.1 · ankle 69.7,169.9** · knee 64.7,129.8 · shoulder_mid 68,34.7 · bar_centre 54.9,97.9 · grips 72.4,99.4 / 39.6,96.5 · figure faces left · dl_torso head_box 44.7,-32.2,56.4,62.1 + **head_clip** (path, see rig). Draw with `overflow:visible` (pieces swing out of the box). | 935 / 1782 / 2992 / 1698 / 1911 |
 | curl_upper | 0 0 57.6 120 | Chest, delt and upper arm, 3/4 front, cropped open at the right (no ink on the crop). **elbow_r 21.4,57.9** · shoulder_r 25.3,25.7 | 2944 |
 | curl_db | same | dumbbell, bar_centre 22.3,96.8. Never rotated. | 636 |
 | curl_forearm | same | forearm + fist with finger creases and thumb, hanging. grip 22.3,96.8 | 913 |
@@ -44,7 +43,7 @@ the stub.
 | bed, iv | same as body_bed | stack bed, body_bed, head, neck_bed, iv | 556 / 565 |
 | monitor | 0 0 96 82 | screen x 9 y 8 w 66 h 50 | 412 |
 
-Removed: body_deadlift, barbell_down, body_deadlift_up, barbell_up (replaced by the rig). The old 4-piece shirt_shreds is replaced (same id, new content and frame).
+Removed: neck_dl (round 4), body_deadlift, barbell_down, body_deadlift_up, barbell_up (replaced by the rig). The old 4-piece shirt_shreds is replaced (same id, new content and frame).
 
 ## Deadlift rig (one pose, no crossfade)
 
@@ -63,6 +62,20 @@ from 0 (lockout) to -60.5° (bottom, bar at the knees):
 | .5 | rotate(9.1 …) | translate(12.9 0.8) rotate(-30.2 68 88.1) | translate(-14 8) | 21.2 |
 | .75 | rotate(13.6 …) | translate(19.3 1.9) rotate(-45.4 68 88.1) | translate(-18.7 17.8) | 31.8 |
 | 1 (bottom) | rotate(18.1 …) | translate(25.6 3.5) rotate(-60.5 68 88.1) | translate(-20.9 30.6) | 42.3 |
+
+Neck and head (round 4, approach A: no separate neck piece). dl_torso has no flesh cap or lens any more. Its neck
+stub stays a body form with ink sides, rising out of rounded trap slopes. Clip the head with **`dl_torso.head_clip`**
+instead of the rectangle column. That path is in dl_torso units and goes inside the same rotating group as the head:
+`<g transform="rotate(-0.7θ, head_neck)"><g clip-path=…head_clip><use #chad_head_small at head_box/></g></g>`.
+The clip keeps the face and ears and only a V of neck between the head's own SCM lines (64,168)→(94,214) and
+(136,168)→(106,214). Every clip edge therefore lies on one of the head's ink lines. The head's stroked bottom band
+never shows, and the torso's neck and traps show beside the V at any θ.
+
+Shorts: the torso keeps the shorts only where they lie on its own pelvis flesh, and dl_legs carries the part on the
+thighs. At θ=-60.5 nothing black sticks out behind the hip.
+
+Arms: dl_arms has its own shadow tone (`.sb.sa`, `--skarm`, default #a5704f) and a full 1.5 ink contour (`.ao`) over it,
+so the forearms separate from the chest at lockout.
 
 Interpolate θ linearly (all offsets follow from θ: `extras.dl_rig`). The `dl_rig` entry in anchors.json has the same
 numbers.

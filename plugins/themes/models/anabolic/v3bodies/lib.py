@@ -2,7 +2,7 @@
 import json, re, sys
 sys.path.insert(0, ".")
 from make import STYLE
-ids = ["body_fdb", "body_fdb_shirt", "shirt_shreds", "podium", "body_mm", "neck_fdb", "neck_mm", "neck_dl", "neck_bed",
+ids = ["body_fdb", "body_fdb_shirt", "shirt_shreds", "podium", "body_mm", "neck_fdb", "neck_mm", "neck_bed",
        "dl_bar_far", "dl_legs", "dl_torso", "dl_bar", "dl_arms",
        "curl_upper", "curl_db", "curl_forearm", "body_bed", "bed", "iv", "monitor"]
 syms = {i: open(f"parts/{i}.part").read() for i in ids}
@@ -53,7 +53,7 @@ for kk in (0, 2, 4):
     K = rig["keys"][kk]
     tor = an["dl_torso"]
     g = (u("dl_bar_far", vb, K["dl_arms+dl_bar+dl_bar_far"]) + u("dl_legs", vb, K["dl_legs"])
-         + f'<g transform="{K["dl_torso"]}">' + u("dl_torso", vb) + f'<g transform="rotate({K["head_counter_rotate"]} {tor["head_neck"][0]} {tor["head_neck"][1]})">' + head(tor) + u("neck_dl", vb) + "</g></g>"
+         + f'<g transform="{K["dl_torso"]}">' + u("dl_torso", vb) + f'<g transform="rotate({K["head_counter_rotate"]} {tor["head_neck"][0]} {tor["head_neck"][1]})">' + f'<clipPath id="hc{kk}"><path d="{tor["head_clip"]}"/></clipPath><g clip-path="url(#hc{kk})">' + head(tor) + "</g></g></g>"
          + u("dl_bar", vb, K["dl_arms+dl_bar+dl_bar_far"]) + u("dl_arms", vb, K["dl_arms+dl_bar+dl_bar_far"]))
     cells.append(([vb[0] - 40, vb[1] - 30, vb[2] + 50, vb[3] + 35], g, an["dl_torso"] if kk == 0 else {}, ""))
 vb = vbx("curl_upper")
