@@ -1,4 +1,8 @@
-# Anabolic v3: status (paused)
+# Anabolic v3: status
+
+**DONE: round 4 approved by both reviewers (taste and app).** The remaining polish (not blocking): the bar bend is not visible, a small light patch on the shoulder in most-muscular, a straight cut on the jaw at the bottom of the deadlift, and the curl fade edge shows at 1x.
+
+## History (paused version below)
 
 Branch: `theme`. 16 of the 17 themes are approved. Gigachad is waiting for the user's choice. The user offered 3 options: leave it, do another round, or turn it into a dark silhouette.
 
