@@ -1,4 +1,4 @@
-# anabolic v3 edit (round 2): merges the A1 character library and the A2 body library into one
+# anabolic v3 edit (round 3): merges the A1 character library and the A2 body library into one
 # 36 s seamless loop (7 scenes). CSS keyframes on opacity/transform only.
 # usage: python3 compose.py [out.svg]
 import re, sys
@@ -19,6 +19,8 @@ for src in (chars, bodies):
 # variable defaults once on the root instead of in every var()
 VD = dict(re.findall(r'var\((--[\w]+),(#[0-9a-fA-F]+)\)', bstyle))
 bstyle = re.sub(r'var\((--[\w]+),#[0-9a-fA-F]+\)', r'var(\1)', bstyle)
+bstyle = re.sub(r';?stroke-line(cap|join):round', '', bstyle).replace('{;', '{')  # round caps/joins inherit from the root
+bstyle = bstyle.replace('.tl1,.tl2,.tl3{', '.tl1{').replace('.ts1{fill:var(--shirthi,#2c2933)}', '').replace('.ts1{fill:var(--shirthi)}', '')  # unused classes
 
 # chad skin follows the body CSS variables, so the face, the heads and the bodies share one palette
 SKIN = {'#efe6dc': 'var(--sk1)', '#b9a697': 'var(--sk0)', '#6a5850': 'var(--skd)'}
@@ -40,6 +42,7 @@ SY['body_fdb_shirt'] = SY['body_fdb_shirt'].replace('<use href="#body_fdb"/>', '
 def defs(ids):
     o = shrink(''.join(re.sub(r'>\s+<', '><', SY[k]) for k in ids))
     # round caps and joins are set once on the root (inherited), not on every symbol
+    o = o.replace(' fill-rule="evenodd"', '')  # set once per body scene in CSS (.sc5-.sc7)
     return o.replace(' stroke-linecap="round" stroke-linejoin="round"', '').replace(' stroke-linejoin="round"', '').replace(' stroke-linecap="round"', '')
 
 # ---------- keyframes (one set per name, properties merged) ----------
@@ -57,12 +60,18 @@ def kf(name, prop, pts):
                 out[-1] = (t - .03, pv)
                 t = t - .01
         out.append((t, v)); last = t
-    if out[0][0] > 0:
+    # transforms: 0%/100% are left implied (none); every transform is scene-local, so its value outside the scene is never seen
+    if out[0][0] > 0 and prop != 'transform':
         out.insert(0, (0, out[-1][1]))
-    if out[-1][0] < T:
+    if out[-1][0] < T and prop != 'transform':
         out.append((T, out[-1][1]))
     # drop holds: a point equal to both neighbours adds nothing
     out = [p for i, p in enumerate(out) if i in (0, len(out) - 1) or not (out[i - 1][1] == p[1] == out[i + 1][1])]
+    def mini(v):
+        v = v if isinstance(v, str) else '%g' % v
+        v = re.sub(r'(?<![\d.])0\.', '.', v).replace('-0deg', '0deg').replace('translate(0px,0px) rotate(0deg)', 'none')
+        return re.sub(r'translate\(([-\d.]+px),0\)', r'translate(\1)', v)
+    out = [(t, mini(v)) for t, v in out]
     d = KF.setdefault(name, {})
     pcs = [t / T * 100 for t, _ in out]
     prev = -1
@@ -77,13 +86,15 @@ def kf(name, prop, pts):
         d.setdefault(('%g' % q) + '%', []).append(f'{prop}:{v}')
 def OP(n, pts): kf(n, 'opacity', pts)
 def TR(n, pts): kf(n, 'transform', pts)
-def css_kf():
+def css_kf(BODY):
     o = []
     for n, d in KF.items():
         # an end keyframe equal to the base value (transform none) is implied
+        # an end keyframe equal to the element's own opacity (opacity="0" attribute or the default 1) is implied too
+        base = 'opacity:0' if re.search(f'class="{n}"[^>]* opacity="0"', BODY) else 'opacity:1'
         for p in ('0%', '100%'):
             if p in d:
-                d[p] = [x for x in d[p] if x != 'transform:none']
+                d[p] = [x for x in d[p] if x not in ('transform:none', base)]
                 if not d[p]:
                     del d[p]
         o.append(f'@keyframes {n}{{' + ''.join(f'{p}{{{";".join(v)}}}' for p, v in sorted(d.items(), key=lambda x: float(x[0][:-1]))) + '}')
@@ -93,18 +104,14 @@ def css_kf():
 VB = {k: tuple(map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', v).groups())) for k, v in SY.items() if 'viewBox' in v[:120]}
 def U(i, x=0, y=0, s=1, extra=''):
     w, h = VB[i]
-    xy = (f' x="{x:g}"' if x else '') + (f' y="{y:g}"' if y else '')
-    return f'<use href="#{i}"{xy} width="{w*s:g}" height="{h*s:g}"{extra}/>'
-def head(nb, k, dy=0, rot=0, h='chad_head_small'):
-    """head neck-to-trap point (100,186) onto the body neck base; drawn over the body (open flesh at the bottom)."""
-    x, y = nb[0] - 100 * k, nb[1] - 186 * k + dy
-    tr = f' transform="rotate({rot} {nb[0]} {nb[1]})"' if rot else ''
-    return f'<use href="#{h}" x="{x:.1f}" y="{y:.1f}" width="{200*k:.1f}" height="{220*k:.1f}"{tr}/>'
+    r = lambda v: '%g' % round(v, 2)
+    xy = (f' x="{r(x)}"' if x else '') + (f' y="{r(y)}"' if y else '')
+    return f'<use href="#{i}"{xy} width="{r(w*s)}" height="{r(h*s)}"{extra}/>'
 def G_(tr, inner, cls=''):
     c = f' class="{cls}"' if cls else ''
     return f'<g{c} transform="{tr}">{inner}</g>'
 
-CHAD = '--sk1:#eac29c;--sk0:#a96f52;--skd:#6b4234;--rim:#ffcf7a'
+CHAD = '--sk1:#eac29c;--sk0:#a96f52;--rim:#ffcf7a'  # --skd is the root default
 WARD = '--sk1:#dfe6e2;--sk0:#8e9b96;--skd:#5a6662;--rim:#fff;--vein:#4f5d58;--veinhi:#f4f8f6'
 
 GR = ('<radialGradient id="gRoom"><stop offset="0" stop-color="#2a3a5c" stop-opacity=".9"/><stop offset="1" stop-color="#2a3a5c" stop-opacity="0"/></radialGradient>'
@@ -123,6 +130,9 @@ GR = ('<radialGradient id="gRoom"><stop offset="0" stop-color="#2a3a5c" stop-opa
       '<filter id="fB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>'
       '<clipPath id="cFdb"><use href="#body_fdb-s"/></clipPath><clipPath id="cMm"><use href="#body_mm-s"/></clipPath>'
       '<linearGradient id="gMk" x1="1050" x2="1150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#05060a"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></linearGradient>'
+      '<radialGradient id="gNf"><stop offset=".5" stop-color="#05060a"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></radialGradient>'
+      '<clipPath id="cHd"><path d="M30-40H120V12H86V32H60V12H30Z"/></clipPath>'
+      '<path id="tD" d="M0 0Q-11 20 0 29Q11 20 0 0Z" fill="#a9dcff" stroke="#0a0c14" stroke-width="2"/>'
       '<clipPath id="cScr"><rect x="9" y="8" width="66" height="50" rx="3"/></clipPath>')
 
 def hexa(m):
@@ -130,6 +140,8 @@ def hexa(m):
     if len(c) == 4: c = '#' + ''.join(ch * 2 for ch in c[1:])
     return f'stop-color="{c}{round(o * 255):02x}"'
 GR = re.sub(r'stop-color="(#[0-9a-f]+)" stop-opacity="([\d.]+)"', hexa, GR)  # 8-digit hex instead of stop-opacity
+# SVG defaults: stop offset 0, gradient x1/y1 0, x2 100%, y2 0
+GR = GR.replace(' offset="0"', '').replace(' x1="0" y1="0" x2="1" y2="0"', '').replace(' x1="0" y1="0"', '')
 G = []
 def sc(cls, inner, op=0):
     G.append(f'<g class="{cls}"' + (' opacity="0"' if op == 0 else '') + f'>{inner}</g>')
@@ -145,10 +157,13 @@ def blurpts(t):
 ORG = {}
 SHORT = {}  # classes with their own short looping animation
 
+CAPD = []
 def caption(cls, glyph, x, y, s, t0, t1):
     w, h = VB[glyph]; w *= s; h *= s
-    u = lambda c, e='': f'<use href="#{glyph}" x="{x}" y="{y}" width="{w:g}" height="{h:g}" fill="{c}"{e}/>'
-    G.append(f'<g class="R"><g class="{cls}" opacity="0"><g transform="translate(-2.5 .5)">{u("#ff2a3c")}</g><g transform="translate(2.5 -.5)">{u("#22e6ff")}</g>'
+    # the placed glyph is defined once; the red/cyan split copies reference it (fill inherits through the use)
+    CAPD.append(f'<use id="q{cls}" href="#{glyph}" x="{x}" y="{y}" width="{w:g}" height="{h:g}"/>')
+    u = lambda c, e='': f'<use href="#q{cls}" fill="{c}"{e}/>'
+    G.append(f'<g class="R"><g class="{cls}" opacity="0">{u("#ff2a3c", " x=\"-2.5\" y=\".5\"")}{u("#22e6ff", " x=\"2.5\" y=\"-.5\"")}'
              + u('#f4f1ee', ' stroke="#0a0c14" stroke-width="2"') + '</g></g>')
     OP(cls, [(0, 0), (t0, 0), (t0 + .1, .85), (t1 - .2, .85), (t1, 0)])
 
@@ -173,18 +188,16 @@ window = ('<g class="wn" opacity=".55"><rect x="150" y="80" width="250" height="
           '<path d="M275 92V318M162 205H388" stroke="#0a0c14" stroke-width="6"/></g>')
 blanket = ('<g class="bk"><path d="M1040 900V600C1110 560 1200 548 1290 556C1380 564 1470 548 1600 520V900Z" fill="#141c30" stroke="#0a0c14" stroke-width="5"/>'
            '<path d="M1120 600C1180 620 1220 660 1240 720M1330 580C1350 640 1400 690 1460 720M1480 560C1500 600 1540 630 1600 640" fill="none" stroke="#2a3a5c" stroke-width="3" stroke-linecap="round"/></g>')
-DROP = 'M0 0Q-5 9 0 13Q5 9 0 0Z'
 def tears(pts, cls):
-    return ''.join(f'<g transform="translate({x} {y})"><g class="{cls} {cls}{i}" opacity="0"><path d="{DROP}" fill="#a9dcff" stroke="#0a0c14" stroke-width="1.5"/></g></g>'
-                   for i, (x, y) in enumerate(pts))
+    return ''.join(f'<g class="{cls}{" td1" * i}"><use href="#tD" x="{x}" y="{y}"/></g>' for x, y in pts for i in (0, 1))
 sc('sc1', window + '<g class="R"><ellipse cx="1320" cy="330" rx="420" ry="380" fill="url(#gRoom)"/>'
    '<g class="c1"><g class="ph1"><ellipse cx="1320" cy="470" rx="150" ry="120" fill="url(#gPh)"/></g>'
    + U('chud_cry', 1110, 110) + tears([(1262, 384), (1378, 384)], 'td') + '</g>' + blanket + '</g>')
 OP('sc1', [(0, 0), (.6, 1), (5.0, 1), (5.0, 0)])
-TR('c1', [(0, 'none'), (5, 'translate(-6px,4px) scale(1.09)')]); ORG['c1'] = (1320, 260)
+TR('c1', [(0, 'none'), (5, 'translate(-8px,6px) scale(1.16)')]); ORG['c1'] = (1320, 260)
 TR('wn', [(0, 'none'), (5, 'translate(10px,0)')])
 TR('bk', [(0, 'none'), (5, 'translate(-14px,6px)')])
-OP('ph1', [(0, .6), (1.5, 1), (3, .65), (4.5, 1), (5, .9)])
+OP('ph1', [(0, .7), (1.2, 1), (1.6, 1), (1.68, .35), (1.82, 1), (2.9, .8), (2.98, .3), (3.2, 1), (4.3, .9), (4.38, .4), (4.55, 1), (5, .9)])
 SHORT['td'] = 'td 1.3s ease-in infinite'
 
 # ======================= 2 FOTO 5-8 =======================
@@ -204,19 +217,19 @@ push('c2b', 7.0, 8.0, 1, 1.13, punch=.08); ORG['c2b'] = (1320, 280)
 TR('k2', [(0, 'none'), (6.2, 'translate(3px,-2px)'), (6.53, 'translate(-3px,2px)'), (6.86, 'none')])  # step-end: 3 steps in 1 s
 caption('cap1', 'glyph_its_over', 1170, 26, .8, 7.05, 7.9)
 
+# perf: the violet glow sits outside the zooming camera (a scaled full-frame gradient cost ~15 fps)
 # demon: a bg-coloured fade rect (not a mask; mask cost ~25 fps) keeps x<1050 clear
 # ======================= 3 AANBOD 8-13.9 =======================
 DX, DY = 980, 110
-VT = U('vial_test', DX + 440, DY + 317, .75); VR = U('vial_tren', DX + 474, DY + 313, .75)
+VT = U('vial_test', DX + 440, DY + 317, .75); VR = U('vial_tren', DX + 484, DY + 313, .75)  # clear of the claw finger
 claw = U('demon_claw_front', DX, DY)
 hand = U('chud_hand', DX + 470, DY + 250, .5)
-demon = (f'<ellipse cx="{DX+300}" cy="{DY+330}" rx="420" ry="380" fill="url(#gVio)"/>'
-         + g('d3', U('demon', DX, DY))
+demon = (g('d3', U('demon', DX, DY))
          + g('v3', f'<ellipse cx="{DX+487}" cy="{DY+370}" rx="150" ry="130" fill="url(#gAmb)"/>')
          + g('t3', VT + VR + g('h3', hand)) + claw)
 lit = ('<ellipse cx="1320" cy="320" rx="360" ry="340" fill="url(#gVio)"/>' + closeup
        + g('v3b', U('chud_amber_light', 1122, 93.4, 1.32) + '<ellipse cx="1240" cy="600" rx="260" ry="200" fill="url(#gAmb)"/>'))
-sc('sc3', '<g class="R">' + g('p3a', g('c3', demon) + '<rect x="-400" width="1550" height="900" fill="url(#gMk)"/>') + hid('p3b', g('c3b', lit)) + '</g>')
+sc('sc3', '<g class="R">' + g('p3a', f'<ellipse cx="{DX+300}" cy="{DY+330}" rx="380" ry="360" fill="url(#gVio)"/>' + g('c3', demon) + '<rect x="480" width="670" height="900" fill="url(#gMk)"/>') + hid('p3b', g('c3b', lit)) + '</g>')
 OP('sc3', shot(8.0, 13.9))
 OP('p3a', [(0, 1), (12.0, 1), (12.0, 0)])
 OP('p3b', [(0, 0), (12.0, 0), (12.0, 1)])
@@ -233,99 +246,127 @@ push('c3b', 12.0, 13.9, 1, 1.1, punch=.06); ORG['c3b'] = (1320, 300)
 
 # ======================= 4 TRANSFORMATIE 13-16.4: white bloom from the right =======================
 face = ('<ellipse cx="1340" cy="300" rx="360" ry="360" fill="url(#gIce)"/>'
-        + g('c4', U('chad_face', 1120, 90, 1.05) + hid('e4', '<circle cx="1355" cy="315" r="36" fill="url(#gEye)"/><circle cx="1276" cy="314" r="20" fill="url(#gEye)"/><path d="M1315 315h84m-104-1h40" stroke="#effcff" stroke-width="1.7" opacity=".9"/>')))
-sc('sc4', f'<g class="R" style="{CHAD}">{face}</g>')
+        + g('c4', U('chad_face', 1120, 90, 1.05) + '<ellipse cx="1440" cy="562" rx="210" ry="70" fill="url(#gNf)"/>' + hid('e4', '<circle cx="1355" cy="315" r="36" fill="url(#gEye)"/><circle cx="1276" cy="314" r="20" fill="url(#gEye)"/><path d="M1315 315h84m-104-1h40" stroke="#effcff" stroke-width="1.7" opacity=".9"/>')))
+sc('sc4', f'<g class="R ch">{face}</g>')
 OP('sc4', shot(13.9, 16.4))
 TR('c4', [(0, 'scale(1.25)'), (13.9, 'scale(1.25)'), (15.0, 'scale(1)'), (16.4, 'scale(1.05)')]); ORG['c4'] = (1330, 300)
 OP('e4', [(0, 0), (15.0, 0), (15.3, 1), (16.4, 1), (16.4, 0)])
 caption('cap2', 'glyph_its_begun', 1140, 26, .72, 15.0, 16.3)
 
 # ======================= 5 POSE 16.4-24 =======================
-FDB = (67.9, 40.5); MM = (66.7, 27.7)
-def podium(w, y):
-    return (f'<path d="M-12 {y}H{w+12}V{y+40}H-12Z" fill="#0f0c0c"/><ellipse cx="{w/2}" cy="{y}" rx="{w/2+12}" ry="7" fill="#1d1616" stroke="#ffcf7a" stroke-width=".8"/>')
+import json, math
+ANC = json.load(open(SC + 'a3-bodies/anchors.json'))
+def hbox(body, h='chad_head_small'):
+    """head placed by the body's head_box (A2), so its neck matches the body neck width."""
+    x, y, w, hh = ANC[body]['head_box']
+    return f'<use href="#{h}" x="{x:g}" y="{y:g}" width="{w:g}" height="{hh:g}"/>'
+def podium(body):
+    """A2 podium: 1.15 x body width, front top edge (y=16) 6 units above the knee crop."""
+    w, h = VB[body]; k = 1.15 * w / 240
+    return U('podium', -.075 * w, h - 6 - 16 * k, k)
 def sweep(clip, h, cls):
     return f'<g clip-path="url(#{clip})"><g class="{cls}"><rect x="-60" y="-10" width="45" height="{h+20}" fill="url(#gSw)" transform="skewX(-18)"/></g></g>'
 spot = ('<path d="M1250 0H1390L1600 720H1040Z" fill="url(#gSpot)"/>'
         '<g class="du"><circle cx="1210" cy="200" r="2" fill="#ffe7b8"/><circle cx="1440" cy="150" r="1.6" fill="#ffe7b8"/>'
         '<circle cx="1330" cy="420" r="2.2" fill="#ffe7b8"/><circle cx="1500" cy="330" r="1.4" fill="#ffe7b8"/><circle cx="1180" cy="520" r="1.8" fill="#ffe7b8"/></g>')
-# shreds: centre of each piece in the 80x40 sheet, and where it starts on the shirt (body units)
-SHR = [((13, 13), (36, 44)), ((34, 22), (68, 64)), ((57, 12), (100, 44)), ((70, 31), (90, 84))]
-shreds = ''.join(f'<g class="sr{i}"><use href="#shred{i}" x="{bx-cx}" y="{by-cy}" width="80" height="40"/></g>'
-                 for i, ((cx, cy), (bx, by)) in enumerate(SHR))
-fdb = (podium(135.4, 151) + U('body_fdb') + head(FDB, .24, 2) + hid('v5', '<use href="#body_fdb-v" class="vh"/>')
-       + g('st5', U('body_fdb_shirt')) + hid('sh5', shreds) + sweep('cFdb', 151.4, 'w5a'))
-mm = (podium(130.5, 155) + U('body_mm') + head(MM, .24, 3) + g('v5b', '<use href="#body_mm-v" class="vh"/>') + sweep('cMm', 155.7, 'w5b'))
+FLY = ANC['shirt_shreds']['fly']
+shreds = ''.join(f'<g class="sr{i}"><use href="#shred{i}"/></g>' for i in range(5))
+fdb = (U('body_fdb') + hbox('body_fdb') + U('neck_fdb') + hid('v5', '<use href="#body_fdb-v" class="vh"/>')
+       + g('st5', U('body_fdb_shirt')) + hid('sh5', shreds) + podium('body_fdb') + sweep('cFdb', 151.4, 'w5a'))
+mm = (U('body_mm') + hbox('body_mm') + U('neck_mm') + g('v5b', '<use href="#body_mm-v" class="vh"/>') + podium('body_mm') + sweep('cMm', 155.7, 'w5b'))
 FT, MT = 'translate(1112 128) scale(2.9)', 'translate(1120 158) scale(2.9)'
-sc('sc5', f'<g class="R" style="{CHAD}"><ellipse cx="1320" cy="360" rx="380" ry="420" fill="url(#gGym)" opacity=".6"/>{spot}'
-   + g('c5', g('k5', g('p5a', G_(FT, fdb)) + hid('p5c', G_(MT, mm)))) + blurcopy('z5', G_(MT, U('body_mm') + head(MM, .24, 3))) + '</g>', op=1)
+sc('sc5', f'<g class="R ch"><ellipse cx="1320" cy="360" rx="380" ry="420" fill="url(#gGym)" opacity=".6"/>{spot}'
+   + g('c5', g('k5', g('p5a', G_(FT, fdb)) + hid('p5c', G_(MT, mm)))) + '</g>', op=1)
 OP('sc5', [(0, 0), (16.4, 0), (16.4, 1), (24.0, 1), (24.0, 0), (36, 0)])
-OP('p5a', [(0, 1), (20.6, 1), (20.6, 0), (35.99, 0), (36, 1)])
-OP('p5c', [(0, 0), (20.6, 0), (20.6, 1), (24, 1), (24.01, 0)])
-OP('z5', blurpts(20.6))
-# the rip: shirt goes at 19.0, four shreds fly out over .8 s
+# hard cut (no dissolve, no blur copy) to most muscular at 19.8
+OP('p5a', [(0, 1), (19.8, 1), (19.8, 0), (35.99, 0), (36, 1)])
+OP('p5c', [(0, 0), (19.8, 0), (19.8, 1), (24, 1), (24.01, 0)])
+# the rip: at 19.0 the shirt is swapped for five strips that fly out along A2's vectors in .45 s, spinning and fading
 OP('st5', [(0, 1), (19.0, 1), (19.0, 0), (35.99, 0), (36, 1)])
-OP('sh5', [(0, 0), (19.0, 0), (19.0, 1), (19.5, 1), (19.8, 0)])
-for i, (dx, dy, r) in enumerate([(-60, -30, -160), (-10, 70, 120), (60, -34, 170), (55, 40, -140)]):
-    TR(f'sr{i}', [(0, 'none'), (19.0, 'none'), (19.8, f'translate({dx}px,{dy}px) rotate({r}deg)'), (19.81, 'none')])
-    ORG[f'sr{i}'] = SHR[i][1]
-OP('v5', [(0, 0), (19.1, 0), (19.6, 1), (20.1, .4), (20.6, 1)])
-OP('v5b', [(0, .4), (20.6, .4), (21.3, 1), (22.0, .35), (22.7, 1), (23.4, .35), (24, .9)])
-# camera: slow push with a drift (orbit feel), punch on the rip and on the most-muscular cut
+OP('sh5', [(0, 0), (19.0, 0), (19.0, 1), (19.2, 1), (19.45, 0)])
+for i in range(5):
+    f = FLY[f'shred{i}']
+    TR(f'sr{i}', [(0, 'none'), (19.0, 'none'), (19.45, f'translate({f["fly"][0]}px,{f["fly"][1]}px) rotate({f["spin"]}deg)'), (19.46, 'none')])
+    ORG[f'sr{i}'] = tuple(f['from'])
+OP('v5', [(0, 0), (19.1, 0), (19.5, 1)])
+OP('v5b', [(0, .4), (19.8, .4), (20.5, 1), (21.2, .35), (22.0, 1), (22.8, .35), (23.5, 1), (24, .9)])
+# camera: slow push with a drift, punch on the rip, hard cut + punch-in 1.08 on most muscular
 TR('c5', [(0, 'none'), (16.4, 'none'), (16.65, 'scale(1.04)'), (19.0, 'translate(-10px,0) scale(1.07)'), (19.25, 'translate(-10px,0) scale(1.12)'),
-          (20.6, 'translate(-14px,0) scale(1.14)'), (20.6, 'none'), (20.85, 'scale(1.05)'), (24, 'translate(12px,0) scale(1.1)'), (24.01, 'none')])
-ORG['c5'] = (1320, 330)
-TR('k5', [(0, 'none'), (19.0, 'translate(0,3px)'), (19.33, 'translate(2px,-2px)'), (19.66, 'none'), (20.6, 'translate(0,3px)'), (20.93, 'translate(-2px,-2px)'), (21.26, 'none')])
-TR('w5a', [(0, 'none'), (17.4, 'none'), (18.8, 'translate(210px,0)'), (18.81, 'none'), (19.3, 'none'), (20.5, 'translate(210px,0)'), (20.51, 'none')])
-TR('w5b', [(0, 'none'), (21.6, 'none'), (23.2, 'translate(210px,0)'), (23.21, 'none')])
+          (19.8, 'translate(-12px,0) scale(1.13)'), (19.8, 'none'), (20.0, 'scale(1.08)'), (24, 'translate(12px,0) scale(1.12)'), (24.01, 'none')])
+ORG['c5'] = (1320, 380)
+# shake: 3 px steps every .33 s (3 steps/s) on the rip and on the cut
+TR('k5', [(0, 'none'), (19.0, 'translate(0,3px)'), (19.33, 'translate(2px,-2px)'), (19.66, 'none'), (20.0, 'translate(0,3px)'), (20.33, 'translate(-2px,-2px)'), (20.66, 'none')])
+TR('w5a', [(0, 'none'), (17.2, 'none'), (18.7, 'translate(210px,0)'), (18.71, 'none')])
+TR('w5b', [(0, 'none'), (21.4, 'none'), (23.0, 'translate(210px,0)'), (23.01, 'none')])
 TR('du', [(0, 'none'), (16.4, 'none'), (24, 'translate(-30px,70px)'), (24.01, 'none')])
 
 # ======================= 6 LIFT 24-30 =======================
-DL, DLU = (57.6, 32.9), (66.2, 13.0)
-BCU = (61.8, 59.7)
-floor = '<ellipse cx="65" cy="107" rx="70" ry="5" fill="#000" opacity=".55"/>'
-dl_down = U('barbell_down') + U('body_deadlift') + head(DL, .11, 1, -12)
-dl_up = U('body_deadlift_up') + head(DLU, .11, 1) + g('bb6', U('barbell_up'))
-DT = 'translate(1045 150) scale(4.3)'
-curl = (U('curl_upper') + hid('v6a', '<use href="#curl_upper-v" class="vh"/>')
-        + g('a6', U('curl_forearm') + hid('v6', '<use href="#curl_forearm-v" class="vh"/>')))
-CT = 'translate(1150 10) scale(2.5)'
-sc('sc6', f'<g class="R" style="{CHAD}"><ellipse cx="1340" cy="380" rx="420" ry="420" fill="url(#gGym)"/>'
-   + g('p6a', g('c6', G_(DT, floor + g('d6', dl_down) + hid('u6', dl_up))))
-   + hid('p6b', g('c6b', G_(CT, curl))) + blurcopy('z6', G_(CT, U('curl_upper') + U('curl_forearm'))) + '</g>')
+# deadlift: A2's 5-piece rig, one continuous pose (no crossfade). theta = torso angle, 0 lockout .. -60.5 bottom.
+DA = ANC['dl_torso']
+HIP, ANK, SHM, HN, BC = (tuple(DA[k]) for k in ('hip', 'ankle', 'shoulder_mid', 'head_neck', 'bar_centre'))
+def rot(p, deg, c):
+    t = math.radians(deg); vx, vy = p[0] - c[0], p[1] - c[1]
+    return (c[0] + vx * math.cos(t) - vy * math.sin(t), c[1] + vx * math.sin(t) + vy * math.cos(t))
+def rig(th):
+    legs = -.3 * th
+    h2 = rot(HIP, legs, ANK)
+    s0 = rot(SHM, th, HIP)
+    s2 = (h2[0] + s0[0] - HIP[0], h2[1] + s0[1] - HIP[1])
+    return legs, (h2[0] - HIP[0], h2[1] - HIP[1]), (s2[0] - SHM[0], s2[1] - SHM[1])
+_l, _dh, _ds = rig(-60.5)  # self-check against A2's table (bottom row)
+assert abs(_l - 18.15) < .1 and abs(_dh[0] - 25.6) < .2 and abs(_ds[0] + 20.9) < .2 and abs(_ds[1] - 30.6) < .2, (_l, _dh, _ds)
+BOT = -60.5
+# (t, theta) knots; each move is eased (smoothstep), sampled every quarter
+DLK = [(24.0, BOT), (25.2, 0), (25.55, 0), (26.35, BOT), (26.45, BOT), (27.65, 0), (27.85, 0)]
+TH = []
+for (t0, a0), (t1, a1) in zip(DLK, DLK[1:]):
+    n = 3 if a0 != a1 else 1
+    for j in range(n):
+        u = j / n; TH.append((t0 + (t1 - t0) * u, a0 + (a1 - a0) * u * u * (3 - 2 * u)))
+TH.append(DLK[-1])
+f1 = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')
+L, Tq, A, Hd = [], [], [], []
+for t, th in TH:
+    legs, dh, ds = rig(th)
+    L.append((t, f'rotate({f1(legs)}deg)'))
+    Tq.append((t, f'translate({f1(dh[0])}px,{f1(dh[1])}px) rotate({f1(th)}deg)'))
+    A.append((t, f'translate({f1(ds[0])}px,{f1(ds[1])}px)'))
+    Hd.append((t, f'rotate({f1(-.7 * th)}deg)'))
+for n, pts in (('dlL', L), ('dlT', Tq), ('dlA', A), ('dlH', Hd)):
+    TR(n, [(0, pts[0][1])] + pts)
+ORG['dlL'] = ANK; ORG['dlT'] = HIP; ORG['dlH'] = HN; ORG['dlB'] = BC
+# the bar bends at each lockout
+TR('dlB', [(0, 'none'), (25.2, 'none'), (25.35, 'scale(1,1.06)'), (25.55, 'none'), (27.65, 'none'), (27.8, 'scale(1,1.06)')])
+OP('v6d', [(0, .2), (24.0, .2), (25.2, 1), (25.9, .3), (27.65, 1)])
+dl = (g('dlA', U('dl_bar_far')) + g('dlL', U('dl_legs'))
+      + g('dlT', U('dl_torso') + g('dlH', '<g clip-path="url(#cHd)">' + hbox('dl_torso') + '</g>') + hid('v6d', '<use href="#dl_torso-v" class="vh"/>'))
+      + g('dlA', g('dlB', U('dl_bar')) + U('dl_arms')))
+floor = '<ellipse cx="66" cy="171" rx="80" ry="6" fill="#000" opacity=".55"/>'
+DT = 'translate(1088 160) scale(4.1)'
+# curl: forearm rotates about the elbow; the dumbbell rides along and counter-rotates about the grip, so it only translates
+CE = tuple(ANC['curl_upper']['elbow_r']); CG = (22.3, 96.8)
+curl = (U('curl_upper') + hid('v6', '<use href="#curl_upper-v" class="vh"/>')
+        + g('a6', g('a6r', U('curl_db')) + U('curl_forearm') + hid('v6', '<use href="#curl_forearm-v" class="vh"/>')))
+CT = 'translate(1312 50) scale(5)'  # the open crop edge sits on the frame edge
+sc('sc6', f'<g class="R ch"><ellipse cx="1340" cy="380" rx="420" ry="420" fill="url(#gGym)"/>'
+   + g('p6a', g('c6', G_(DT, floor + dl)))
+   + hid('p6b', g('c6b', G_(CT, curl))) + '</g>')
 OP('sc6', shot(24.0, 30.0, fout=.4))
-OP('p6a', [(0, 1), (27.4, 1), (27.4, 0)])
-OP('p6b', [(0, 0), (27.4, 0), (27.4, 1)])
-OP('z6', blurpts(27.4))
-# two reps: dip .3 s, rise .7 s (bottom pose lifts and hands over to the lockout), hold with the bar bending, lower
-R1, R2 = 24.3, 25.95
-def rep_pts(down):
-    p = [(0, (1 if down else 0, 'none'))]
-    for r in (R1, R2):
-        p += [(r, (1 if down else 0, 'none' if down else 'translate(0,9px)')), (r + .3, (1 if down else 0, 'translate(0,2px)' if down else 'translate(0,9px)')),
-              (r + .55, (1 if down else 0, 'translate(0,-6px)' if down else 'translate(0,7px)')),
-              (r + .7, (0 if down else 1, 'translate(0,-8px)' if down else 'translate(0,3px)')), (r + 1.0, (0 if down else 1, 'none')),
-              (r + 1.35, (0 if down else 1, 'none')), (r + 1.5, (1 if down else 0, 'none'))]
-    return p
-for n, dn in (('d6', True), ('u6', False)):
-    pts = rep_pts(dn)
-    OP(n, [(t, v[0]) for t, v in pts if t <= 27.4] + [(27.4, 1 if dn else 0)])
-    TR(n, [(t, v[1]) for t, v in pts if t <= 27.4])
-# the bar bends at the top of each rep
-TR('bb6', [(0, 'none'), (R1 + .7, 'none'), (R1 + 1.0, 'scale(1,1.06)'), (R1 + 1.35, 'none'), (R2 + .7, 'none'), (R2 + 1.0, 'scale(1,1.06)'), (R2 + 1.45, 'none')])
-ORG['bb6'] = BCU
-TR('c6', [(0, 'none'), (24.0, 'none'), (24.25, 'scale(1.05)'), (R1 + 1.0, 'scale(1.06)'), (R1 + 1.2, 'scale(1.1)'), (R2 + 1.0, 'scale(1.1)'), (R2 + 1.2, 'scale(1.14)'), (27.4, 'scale(1.15)'), (27.41, 'none')])
-ORG['c6'] = (1310, 420)
-push('c6b', 27.4, 30.4, 1, 1.08, punch=.06); ORG['c6b'] = (1300, 250)
-# curl: 2 reps, 0 -> -100 deg about the elbow, vein pulse at the top
-CU = [(27.4, 0), (28.05, -100), (28.35, -100), (28.95, -5), (29.55, -100), (30.0, -100)]
+CUT6 = 27.85
+OP('p6a', [(0, 1), (CUT6, 1), (CUT6, 0)])
+OP('p6b', [(0, 0), (CUT6, 0), (CUT6, 1)])
+TR('c6', [(0, 'none'), (24.0, 'none'), (25.2, 'scale(1.04)'), (25.35, 'scale(1.07)'), (27.65, 'scale(1.1)'), (27.8, 'scale(1.13)'), (CUT6, 'none')])
+ORG['c6'] = (1320, 520)
+push('c6b', CUT6, 30.4, 1, 1.06, punch=.05); ORG['c6b'] = (1300, 300)
+# curl: two full reps 0 -> -130 deg (to the shoulder), vein pulse at the top
+CU = [(CUT6, 0), (28.45, -130), (28.6, -130), (29.1, -5), (29.6, -130)]
 TR('a6', [(0, 'none')] + [(t, f'rotate({a}deg)') for t, a in CU] + [(30.4, 'none')])
-ORG['a6'] = (51, 123.9)
-OP('v6', [(0, 0), (27.4, 0), (28.05, .3), (28.2, 1), (28.6, .2), (29.55, .3), (29.7, 1), (30.4, .6)])
-OP('v6a', [(0, 0), (27.4, 0), (28.05, .3), (28.2, 1), (28.6, .2), (29.55, .3), (29.7, 1), (30.4, .6)])
+TR('a6r', [(0, 'none')] + [(t, f'rotate({-a}deg)') for t, a in CU] + [(30.4, 'none')])
+ORG['a6'] = CE; ORG['a6r'] = CG
+for n in ('v6',):  # one class on both vein overlays
+    OP(n, [(0, 0), (CUT6, 0), (28.45, .3), (28.6, 1), (29.0, .2), (29.6, .3), (29.75, 1), (30.4, .6)])
 
 # ======================= 7 ZIEKENHUIS 30-36 =======================
-BB = (131.4, 71.7)
 # ECG: beats further and further apart, flat from about 34 s (scroll 40 units/s, enters at the right edge x=75)
 V = 60
 beats = [29.6, 30.2, 30.9, 31.8, 32.9]  # the last beat leaves the screen just before 34 s
@@ -335,7 +376,7 @@ for te in beats:
     d += f'H{x:g}l2-3 2 4 2-14 2 18 2-7 2 0'
 d += f'H{75 + V * 6:g}'
 ecg = f'<g clip-path="url(#cScr)"><g class="g7"><path d="{d}" fill="none" stroke="#4be08a" stroke-width="1.4" stroke-linejoin="round"/></g></g>'
-bed = U('bed') + g('b7', U('body_bed') + head(BB, .2, 2, 0, 'chad_head_lying')) + U('iv')
+bed = U('bed') + g('b7', U('body_bed') + hbox('body_bed', 'chad_head_lying') + U('neck_bed')) + U('iv')
 BT = 'translate(1090 66) scale(2.05)'
 ORG['b7'] = (131.4, 150)
 sc('sc7', f'<g class="R" style="{WARD}"><ellipse cx="1330" cy="340" rx="400" ry="400" fill="url(#gWard)"/>'
@@ -353,31 +394,33 @@ OP('wh', [(0, 0), (13.0, 0), (13.7, 1), (14.3, 1), (15.0, 0)])
 # ---------- CSS ----------
 for c in KF:
     assert c not in LIBCLS, c  # no clash with the body library classes
-CAM = ['c1', 'c2a', 'c2b', 'c3b', 'c4', 'c5', 'c6', 'c6b', 'c7']
+CAM = ['c1', 'c2a', 'c2b', 'c3b', 'c4', 'c7']  # fixed-content groups only (fill-box would drift with moving parts)
 for k in CAM: ORG.pop(k, None)
-origin = ','.join('.' + k for k in CAM) + '{transform-box:fill-box;transform-origin:center}' + ''.join(f'.{k}{{transform-origin:{x:g}px {y:g}px}}' for k, (x, y) in ORG.items())
-names = ''.join(f'.{n}{{animation-name:{n}}}' for n in KF)
-short = ''.join(f'.{k}{{animation:{v}}}' for k, v in SHORT.items()) + '.td1{animation-delay:-.65s}@keyframes td{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(70px)}}'
+origin = ','.join('.' + k for k in CAM) + '{transform-box:fill-box;transform-origin:center}'
+names = ''.join(f'.{n}{{animation-name:{n}' + (f';transform-origin:{ORG[n][0]:g}px {ORG[n][1]:g}px' if n in ORG else '') + '}' for n in KF)
+assert set(ORG) <= set(KF)
+short = ''.join(f'.{k}{{animation:{v}}}' for k, v in SHORT.items()) + '.td1{animation-delay:-.65s}@keyframes td{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(120px)}}'
 MQ = ('@media (max-aspect-ratio:8/5){.R{transform:translate(215px,30px) scale(.78)}}'
       '@media (max-aspect-ratio:4/3){.R{transform:translate(340px,40px) scale(.62)}}'
       '@media (max-aspect-ratio:3/4){.R{transform:translate(-266px,20px) scale(.8)}.mid{opacity:.6}}'
       '@media (min-aspect-ratio:2/1){.R{transform:translate(232px,112px) scale(.85)}}'
       '@media (prefers-reduced-motion:reduce){*{animation:none!important}}')
 style = ('svg{stroke-linecap:round;stroke-linejoin:round;' + ';'.join(f'{k}:{v}' for k, v in VD.items()) + ';--skd:#6b4234}' + bstyle
-         + '*{animation:36s linear infinite}.k2,.k5{animation-timing-function:step-end}.vh{fill:none;stroke:#ffe2c4;stroke-width:.8;stroke-linecap:round}'
-         + origin + names + short + css_kf() + MQ)
+         + '.sc5,.sc6,.sc7{fill-rule:evenodd}symbol[id^=dl_]{overflow:visible}.ch{' + CHAD + '}*{animation:36s linear infinite}.k2,.k5{animation-timing-function:step-end}.vh{fill:none;stroke:#ffe2c4;stroke-width:.8}'
+         + origin + names + short + css_kf(''.join(G)) + MQ)
 
 USED = ['glyph_its_over', 'glyph_its_begun', 'glyph_test', 'glyph_tren', 'chud_face', 'chud_cry', 'chud_closeup', 'chud_amber_light',
         'phone_photo', 'phone_crack', 'vial_test', 'vial_tren', 'demon', 'demon_claw_front', 'chud_hand', 'chad_face',
-        'chad_head_base', 'chad_head_small', 'chad_head_lying', 'body_fdb', 'body_fdb_shirt', 'shirt_shreds', 'body_mm',
-        'body_deadlift', 'barbell_down', 'body_deadlift_up', 'barbell_up', 'curl_upper', 'curl_forearm', 'body_bed', 'bed', 'iv', 'monitor']
+        'chad_head_base', 'chad_head_small', 'chad_head_lying', 'body_fdb', 'body_fdb_shirt', 'shirt_shreds', 'body_mm', 'podium',
+        'neck_fdb', 'neck_mm', 'neck_bed', 'dl_bar_far', 'dl_legs', 'dl_torso', 'dl_bar', 'dl_arms',
+        'curl_upper', 'curl_db', 'curl_forearm', 'body_bed', 'bed', 'iv', 'monitor']
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'
-       f'<defs><style>{style}</style>{GR}{defs(USED)}</defs>'
+       f'<defs><style>{style}</style>{GR}{"".join(CAPD)}{defs(USED)}</defs>'
        '<rect width="1600" height="900" fill="#05060a"/>' + ''.join(G) + '</svg>')
 out = sys.argv[1] if len(sys.argv) > 1 else 'anabolic.svg'
 open(out, 'w').write(svg)
 assert '<image' not in svg and '<text' not in svg
 ids = re.findall(r'\bid="([^"]+)"', svg)
 assert len(ids) == len(set(ids)), 'duplicate ids'
-assert not re.search(r'<use [^>]*href="#(?!body_fdb-s|body_mm-s|body_fdb-v|body_mm-v|curl_\w+-v|shred\d)[^"]*"(?![^>]*width=)[^>]*>', svg.split('</defs>')[1]), 'use without size'
+assert not re.search(r'<use [^>]*href="#(?!\w+-[sv]"|shred\d|tD|qcap\d)[^"]*"(?![^>]*width=)[^>]*>', svg.split('</defs>')[1]), 'use without size'
 print(out, len(svg), 'chars; css', len(style))
