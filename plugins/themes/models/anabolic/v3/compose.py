@@ -32,10 +32,15 @@ SY['chad_face'] = reskin(SY['chad_face'])
 hb = reskin(SY['chad_head_base'])
 # the neck/trap flap is open flesh: no stroke on its bottom and outer edges, ink only on the neck sides
 hb = hb.replace('<path d="M58 140C62 162 56 178 40 186C26 194 12 198 0 202V220H200V202C188 198 174 194 160 186C144 178 138 162 142 140Z" fill="var(--sk1)" stroke="#0b0d15" stroke-width="3.5"/>',
-                '<path d="M58 140C62 162 56 178 40 186C26 194 12 198 0 202V220H200V202C188 198 174 194 160 186C144 178 138 162 142 140Z" fill="var(--sk1)"/>'
+                '<path d="M58 140C62 162 56 178 40 186C26 194 12 198 0 202C40 216 160 216 200 202C188 198 174 194 160 186C144 178 138 162 142 140Z" fill="var(--sk1)"/>'
                 '<path d="M58 140C62 162 56 178 40 186C30 192 22 195 14 197M142 140C138 162 144 178 160 186C170 192 178 195 186 197" fill="none" stroke="#0b0d15" stroke-width="3.5"/>')
 assert 'C30 192' in hb
 SY['chad_head_base'] = hb
+# round 4: no straight light edges on the shoulders: the head flap ends in a curve and the neck caps taper to points
+for k, old, new in (('neck_mm', 'M22.6 34.8H111.7V43Q67.2 50.8 22.6 43z', 'M22.6 34.8Q67.2 33 111.7 34.8Q67.2 54 22.6 34.8z'),
+                    ('neck_fdb', 'M29 46.6H106.4V53.8Q67.7 60.6 29 53.8z', 'M29 46.6Q67.7 45 106.4 46.6Q67.7 64 29 46.6z')):
+    assert old in SY[k], k
+    SY[k] = SY[k].replace(old, new)
 # shirt as its own layer (body underneath stays the same element, so the rip leaves no ghost)
 SY['body_fdb_shirt'] = SY['body_fdb_shirt'].replace('<use href="#body_fdb"/>', '')
 
@@ -130,8 +135,9 @@ GR = ('<radialGradient id="gRoom"><stop offset="0" stop-color="#2a3a5c" stop-opa
       '<filter id="fB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>'
       '<clipPath id="cFdb"><use href="#body_fdb-s"/></clipPath><clipPath id="cMm"><use href="#body_mm-s"/></clipPath>'
       '<linearGradient id="gMk" x1="1050" x2="1150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#05060a"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></linearGradient>'
-      '<radialGradient id="gNf"><stop offset=".5" stop-color="#05060a"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></radialGradient>'
-      '<clipPath id="cHd"><path d="M30-40H120V12H86V32H60V12H30Z"/></clipPath>'
+      '<radialGradient id="gNf"><stop offset=".4" stop-color="#05060a"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></radialGradient>'
+      '<linearGradient id="gCr" x1="36" x2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#05060a" stop-opacity="0"/><stop offset="1" stop-color="#05060a"/></linearGradient>'
+      '<linearGradient id="gCt" x2="0" y1="18" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#05060a" stop-opacity="0"/><stop offset="1" stop-color="#05060a"/></linearGradient>'
       '<path id="tD" d="M0 0Q-11 20 0 29Q11 20 0 0Z" fill="#a9dcff" stroke="#0a0c14" stroke-width="2"/>'
       '<clipPath id="cScr"><rect x="9" y="8" width="66" height="50" rx="3"/></clipPath>')
 
@@ -158,6 +164,7 @@ ORG = {}
 SHORT = {}  # classes with their own short looping animation
 
 CAPD = []
+GR_EXTRA = []
 def caption(cls, glyph, x, y, s, t0, t1):
     w, h = VB[glyph]; w *= s; h *= s
     # the placed glyph is defined once; the red/cyan split copies reference it (fill inherits through the use)
@@ -246,7 +253,7 @@ push('c3b', 12.0, 13.9, 1, 1.1, punch=.06); ORG['c3b'] = (1320, 300)
 
 # ======================= 4 TRANSFORMATIE 13-16.4: white bloom from the right =======================
 face = ('<ellipse cx="1340" cy="300" rx="360" ry="360" fill="url(#gIce)"/>'
-        + g('c4', U('chad_face', 1120, 90, 1.05) + '<ellipse cx="1440" cy="562" rx="210" ry="70" fill="url(#gNf)"/>' + hid('e4', '<circle cx="1355" cy="315" r="36" fill="url(#gEye)"/><circle cx="1276" cy="314" r="20" fill="url(#gEye)"/><path d="M1315 315h84m-104-1h40" stroke="#effcff" stroke-width="1.7" opacity=".9"/>')))
+        + g('c4', U('chad_face', 1120, 90, 1.05) + '<ellipse cx="1440" cy="562" rx="200" ry="52" fill="url(#gNf)"/>' + hid('e4', '<circle cx="1355" cy="315" r="36" fill="url(#gEye)"/><circle cx="1276" cy="314" r="20" fill="url(#gEye)"/><path d="M1315 315h84m-104-1h40" stroke="#effcff" stroke-width="1.7" opacity=".9"/>')))
 sc('sc4', f'<g class="R ch">{face}</g>')
 OP('sc4', shot(13.9, 16.4))
 TR('c4', [(0, 'scale(1.25)'), (13.9, 'scale(1.25)'), (15.0, 'scale(1)'), (16.4, 'scale(1.05)')]); ORG['c4'] = (1330, 300)
@@ -300,6 +307,7 @@ TR('w5a', [(0, 'none'), (17.2, 'none'), (18.7, 'translate(210px,0)'), (18.71, 'n
 TR('w5b', [(0, 'none'), (21.4, 'none'), (23.0, 'translate(210px,0)'), (23.01, 'none')])
 TR('du', [(0, 'none'), (16.4, 'none'), (24, 'translate(-30px,70px)'), (24.01, 'none')])
 
+# (round 4: A2 head_clip replaces the column clip)
 # ======================= 6 LIFT 24-30 =======================
 # deadlift: A2's 5-piece rig, one continuous pose (no crossfade). theta = torso angle, 0 lockout .. -60.5 bottom.
 DA = ANC['dl_torso']
@@ -336,8 +344,9 @@ for n, pts in (('dlL', L), ('dlT', Tq), ('dlA', A), ('dlH', Hd)):
     TR(n, [(0, pts[0][1])] + pts)
 ORG['dlL'] = ANK; ORG['dlT'] = HIP; ORG['dlH'] = HN; ORG['dlB'] = BC
 # the bar bends at each lockout
-TR('dlB', [(0, 'none'), (25.2, 'none'), (25.35, 'scale(1,1.06)'), (25.55, 'none'), (27.65, 'none'), (27.8, 'scale(1,1.06)')])
+TR('dlB', [(0, 'none'), (25.2, 'none'), (25.35, 'scale(1,1.1)'), (25.55, 'none'), (27.65, 'none'), (27.8, 'scale(1,1.1)')])
 OP('v6d', [(0, .2), (24.0, .2), (25.2, 1), (25.9, .3), (27.65, 1)])
+GR_EXTRA.append(f'<clipPath id="cHd"><path d="{ANC["dl_torso"]["head_clip"]}"/></clipPath>')  # A2: clip edges lie on the head's ink
 dl = (g('dlA', U('dl_bar_far')) + g('dlL', U('dl_legs'))
       + g('dlT', U('dl_torso') + g('dlH', '<g clip-path="url(#cHd)">' + hbox('dl_torso') + '</g>') + hid('v6d', '<use href="#dl_torso-v" class="vh"/>'))
       + g('dlA', g('dlB', U('dl_bar')) + U('dl_arms')))
@@ -345,21 +354,23 @@ floor = '<ellipse cx="66" cy="171" rx="80" ry="6" fill="#000" opacity=".55"/>'
 DT = 'translate(1088 160) scale(4.1)'
 # curl: forearm rotates about the elbow; the dumbbell rides along and counter-rotates about the grip, so it only translates
 CE = tuple(ANC['curl_upper']['elbow_r']); CG = (22.3, 96.8)
+# the upper piece is cropped open at its top and right: both crop edges dissolve into the dark (under the forearm and weight)
 curl = (U('curl_upper') + hid('v6', '<use href="#curl_upper-v" class="vh"/>')
+        + '<rect x="36" y="-300" width="300" height="700" fill="url(#gCr)"/><rect x="-300" y="-300" width="600" height="318" fill="url(#gCt)"/>'
         + g('a6', g('a6r', U('curl_db')) + U('curl_forearm') + hid('v6', '<use href="#curl_forearm-v" class="vh"/>')))
-CT = 'translate(1312 50) scale(5)'  # the open crop edge sits on the frame edge
-sc('sc6', f'<g class="R ch"><ellipse cx="1340" cy="380" rx="420" ry="420" fill="url(#gGym)"/>'
-   + g('p6a', g('c6', G_(DT, floor + dl)))
-   + hid('p6b', g('c6b', G_(CT, curl))) + '</g>')
+CT = 'translate(1200 80) scale(4.75)'  # whole arm and weight in the right third (x 1200-1500, y 80-650)
+sc('sc6', '<g class="R ch">'
+   + g('p6a', '<ellipse cx="1330" cy="380" rx="420" ry="420" fill="url(#gGym)"/>' + g('c6', G_(DT, floor + dl)))
+   + hid('p6b', '<ellipse cx="1290" cy="360" rx="250" ry="380" fill="url(#gGym)"/>' + g('c6b', G_(CT, curl))) + '</g>')
 OP('sc6', shot(24.0, 30.0, fout=.4))
 CUT6 = 27.85
 OP('p6a', [(0, 1), (CUT6, 1), (CUT6, 0)])
 OP('p6b', [(0, 0), (CUT6, 0), (CUT6, 1)])
 TR('c6', [(0, 'none'), (24.0, 'none'), (25.2, 'scale(1.04)'), (25.35, 'scale(1.07)'), (27.65, 'scale(1.1)'), (27.8, 'scale(1.13)'), (CUT6, 'none')])
 ORG['c6'] = (1320, 520)
-push('c6b', CUT6, 30.4, 1, 1.06, punch=.05); ORG['c6b'] = (1300, 300)
-# curl: two full reps 0 -> -130 deg (to the shoulder), vein pulse at the top
-CU = [(CUT6, 0), (28.45, -130), (28.6, -130), (29.1, -5), (29.6, -130)]
+push('c6b', CUT6, 30.4, 1, 1.05, punch=.04); ORG['c6b'] = (1320, 380)
+# curl: two full reps 0 -> -120 deg (to the shoulder), vein pulse at the top
+CU = [(CUT6, 0), (28.45, -120), (28.6, -120), (29.1, -5), (29.6, -120)]
 TR('a6', [(0, 'none')] + [(t, f'rotate({a}deg)') for t, a in CU] + [(30.4, 'none')])
 TR('a6r', [(0, 'none')] + [(t, f'rotate({-a}deg)') for t, a in CU] + [(30.4, 'none')])
 ORG['a6'] = CE; ORG['a6r'] = CG
@@ -403,7 +414,7 @@ short = ''.join(f'.{k}{{animation:{v}}}' for k, v in SHORT.items()) + '.td1{anim
 MQ = ('@media (max-aspect-ratio:8/5){.R{transform:translate(215px,30px) scale(.78)}}'
       '@media (max-aspect-ratio:4/3){.R{transform:translate(340px,40px) scale(.62)}}'
       '@media (max-aspect-ratio:3/4){.R{transform:translate(-266px,20px) scale(.8)}.mid{opacity:.6}}'
-      '@media (min-aspect-ratio:2/1){.R{transform:translate(232px,112px) scale(.85)}}'
+      '@media (min-aspect-ratio:2/1){.R{transform:translate(232px,112px) scale(.85)}.sc6 .R{transform:translate(378px,110px) scale(.74)}}'  # the lift's feet stay in frame
       '@media (prefers-reduced-motion:reduce){*{animation:none!important}}')
 style = ('svg{stroke-linecap:round;stroke-linejoin:round;' + ';'.join(f'{k}:{v}' for k, v in VD.items()) + ';--skd:#6b4234}' + bstyle
          + '.sc5,.sc6,.sc7{fill-rule:evenodd}symbol[id^=dl_]{overflow:visible}.ch{' + CHAD + '}*{animation:36s linear infinite}.k2,.k5{animation-timing-function:step-end}.vh{fill:none;stroke:#ffe2c4;stroke-width:.8}'
@@ -415,7 +426,7 @@ USED = ['glyph_its_over', 'glyph_its_begun', 'glyph_test', 'glyph_tren', 'chud_f
         'neck_fdb', 'neck_mm', 'neck_bed', 'dl_bar_far', 'dl_legs', 'dl_torso', 'dl_bar', 'dl_arms',
         'curl_upper', 'curl_db', 'curl_forearm', 'body_bed', 'bed', 'iv', 'monitor']
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'
-       f'<defs><style>{style}</style>{GR}{"".join(CAPD)}{defs(USED)}</defs>'
+       f'<defs><style>{style}</style>{GR}{"".join(CAPD + GR_EXTRA)}{defs(USED)}</defs>'
        '<rect width="1600" height="900" fill="#05060a"/>' + ''.join(G) + '</svg>')
 out = sys.argv[1] if len(sys.argv) > 1 else 'anabolic.svg'
 open(out, 'w').write(svg)
@@ -423,4 +434,12 @@ assert '<image' not in svg and '<text' not in svg
 ids = re.findall(r'\bid="([^"]+)"', svg)
 assert len(ids) == len(set(ids)), 'duplicate ids'
 assert not re.search(r'<use [^>]*href="#(?!\w+-[sv]"|shred\d|tD|qcap\d)[^"]*"(?![^>]*width=)[^>]*>', svg.split('</defs>')[1]), 'use without size'
+# short ids: every id (except the dl_ rig symbols, matched by CSS) becomes z<n>, most-referenced first; lossless
+_ids = re.findall(r'\bid="([^"]+)"', svg)
+_ids = sorted((i for i in _ids if not i.startswith('dl_')), key=lambda i: -svg.count('#' + i))
+_b36 = lambda n: (_b36(n // 36) if n >= 36 else '') + '0123456789abcdefghijklmnopqrstuvwxyz'[n % 36]
+_map = {old: 'z' + _b36(n) for n, old in enumerate(_ids)}
+svg = re.sub(r'(\bid="|#)([\w-]+)(?=["\)])', lambda m: m.group(1) + _map.get(m.group(2), m.group(2)) if m.group(2) in _map else m.group(0), svg)
+assert not set(_map.values()) & set(_ids), set(_map.values()) & set(_ids)
+open(out, 'w').write(svg)
 print(out, len(svg), 'chars; css', len(style))
